@@ -15,7 +15,8 @@ export interface CapacityForecastScenario {
   capacityIncreasePercent: number;
   projectedCostIncreaseUSD: number;
   potentialROIIncrease: number;
-  netBenefitScore: number;
+  // HONESTY (Worker 7): null = belum terukur (dulu 84/91/76 karangan).
+  netBenefitScore: number | null;
 }
 
 export interface CapacityPlanningReport {
@@ -84,21 +85,21 @@ export function generateCapacityPlanningReport(policy: AllocationPolicy): Capaci
       capacityIncreasePercent: 25,
       projectedCostIncreaseUSD: 45000,
       potentialROIIncrease: 78.5,
-      netBenefitScore: 84
+      netBenefitScore: null
     },
     {
       description: 'Global Cloud Ops Automation Initiative (+2 FTE Eq.)',
       capacityIncreasePercent: 25,
       projectedCostIncreaseUSD: 24000,
       potentialROIIncrease: 55.0,
-      netBenefitScore: 91
+      netBenefitScore: null
     },
     {
       description: 'Strategic Capital Infusion Package (+$150k Budget)',
       capacityIncreasePercent: 30,
       projectedCostIncreaseUSD: 150000,
       potentialROIIncrease: 122.0,
-      netBenefitScore: 76
+      netBenefitScore: null
     }
   ];
 

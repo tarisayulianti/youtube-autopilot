@@ -29,18 +29,18 @@ interface EvolutionCandidate {
   originalConfig: Record<string, any>;
   mutatedConfig: Record<string, any>;
   status: "BACKLOG" | "PROPOSED" | "RUNNING" | "COMPLETED" | "DEPLOYED" | "ARCHIVED";
-  confidenceScore: number;
+  confidenceScore: number | null;
   createdAt: string;
 }
 
 interface EvolutionSimulation {
   id: string;
   candidateId: string;
-  expectedKPI: number;
-  expectedRevenue: number;
-  expectedCost: number;
-  expectedRisk: number;
-  expectedConfidence: number;
+  expectedKPI: number | null;
+  expectedRevenue: number | null;
+  expectedCost: number | null;
+  expectedRisk: number | null;
+  expectedConfidence: number | null;
   simulatedAt: string;
 }
 
@@ -337,8 +337,8 @@ export default function EvolutionDashboard() {
                             <Sliders className="h-3 w-3 text-slate-400" />
                             Target: <strong className="text-slate-600">{cand.target}</strong>
                           </span>
-                          <span>Confidence: <strong className="text-emerald-600">{cand.confidenceScore}%</strong></span>
-                          {sim && <span className="text-emerald-600 font-bold">Simulated (+{sim.expectedKPI}%)</span>}
+                          <span>Confidence: <strong className="text-emerald-600">{cand.confidenceScore != null ? `${cand.confidenceScore}%` : "—"}</strong></span>
+                          {sim && <span className="text-emerald-600 font-bold">Simulated ({sim.expectedKPI != null ? `+${sim.expectedKPI}%` : "—"})</span>}
                         </div>
                       </div>
 
@@ -388,13 +388,13 @@ export default function EvolutionDashboard() {
                     {selectedCandidate.status !== "DEPLOYED" && (
                       <button
                         onClick={() => deployMutation(selectedCandidate.id)}
-                        disabled={actionLoading !== null || selectedCandidate.confidenceScore < 70}
+                        disabled={actionLoading !== null || selectedCandidate.confidenceScore === null || selectedCandidate.confidenceScore < 70}
                         className={`px-3.5 py-1.5 text-white text-xs font-semibold rounded-lg flex items-center gap-1 transition-colors ${
-                          selectedCandidate.confidenceScore >= 70
+                          selectedCandidate.confidenceScore !== null && selectedCandidate.confidenceScore >= 70
                             ? "bg-emerald-600 hover:bg-emerald-700"
                             : "bg-slate-300 cursor-not-allowed"
                         }`}
-                        title={selectedCandidate.confidenceScore < 70 ? "Confidence below 70% threshold" : ""}
+                        title={selectedCandidate.confidenceScore === null ? "Belum ada data confidence" : selectedCandidate.confidenceScore < 70 ? "Confidence below 70% threshold" : ""}
                       >
                         <Play className="h-3.5 w-3.5" />
                         Deploy Mutant
@@ -425,21 +425,21 @@ export default function EvolutionDashboard() {
                     <div className="bg-white p-3 rounded-lg border border-slate-100 shadow-2xs">
                       <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider">KPI Growth Lift</span>
                       <p className="text-xl font-bold text-emerald-600 mt-1">
-                        +{getSimForCandidate(selectedCandidate.id)?.expectedKPI}%
+                        {(() => { const v = getSimForCandidate(selectedCandidate.id)?.expectedKPI; return v != null ? `+${v}%` : "—"; })()}
                       </p>
                     </div>
                     <div className="bg-white p-3 rounded-lg border border-slate-100 shadow-2xs">
                       <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider">Revenue Uplift</span>
                       <p className="text-xl font-bold text-slate-800 mt-1 flex items-center">
                         <DollarSign className="h-4 w-4 text-slate-500 shrink-0" />
-                        {getSimForCandidate(selectedCandidate.id)?.expectedRevenue}
+                        {getSimForCandidate(selectedCandidate.id)?.expectedRevenue ?? "—"}
                       </p>
                     </div>
                     <div className="bg-white p-3 rounded-lg border border-slate-100 shadow-2xs">
                       <span className="text-slate-400 text-[10px] uppercase font-bold tracking-wider">Extra Running Cost</span>
                       <p className="text-xl font-bold text-slate-800 mt-1 flex items-center">
                         <DollarSign className="h-4 w-4 text-slate-500 shrink-0" />
-                        {getSimForCandidate(selectedCandidate.id)?.expectedCost}
+                        {getSimForCandidate(selectedCandidate.id)?.expectedCost ?? "—"}
                       </p>
                     </div>
                     <div className="bg-white p-3 rounded-lg border border-slate-100 shadow-2xs">
@@ -447,7 +447,7 @@ export default function EvolutionDashboard() {
                       <p className={`text-xl font-bold mt-1 ${
                         (getSimForCandidate(selectedCandidate.id)?.expectedRisk ?? 0) > 15 ? "text-rose-600" : "text-amber-600"
                       }`}>
-                        {getSimForCandidate(selectedCandidate.id)?.expectedRisk}%
+                        {getSimForCandidate(selectedCandidate.id)?.expectedRisk != null ? `${getSimForCandidate(selectedCandidate.id)?.expectedRisk}%` : "—"}
                       </p>
                     </div>
                   </div>

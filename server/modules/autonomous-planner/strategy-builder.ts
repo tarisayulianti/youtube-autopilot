@@ -49,17 +49,20 @@ export async function buildStrategicThemes(opportunities: PlannerOpportunity[], 
       id: clusterId,
       themeId: themeId,
       clusterName: `${opp.niche} - ${opp.type.toUpperCase()} Optimization Loop`,
-      estimatedVolume: Math.round(opp.potentialImpact * 120),
-      strategicWeight: Math.round(opp.confidenceScore)
+      estimatedVolume: opp.potentialImpact != null ? Math.round(opp.potentialImpact * 120) : 0,
+      strategicWeight: opp.confidenceScore != null ? Math.round(opp.confidenceScore) : 0
     };
 
     // C. Formulate Video Candidate
     const alignmentVal = calculateStrategicAlignment(opp.niche, matchedGoal.type as any);
+    // HONESTY (Worker 8): efisiensi sumber daya tidak terukur — dulu
+    // diasumsikan 85 ("assume high average resource efficiency"), sehingga
+    // priorityScore selalu keluar angka. Kini null = "Belum terukur".
     const calculatedPriority = calculatePriorityScore(
-      opp.potentialImpact,
-      opp.confidenceScore,
+      opp.potentialImpact ?? 0,
+      opp.confidenceScore ?? 0,
       alignmentVal,
-      85 // assume high average resource efficiency
+      null
     );
 
     const videoTitle = opp.type === 'gap' 
@@ -86,8 +89,8 @@ export async function buildStrategicThemes(opportunities: PlannerOpportunity[], 
       videoCandidateId: candidateId,
       scheduledPublishDate: targetPublishDate.toISOString(),
       suggestedTimeUtc: "13:00",
-      targetCtrRange: `${(opp.potentialImpact / 10).toFixed(1)}% - ${(opp.potentialImpact / 8).toFixed(1)}%`,
-      targetWatchTime: `${Math.round(opp.potentialImpact * 650)} mins`
+      targetCtrRange: opp.potentialImpact != null ? `${(opp.potentialImpact / 10).toFixed(1)}% - ${(opp.potentialImpact / 8).toFixed(1)}%` : "—",
+      targetWatchTime: opp.potentialImpact != null ? `${Math.round(opp.potentialImpact * 650)} mins` : "—"
     };
 
     // Bundle Strategy

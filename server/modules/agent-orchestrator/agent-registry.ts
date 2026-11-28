@@ -80,9 +80,10 @@ export class AgentRegistry {
     const agent = agentDb.agents.get(agentId);
     if (!agent) return false;
     
-    // Simulate natural load variation on heartbeat
+    // HONESTY (Worker 8): load dulu digoyang acak tiap heartbeat
+    // (Math.random * 10 - 5) tanpa pengukuran nyata. Load dibiarkan apa
+    // adanya sampai ada pengukuran beban nyata.
     if (agent.status !== "PAUSED" && agent.status !== "FAILED") {
-      agent.load = Math.max(0, Math.min(100, Math.floor(agent.load + (Math.random() * 10 - 5))));
       AgentStateStore.getInstance().save(agentDb).catch(err => console.error('[AgentRegistry] Heartbeat save failed:', err));
     }
     return true;

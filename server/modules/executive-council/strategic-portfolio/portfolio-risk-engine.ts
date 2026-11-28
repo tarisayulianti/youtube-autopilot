@@ -8,12 +8,15 @@ export function calculatePortfolioRisk(initiatives: StrategicInitiative[]): Port
   const active = initiatives.filter(s => s.status !== 'RETIRED');
   
   if (active.length === 0) {
+    // HONESTY: dulu portofolio kosong dinilai "sempurna" (diversifikasi 100,
+    // konsentrasi 0, dependensi 0, risiko 0). Tanpa inisiatif, tidak ada yang
+    // bisa diukur — semua null.
     return {
       id: `risk-eval-${Date.now()}`,
-      portfolioRiskIndex: 0,
-      diversificationScore: 100,
-      concentrationScore: 0,
-      strategicDependencyScore: 0,
+      portfolioRiskIndex: null,
+      diversificationScore: null,
+      concentrationScore: null,
+      strategicDependencyScore: null,
       timestamp: Date.now()
     };
   }
@@ -43,13 +46,17 @@ export function calculatePortfolioRisk(initiatives: StrategicInitiative[]): Port
   // 4. Portfolio Risk Index - Sum of (weight * riskScore) normalized
   const totalWeight = active.reduce((sum, s) => sum + s.budgetWeight, 0);
   const weightedRiskSum = active.reduce((sum, s) => sum + (s.budgetWeight * s.riskScore), 0);
-  const rawWeightedRisk = totalWeight > 0 ? (weightedRiskSum / totalWeight) : 3; // default risk = 3
+  // HONESTY: dulu bila totalWeight 0, risiko default 3 (karangan). Tanpa bobot,
+  // indeks risiko tidak bisa dihitung — null.
+  const rawWeightedRisk: number | null = totalWeight > 0 ? (weightedRiskSum / totalWeight) : null;
 
   // Map 1-10 risk scale to 0-100 risk index
-  let portfolioRiskIndex = Math.min(100, Math.round(rawWeightedRisk * 10));
+  let portfolioRiskIndex: number | null = rawWeightedRisk === null
+    ? null
+    : Math.min(100, Math.round(rawWeightedRisk * 10));
 
   // Add dependency penalties
-  if (strategicDependencyScore > 70) {
+  if (portfolioRiskIndex !== null && strategicDependencyScore > 70) {
     portfolioRiskIndex = Math.min(100, portfolioRiskIndex + 5);
   }
 

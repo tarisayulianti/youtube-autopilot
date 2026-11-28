@@ -1,10 +1,10 @@
 import { getExperimentDB } from '../experiment-db.js';
 
 export interface PortfolioAuditResult {
-  concentrationRisk: 'Low' | 'Medium' | 'High';
-  diversificationScore: number; // 0 - 100
+  concentrationRisk: 'Low' | 'Medium' | 'High' | null; // null bila tidak ada eksperimen berjalan
+  diversificationScore: number | null; // 0 - 100, null bila tidak ada eksperimen berjalan
   totalBudgetAllocated: number;
-  score: number;
+  score: number | null; // null bila tidak ada eksperimen berjalan
   details: string[];
 }
 
@@ -31,8 +31,23 @@ export function auditPortfolioCompliance(): PortfolioAuditResult {
   });
 
   const ratio = totalRunning > 0 ? maxMetricCount / totalRunning : 0;
-  let concentrationRisk: 'Low' | 'Medium' | 'High' = 'Low';
-  let score = 100;
+  let concentrationRisk: 'Low' | 'Medium' | 'High' | null = 'Low';
+  let score: number | null = 100;
+
+  if (totalRunning === 0) {
+    // HONESTY: dulu 0 eksperimen berjalan dinilai diversifikasi 100, skor 100,
+    // risiko 'Low' + "highly optimal" — padahal tidak ada yang dinilai.
+    concentrationRisk = null;
+    score = null;
+    details.push("Belum ada eksperimen berjalan — tidak ada data portofolio untuk dinilai.");
+    return {
+      concentrationRisk,
+      diversificationScore: null,
+      totalBudgetAllocated: totalBudgetRunning,
+      score,
+      details
+    };
+  }
 
   if (ratio > 0.7 && totalRunning >= 3) {
     concentrationRisk = 'High';
@@ -50,7 +65,7 @@ export function auditPortfolioCompliance(): PortfolioAuditResult {
     details.push(`Portfolio Risk Warning: Running budget total ($${totalBudgetRunning}) exceeds recommended concurrent threshold limit ($2500).`);
   }
 
-  const diversificationScore = totalRunning === 0 ? 100 : Math.round(100 * (1 - ratio + (1 / Math.max(1, Object.keys(metricCount).length))));
+  const diversificationScore = Math.round(100 * (1 - ratio + (1 / Math.max(1, Object.keys(metricCount).length))));
 
   if (score === 100) {
     details.push("Portfolio risk and metric diversification allocations are highly optimal.");
@@ -60,7 +75,7 @@ export function auditPortfolioCompliance(): PortfolioAuditResult {
     concentrationRisk,
     diversificationScore: Math.min(100, diversificationScore),
     totalBudgetAllocated: totalBudgetRunning,
-    score: Math.max(0, score),
+    score: score === null ? null : Math.max(0, score),
     details
   };
 }

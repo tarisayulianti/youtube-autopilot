@@ -82,8 +82,13 @@ export class IdentityDatabase {
         role: 'CEO',
         type: 'human',
         status: 'active',
-        mfaEnabled: true,
-        mfaType: 'hardware_key',
+        // SECURITY (W5, butir 9): this user previously shipped seeded as
+        // hardware_key MFA with no WebAuthn credential behind it
+        // (webauthnCredentials is empty) — a false claim that the account
+        // is protected by a verified FIDO2 key. Until a real attestation-
+        // verified credential is enrolled, the user has no hardware-key MFA.
+        mfaEnabled: false,
+        mfaType: undefined,
         lastLoginAt: new Date().toISOString(),
         riskLevel: 'low',
         groups: ['Executive Suite', 'Global Administrators', 'Security Policy Board']

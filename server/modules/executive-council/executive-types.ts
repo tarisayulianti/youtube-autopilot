@@ -14,9 +14,9 @@ export interface CouncilVote {
   delegateId: CouncilDelegateId;
   delegateName: string;
   recommendation: 'APPROVE' | 'REJECT' | 'HOLD';
-  confidence: number; // 0-100
-  risk: number; // 0-100
-  expectedGain: number; // 0-100
+  confidence: number | null; // 0-100, null bila tanpa penilaian nyata
+  risk: number | null; // 0-100
+  expectedGain: number | null; // 0-100
   reasoningSummary: string;
   timestamp: string;
 }
@@ -43,7 +43,7 @@ export interface ExecutiveDecision {
   title: string;
   description: string;
   votes: CouncilVote[];
-  consensusScore: number; // 0-100
+  consensusScore: number | null; // 0-100, null bila tanpa confidence terukur
   conflictScore: number; // 0-100
   agreementIndex: number; // 0-100
   minorityOpinionIndex: number; // 0-100
@@ -63,14 +63,18 @@ export interface ExecutiveDecision {
 
 export interface ExecutiveScore {
   id: string;
-  overallCeoScore: number; // 0-100
-  executiveConfidence: number; // 0-150 -> bounded to 100
-  executiveReliability: number; // 0-100
-  executiveStability: number; // 0-100
-  executiveDrift: number; // 0-100
-  conflictResolutionRate: number; // 0-100
-  decisionAccuracy: number; // 0-100
-  governanceScore: number; // 0-100
+  // K4 — skor boleh null: null = "belum ada data yang benar-benar
+  // mengukur skor ini" (bukan 0, bukan angka default karangan).
+  // DB kosong / tanpa votes / tanpa konflik / tanpa outcome ->
+  // null, bukan 100 / 95.8 / 98.5 / 95.0.
+  overallCeoScore: number | null; // 0-100
+  executiveConfidence: number | null; // 0-150 -> bounded to 100
+  executiveReliability: number | null; // 0-100
+  executiveStability: number | null; // 0-100
+  executiveDrift: number | null; // 0-100
+  conflictResolutionRate: number | null; // 0-100
+  decisionAccuracy: number | null; // 0-100
+  governanceScore: number | null; // 0-100
   timestamp: string;
 }
 

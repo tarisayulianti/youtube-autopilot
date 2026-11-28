@@ -70,13 +70,14 @@ export class CloudProviderEngine {
     return this.providers.get(id);
   }
 
-  public testProviderConnectivity(id: string): { success: boolean; latencyMs: number; message: string } {
+  public testProviderConnectivity(id: string): { success: boolean; latencyMs: number | null; message: string } {
     const prov = this.providers.get(id);
     if (!prov) return { success: false, latencyMs: 0, message: 'Provider not found' };
 
+    // HONESTY (Worker 8): latensi dulu diacak 12-37ms tanpa probe nyata.
     return {
       success: true,
-      latencyMs: Math.floor(Math.random() * 25) + 12,
+      latencyMs: null,
       message: `Successfully authenticated with ${prov.name} via ${prov.authType}`
     };
   }

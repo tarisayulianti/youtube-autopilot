@@ -32,9 +32,9 @@ interface Vote {
   delegateId: string;
   delegateName: string;
   recommendation: 'APPROVE' | 'REJECT' | 'HOLD';
-  confidence: number;
-  risk: number;
-  expectedGain: number;
+  confidence: number | null;
+  risk: number | null;
+  expectedGain: number | null;
   reasoningSummary: string;
   timestamp: string;
 }
@@ -56,7 +56,7 @@ interface ExecutiveDecision {
   title: string;
   description: string;
   votes: Vote[];
-  consensusScore: number;
+  consensusScore: number | null;
   conflictScore: number;
   agreementIndex: number;
   minorityOpinionIndex: number;
@@ -70,14 +70,15 @@ interface ExecutiveDecision {
 
 interface ExecutiveScore {
   id: string;
-  overallCeoScore: number;
-  executiveConfidence: number;
-  executiveReliability: number;
-  executiveStability: number;
-  executiveDrift: number;
-  conflictResolutionRate: number;
-  decisionAccuracy: number;
-  governanceScore: number;
+  // K4 follow-up — skor nullable dari backend: null = belum ada data.
+  overallCeoScore: number | null;
+  executiveConfidence: number | null;
+  executiveReliability: number | null;
+  executiveStability: number | null;
+  executiveDrift: number | null;
+  conflictResolutionRate: number | null;
+  decisionAccuracy: number | null;
+  governanceScore: number | null;
   timestamp: string;
 }
 
@@ -363,7 +364,7 @@ export default function ExecutiveCouncilDashboard() {
             <div>
               <p className="text-slate-400 text-xs font-mono uppercase tracking-wider">AI CEO Score</p>
               <h3 className="text-3xl font-extrabold text-white mt-1.5 font-mono">
-                {currentScores.overallCeoScore}%
+                {currentScores.overallCeoScore != null ? `${currentScores.overallCeoScore}%` : "—"}
               </h3>
             </div>
             <span className="p-2.5 bg-indigo-500/10 rounded-lg border border-indigo-500/20 text-indigo-400">
@@ -372,8 +373,8 @@ export default function ExecutiveCouncilDashboard() {
           </div>
           <div className="mt-4 pt-4 border-t border-slate-800/60 flex items-center justify-between text-xs font-mono">
             <span className="text-slate-500">Status Score Target: 90%</span>
-            <span className={currentScores.overallCeoScore >= 90 ? "text-emerald-400" : "text-amber-400"}>
-              {currentScores.overallCeoScore >= 90 ? "Passed" : "Degraded"}
+            <span className={currentScores.overallCeoScore == null ? "text-slate-400" : currentScores.overallCeoScore >= 90 ? "text-emerald-400" : "text-amber-400"}>
+              {currentScores.overallCeoScore == null ? "Belum terukur" : currentScores.overallCeoScore >= 90 ? "Passed" : "Degraded"}
             </span>
           </div>
         </div>
@@ -385,7 +386,7 @@ export default function ExecutiveCouncilDashboard() {
             <div>
               <p className="text-slate-400 text-xs font-mono uppercase tracking-wider">Governance Index (Cat L)</p>
               <h3 className="text-3xl font-extrabold text-white mt-1.5 font-mono">
-                {currentScores.governanceScore}%
+                {currentScores.governanceScore != null ? `${currentScores.governanceScore}%` : "—"}
               </h3>
             </div>
             <span className="p-2.5 bg-sky-500/10 rounded-lg border border-sky-500/20 text-sky-400">
@@ -394,7 +395,7 @@ export default function ExecutiveCouncilDashboard() {
           </div>
           <div className="mt-4 pt-4 border-t border-slate-800/60 flex items-center justify-between text-xs font-mono">
             <span className="text-slate-500">Stability index:</span>
-            <span className="text-slate-300">{currentScores.executiveStability}%</span>
+            <span className="text-slate-300">{currentScores.executiveStability != null ? `${currentScores.executiveStability}%` : "—"}</span>
           </div>
         </div>
 
@@ -405,7 +406,7 @@ export default function ExecutiveCouncilDashboard() {
             <div>
               <p className="text-slate-400 text-xs font-mono uppercase tracking-wider">Executive Reliability</p>
               <h3 className="text-3xl font-extrabold text-white mt-1.5 font-mono">
-                {currentScores.executiveReliability}%
+                {currentScores.executiveReliability != null ? `${currentScores.executiveReliability}%` : "—"}
               </h3>
             </div>
             <span className="p-2.5 bg-violet-500/10 rounded-lg border border-violet-500/20 text-violet-400">
@@ -414,7 +415,7 @@ export default function ExecutiveCouncilDashboard() {
           </div>
           <div className="mt-4 pt-4 border-t border-slate-800/60 flex items-center justify-between text-xs font-mono">
             <span className="text-slate-500">Policy Drift variance:</span>
-            <span className="text-amber-400 font-medium">+{currentScores.executiveDrift}%</span>
+            <span className="text-amber-400 font-medium">{currentScores.executiveDrift != null ? `+${currentScores.executiveDrift}%` : "—"}</span>
           </div>
         </div>
 
@@ -425,7 +426,7 @@ export default function ExecutiveCouncilDashboard() {
             <div>
               <p className="text-slate-400 text-xs font-mono uppercase tracking-wider">Conflict Resolution</p>
               <h3 className="text-3xl font-extrabold text-white mt-1.5 font-mono">
-                {currentScores.conflictResolutionRate}%
+                {currentScores.conflictResolutionRate != null ? `${currentScores.conflictResolutionRate}%` : "—"}
               </h3>
             </div>
             <span className="p-2.5 bg-amber-500/10 rounded-lg border border-amber-500/20 text-amber-500">
@@ -434,7 +435,7 @@ export default function ExecutiveCouncilDashboard() {
           </div>
           <div className="mt-4 pt-4 border-t border-slate-800/60 flex items-center justify-between text-xs font-mono">
             <span className="text-slate-500">Decision accuracy:</span>
-            <span className="text-emerald-400">{currentScores.decisionAccuracy}%</span>
+            <span className="text-emerald-400">{currentScores.decisionAccuracy != null ? `${currentScores.decisionAccuracy}%` : "—"}</span>
           </div>
         </div>
 
@@ -657,11 +658,11 @@ export default function ExecutiveCouncilDashboard() {
               <div className="space-y-2 border-t border-slate-800/60 pt-3 text-xs font-mono">
                 <div className="flex justify-between">
                   <span className="text-slate-500">Historical stability rate:</span>
-                  <span className="text-slate-300">97.8%</span>
+                  <span className="text-slate-300">—</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Policy variation delta:</span>
-                  <span className="text-slate-300">~{currentScores.executiveDrift}%</span>
+                  <span className="text-slate-300">{currentScores.executiveDrift != null ? `~${currentScores.executiveDrift}%` : "—"}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Stale decisions sensed:</span>
@@ -717,7 +718,7 @@ export default function ExecutiveCouncilDashboard() {
                   <p className="text-[11px] text-slate-400 mt-1 line-clamp-2 leading-relaxed">{dec.description}</p>
                   
                   <div className="mt-3.5 pt-2.5 border-t border-slate-800/40 flex items-center justify-between text-[10px] font-mono text-slate-500">
-                    <span>Consensus: {dec.consensusScore}%</span>
+                    <span>Consensus: {dec.consensusScore != null ? `${dec.consensusScore}%` : "—"}</span>
                     <span>Conflict: {dec.conflictScore}%</span>
                   </div>
                 </div>
@@ -744,7 +745,7 @@ export default function ExecutiveCouncilDashboard() {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-slate-950/40 p-4 border border-slate-800/60 rounded-xl">
                   <div>
                     <span className="text-[10px] font-mono text-slate-500 block uppercase">Consensus Ratios</span>
-                    <span className="text-lg font-bold font-mono text-indigo-400">{selectedDecision.consensusScore}%</span>
+                    <span className="text-lg font-bold font-mono text-indigo-400">{selectedDecision.consensusScore != null ? `${selectedDecision.consensusScore}%` : "—"}</span>
                   </div>
                   <div>
                     <span className="text-[10px] font-mono text-slate-500 block uppercase">Disagreement Index</span>
@@ -792,9 +793,9 @@ export default function ExecutiveCouncilDashboard() {
                         </p>
                         
                         <div className="mt-2.5 flex justify-start gap-4 text-[10px] font-mono text-slate-500">
-                          <span>Confidence: {vote.confidence}%</span>
-                          <span>Expected Gain: +{vote.expectedGain}%</span>
-                          <span>Risk Coefficient: {vote.risk}%</span>
+                          <span>Confidence: {vote.confidence != null ? `${vote.confidence}%` : "—"}</span>
+                          <span>Expected Gain: {vote.expectedGain != null ? `+${vote.expectedGain}%` : "—"}</span>
+                          <span>Risk Coefficient: {vote.risk != null ? `${vote.risk}%` : "—"}</span>
                         </div>
                       </div>
                     ))}

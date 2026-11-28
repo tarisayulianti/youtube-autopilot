@@ -10,12 +10,17 @@ import { EnterpriseStateManager } from "../state/enterprise-state-manager";
 export interface MetricDelta {
   key: string;
   displayName: string;
-  beforeValue: number;
-  afterValue: number;
-  absoluteChange: number;
-  percentageChange: number; // 0-100 scale
-  direction: "UPWARD" | "DOWNWARD" | "FLAT";
-  velocityPerDay: number; // rate of change normalized to a 24h day
+  // Null = salah satu sisi belum terukur: delta TIDAK dapat dihitung.
+  // Dulu `|| 0` memalsukan 0 sehingga null -> terukur tampil sebagai
+  // lonjakan/penurunan fiktif (mis. MRR "naik" dari 0).
+  // direction juga null bila tak terukur — "FLAT" berarti "tidak ada
+  // perubahan teramati" (perbandingan nyata), bukan "tidak ada data".
+  beforeValue: number | null;
+  afterValue: number | null;
+  absoluteChange: number | null;
+  percentageChange: number | null; // 0-100 scale
+  direction: "UPWARD" | "DOWNWARD" | "FLAT" | null;
+  velocityPerDay: number | null; // rate of change normalized to a 24h day
 }
 
 export interface SchemaStructuralDelta {
@@ -58,59 +63,73 @@ export class DeltaEngine {
     const timeDiffMs = Math.max(3600000, timeAfter - timeBefore);
     const timeDiffDays = timeDiffMs / (24 * 60 * 60 * 1000);
 
-    // Track standard KPIs
-    const kpisToTrack = [
+    // Track standard KPIs — raw values stay `number | null`; no `|| 0`
+    // coercion: an unmeasured side must not become a fake 0 baseline.
+    const kpisToTrack: { key: string; name: string; before: number | null; after: number | null }[] = [
       {
         key: "globalHealthScore",
         name: "Global Health Score",
-        before: before.globalHealthScore || 0,
-        after: after.globalHealthScore || 0,
+        before: before.globalHealthScore ?? null,
+        after: after.globalHealthScore ?? null,
       },
       {
         key: "finance.revenue.monthlyRecurringRevenueMRR",
         name: "Monthly Recurring Revenue",
-        before: before.finance?.revenue?.monthlyRecurringRevenueMRR || 0,
-        after: after.finance?.revenue?.monthlyRecurringRevenueMRR || 0,
+        before: before.finance?.revenue?.monthlyRecurringRevenueMRR ?? null,
+        after: after.finance?.revenue?.monthlyRecurringRevenueMRR ?? null,
       },
       {
         key: "finance.profitability.grossMarginPercent",
         name: "Gross Margin",
-        before: before.finance?.profitability?.grossMarginPercent || 0,
-        after: after.finance?.profitability?.grossMarginPercent || 0,
+        before: before.finance?.profitability?.grossMarginPercent ?? null,
+        after: after.finance?.profitability?.grossMarginPercent ?? null,
       },
       {
         key: "finance.profitability.runwayMonths",
         name: "Cash Runway",
-        before: before.finance?.profitability?.runwayMonths || 0,
-        after: after.finance?.profitability?.runwayMonths || 0,
+        before: before.finance?.profitability?.runwayMonths ?? null,
+        after: after.finance?.profitability?.runwayMonths ?? null,
       },
       {
         key: "marketing.channels.youtubeSubscriberCount",
         name: "YouTube Subscribers",
-        before: before.marketing?.channels?.youtubeSubscriberCount || 0,
-        after: after.marketing?.channels?.youtubeSubscriberCount || 0,
+        before: before.marketing?.channels?.youtubeSubscriberCount ?? null,
+        after: after.marketing?.channels?.youtubeSubscriberCount ?? null,
       },
       {
         key: "marketing.channels.youtubeTotalViews30d",
         name: "YouTube 30d Video Views",
-        before: before.marketing?.channels?.youtubeTotalViews30d || 0,
-        after: after.marketing?.channels?.youtubeTotalViews30d || 0,
+        before: before.marketing?.channels?.youtubeTotalViews30d ?? null,
+        after: after.marketing?.channels?.youtubeTotalViews30d ?? null,
       },
       {
         key: "infrastructure.availability.overallSystemUptimePercent",
         name: "System Uptime SLA",
-        before: before.infrastructure?.availability?.overallSystemUptimePercent || 0,
-        after: after.infrastructure?.availability?.overallSystemUptimePercent || 0,
+        before: before.infrastructure?.availability?.overallSystemUptimePercent ?? null,
+        after: after.infrastructure?.availability?.overallSystemUptimePercent ?? null,
       },
       {
         key: "product.engagement.dailyActiveUsersDAU",
         name: "Product DAU",
-        before: before.product?.engagement?.dailyActiveUsersDAU || 0,
-        after: after.product?.engagement?.dailyActiveUsersDAU || 0,
+        before: before.product?.engagement?.dailyActiveUsersDAU ?? null,
+        after: after.product?.engagement?.dailyActiveUsersDAU ?? null,
       }
     ];
 
     const kpiDeltas: MetricDelta[] = kpisToTrack.map(kpi => {
+      // No comparable delta when either side is unmeasured.
+      if (kpi.before == null || kpi.after == null) {
+        return {
+          key: kpi.key,
+          displayName: kpi.name,
+          beforeValue: kpi.before,
+          afterValue: kpi.after,
+          absoluteChange: null,
+          percentageChange: null,
+          direction: null,
+          velocityPerDay: null,
+        };
+      }
       const absChange = kpi.after - kpi.before;
       const pctChange = kpi.before !== 0 ? (absChange / kpi.before) * 100 : 0;
       const velocity = absChange / timeDiffDays;

@@ -366,8 +366,8 @@ export default function AutonomousExperimentationDashboard() {
 
                 <div className="flex justify-between items-center mt-3 pt-3 border-t border-white/5">
                   <div className="flex items-center gap-3 text-[10px] text-slate-500 font-mono">
-                    <span>Priority: <strong className="text-slate-300 mb-0.5">{hyp.priorityScore}</strong></span>
-                    <span>Confidence: <strong className="text-slate-300 mb-0.5">{hyp.confidenceScore}%</strong></span>
+                    <span>Priority: <strong className="text-slate-300 mb-0.5">{hyp.priorityScore ?? "—"}</strong></span>
+                    <span>Confidence: <strong className="text-slate-300 mb-0.5">{hyp.confidenceScore != null ? `${hyp.confidenceScore}%` : "—"}</strong></span>
                   </div>
 
                   {['Backlog', 'Targeted'].includes(hyp.status) && (
@@ -528,7 +528,7 @@ export default function AutonomousExperimentationDashboard() {
 
                     <div className="text-[10px] leading-relaxed text-slate-400 italic font-mono flex items-center gap-1">
                       <span className="inline-block w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-                      Risk Index evaluation model: {exp.riskScore}/100 Risk Score
+                      Risk Index evaluation model: {exp.riskScore ?? "—"}/100 Risk Score
                     </div>
                   </div>
 

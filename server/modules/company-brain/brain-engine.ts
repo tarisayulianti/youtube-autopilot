@@ -41,7 +41,8 @@ export class CompanyBrainEngine {
     ];
     
     const selectedThought = thoughts[Math.floor(Math.random() * thoughts.length)];
-    BrainReasoningService.addThought(selectedThought, Math.floor(Math.random() * 5) + 93);
+    // HONESTY (Worker 8): confidence pikiran dulu diacak 93-97.
+    BrainReasoningService.addThought(selectedThought, null);
 
     // 3. Keep memory tidy by compressing old logs if they grow beyond 50 entries
     if (brainDb.logs.length > 50) {

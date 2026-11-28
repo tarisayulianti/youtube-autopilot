@@ -17,7 +17,10 @@ export interface FinancialForecast {
   projectedExpenses: number;
   projectedNetCashFlow: number;
   monthlyBurnRate: number;
-  runwayMonths: number;
+  // null = runway tidak terdefinisi: tidak ada burn (pengeluaran <=
+  // pemasukan), jadi tidak ada "bulan sampai kas habis" yang bisa dihitung.
+  // DULU: 999 bulan karangan bila burn 0.
+  runwayMonths: number | null;
   arrProjection: number;
   mrrProjection: number;
   generatedAt: Date;
@@ -53,7 +56,10 @@ export class ForecastManager {
     const projectedExpenses = monthlyExpense * horizonMonths * 1.05; // 5% cost escalation
     const projectedNetCashFlow = projectedRevenue - projectedExpenses;
     const monthlyBurnRate = monthlyExpense > monthlyMRR ? monthlyExpense - monthlyMRR : 0;
-    const runwayMonths = monthlyBurnRate > 0 ? Math.round((currentCashBalance / monthlyBurnRate) * 10) / 10 : 999;
+    // HONESTY: bila tidak ada burn (burn 0), runway TIDAK terdefinisi —
+    // bukan 999 bulan. null = tidak ada data burn / tidak ada tanggal
+    // kehabisan kas yang bisa dihitung dari angka ini.
+    const runwayMonths: number | null = monthlyBurnRate > 0 ? Math.round((currentCashBalance / monthlyBurnRate) * 10) / 10 : null;
 
     const forecast: FinancialForecast = {
       id: `fc-${Math.random().toString(36).substring(2, 6)}-${Date.now()}`,

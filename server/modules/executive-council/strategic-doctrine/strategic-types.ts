@@ -4,7 +4,7 @@ export interface StrategicDoctrine {
   category: string;
   description: string;
   confidence: number; // 0-100
-  evidenceCount: number;
+  evidenceCount: number | null; // null bila jumlah bukti belum terhitung
   causalSupport: number; // 0-100
   realitySupport: number; // 0-100
   survivalRate: number; // 0-100
@@ -26,10 +26,13 @@ export interface DoctrineConflict {
 
 export interface DoctrineScore {
   id: string;
-  overallDoctrineHealth: number; // 0-100
-  doctrineStability: number; // 0-100
-  constitutionIntegrity: number; // 0-100
-  conflictResolutionAccuracy: number; // 0-100
+  // K4 — null = "belum ada data yang benar-benar mengukur skor ini".
+  // Daftar doktrin kosong -> semua null (dulu: 95/95/100/100 karangan).
+  // conflictResolutionAccuracy juga null bila belum ada konflik.
+  overallDoctrineHealth: number | null; // 0-100
+  doctrineStability: number | null; // 0-100
+  constitutionIntegrity: number | null; // 0-100
+  conflictResolutionAccuracy: number | null; // 0-100
   timestamp: number;
 }
 

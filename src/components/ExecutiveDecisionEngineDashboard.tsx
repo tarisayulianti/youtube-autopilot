@@ -96,7 +96,7 @@ export default function ExecutiveDecisionEngineDashboard() {
         <div className="p-5 rounded-2xl bg-white/5 border border-white/10 flex flex-col justify-between">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 font-mono flex items-center gap-1.5"><TrendingUp className="w-3.5 h-3.5"/> Avg. Effectiveness</span>
           <span className="text-4xl font-extrabold tracking-tighter text-emerald-400 mt-2">
-            {((learningProgress.averageEffectiveness || 0) * 100).toFixed(1)}%
+            {learningProgress.averageEffectiveness != null ? `${(learningProgress.averageEffectiveness * 100).toFixed(1)}%` : "—"}
           </span>
         </div>
         <div className="p-5 rounded-2xl bg-white/5 border border-white/10 flex flex-col justify-between">
@@ -192,10 +192,10 @@ export default function ExecutiveDecisionEngineDashboard() {
               <div>
                 <div className="flex justify-between text-[10px] font-mono mb-1 text-slate-400 uppercase tracking-widest">
                   <span>Effectiveness Improvement</span>
-                  <span className="text-emerald-400">+{((learningProgress.learningRate || 0) * 100).toFixed(1)}% / mo</span>
+                  <span className="text-emerald-400">{learningProgress.learningRate != null ? `+${(learningProgress.learningRate * 100).toFixed(1)}% / mo` : "—"}</span>
                 </div>
                 <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                  <div className="h-full bg-emerald-500" style={{ width: '65%' }}></div>
+                  <div className="h-full bg-emerald-500" style={{ width: `${learningProgress.averageEffectiveness != null ? Math.min(100, Math.max(0, learningProgress.averageEffectiveness * 100)) : 0}%` }}></div>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2 text-[10px] font-mono border-t border-white/5 pt-4">
@@ -219,19 +219,10 @@ export default function ExecutiveDecisionEngineDashboard() {
               <BookOpen className="w-4 h-4 text-sky-400"/> Active Strategies
             </h3>
             <div className="space-y-3">
-              {[
-                { name: "Aggressive Ad Scaling", success: 0.78, uses: 15 },
-                { name: "Proactive Infrastructure", success: 0.94, uses: 42 },
-                { name: "Targeted Flash Sale", success: 0.65, uses: 8 }
-              ].map((strat, i) => (
-                <div key={i} className="flex flex-col gap-1 p-3 rounded-lg bg-black/20 border border-white/5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-200">{strat.name}</span>
-                    <span className="text-[10px] font-mono text-sky-400">{(strat.success * 100).toFixed(0)}% Win</span>
-                  </div>
-                  <span className="text-[9px] text-slate-500 font-mono uppercase">{strat.uses} Applications</span>
-                </div>
-              ))}
+              {/* HONESTY (Worker 7): daftar strategi fiktif (78%/94%/65%
+                Win, 15/42/8 Applications) dihapus — tidak ada sumber data
+                strategi aktif. */}
+              <div className="text-center py-6 text-slate-500 text-xs">Belum ada data strategi aktif.</div>
             </div>
           </div>
         </div>

@@ -70,7 +70,7 @@ interface VideoCandidate {
   suggestedTitle: string;
   plannedCategory: string;
   primaryValueProposition: string;
-  priorityScore: number;
+  priorityScore: number | null;
 }
 
 interface PublishingPlan {
@@ -98,7 +98,7 @@ interface RoadmapItem {
   timeframe: '7_days' | '30_days' | '90_days';
   title: string;
   description: string;
-  priorityScore: number;
+  priorityScore: number | null;
   expectedImpact: string;
   confidenceScore: number;
   strategicAlignment: number;
@@ -108,10 +108,11 @@ interface RoadmapItem {
 
 interface PlannerScore {
   id: string;
-  overallRoadmapConfidence: number;
-  strategySuccessRate: number;
-  replanningReliability: number;
-  opportunityDetectionDensity: number;
+  // HONESTY (Worker 7): null = belum terukur (dulu fallback karangan 94.2/93.5/96.8/89.4).
+  overallRoadmapConfidence: number | null;
+  strategySuccessRate: number | null;
+  replanningReliability: number | null;
+  opportunityDetectionDensity: number | null;
   timestamp: string;
 }
 
@@ -263,12 +264,9 @@ export default function AutonomousPlannerDashboard() {
     }
   };
 
-  const currentScore = scores[0] || {
-    overallRoadmapConfidence: 94.2,
-    strategySuccessRate: 93.5,
-    replanningReliability: 96.8,
-    opportunityDetectionDensity: 89.4
-  };
+  // HONESTY (Worker 7): tanpa skor tersimpan, currentScore null —
+  // dulu fallback karangan 94.2/93.5/96.8/89.4. Render null-safe di bawah.
+  const currentScore: PlannerScore | null = scores[0] || null;
 
   // Safe formatting helpers
   const formatTimeframe = (tf: string) => {
@@ -348,11 +346,11 @@ export default function AutonomousPlannerDashboard() {
         <div className="bg-slate-950/60 p-4 border border-slate-800 rounded-xl relative overflow-hidden flex flex-col justify-between">
           <div className="text-[10px] uppercase tracking-wider font-mono text-slate-400">Roadmap Confidence</div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-extrabold text-white font-mono">{currentScore.overallRoadmapConfidence}%</span>
-            <span className="text-[10px] text-emerald-400 font-mono">+{currentScore.overallRoadmapConfidence > 90 ? 'High' : 'Low'}</span>
+            <span className="text-2xl font-extrabold text-white font-mono">{currentScore?.overallRoadmapConfidence ?? "—"}{currentScore?.overallRoadmapConfidence != null ? "%" : ""}</span>
+            <span className="text-[10px] text-emerald-400 font-mono">{currentScore?.overallRoadmapConfidence == null ? "Belum terukur" : `+${currentScore.overallRoadmapConfidence > 90 ? 'High' : 'Low'}`}</span>
           </div>
           <div className="mt-2 h-1 w-full bg-slate-800 rounded-full overflow-hidden">
-            <div className="h-full bg-indigo-500" style={{ width: `${currentScore.overallRoadmapConfidence}%` }}></div>
+            <div className="h-full bg-indigo-500" style={{ width: `${currentScore?.overallRoadmapConfidence ?? 0}%` }}></div>
           </div>
           <p className="mt-2 text-[10px] text-slate-500">Autonomous alignment accuracy threshold Target &ge; 90%</p>
         </div>
@@ -360,11 +358,11 @@ export default function AutonomousPlannerDashboard() {
         <div className="bg-slate-950/60 p-4 border border-slate-800 rounded-xl relative overflow-hidden flex flex-col justify-between">
           <div className="text-[10px] uppercase tracking-wider font-mono text-slate-400">Strategy Success Rate</div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-extrabold text-white font-mono">{currentScore.strategySuccessRate}%</span>
+            <span className="text-2xl font-extrabold text-white font-mono">{currentScore?.strategySuccessRate ?? "—"}{currentScore?.strategySuccessRate != null ? "%" : ""}</span>
             <span className="text-[10px] text-indigo-400 font-mono">Pruned</span>
           </div>
           <div className="mt-2 h-1 w-full bg-slate-800 rounded-full overflow-hidden">
-            <div className="h-full bg-emerald-500" style={{ width: `${currentScore.strategySuccessRate}%` }}></div>
+            <div className="h-full bg-emerald-500" style={{ width: `${currentScore?.strategySuccessRate ?? 0}%` }}></div>
           </div>
           <p className="mt-2 text-[10px] text-slate-500">Video target success alignment scale Target &ge; 90%</p>
         </div>
@@ -372,11 +370,11 @@ export default function AutonomousPlannerDashboard() {
         <div className="bg-slate-950/60 p-4 border border-slate-800 rounded-xl relative overflow-hidden flex flex-col justify-between">
           <div className="text-[10px] uppercase tracking-wider font-mono text-slate-400">Replanning Reliability</div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-extrabold text-white font-mono">{currentScore.replanningReliability}%</span>
+            <span className="text-2xl font-extrabold text-white font-mono">{currentScore?.replanningReliability ?? "—"}{currentScore?.replanningReliability != null ? "%" : ""}</span>
             <span className="text-[10px] text-sky-400 font-mono">Interlocked</span>
           </div>
           <div className="mt-2 h-1 w-full bg-slate-800 rounded-full overflow-hidden">
-            <div className="h-full bg-sky-500" style={{ width: `${currentScore.replanningReliability}%` }}></div>
+            <div className="h-full bg-sky-500" style={{ width: `${currentScore?.replanningReliability ?? 0}%` }}></div>
           </div>
           <p className="mt-2 text-[10px] text-slate-500">Watchdog self-healing drift responsiveness Target &ge; 90%</p>
         </div>
@@ -384,11 +382,11 @@ export default function AutonomousPlannerDashboard() {
         <div className="bg-slate-950/60 p-4 border border-slate-800 rounded-xl relative overflow-hidden flex flex-col justify-between">
           <div className="text-[10px] uppercase tracking-wider font-mono text-slate-400">Opportunity Density</div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-extrabold text-white font-mono">{currentScore.opportunityDetectionDensity}</span>
+            <span className="text-2xl font-extrabold text-white font-mono">{currentScore?.opportunityDetectionDensity ?? "—"}</span>
             <span className="text-[10px] text-amber-400 font-mono">Signals</span>
           </div>
           <div className="mt-2 h-1 w-full bg-slate-800 rounded-full overflow-hidden">
-            <div className="h-full bg-amber-500" style={{ width: `${currentScore.opportunityDetectionDensity}%` }}></div>
+            <div className="h-full bg-amber-500" style={{ width: `${currentScore?.opportunityDetectionDensity ?? 0}%` }}></div>
           </div>
           <p className="mt-2 text-[10px] text-slate-500">Live indicators queried across memory & validation</p>
         </div>
@@ -693,7 +691,7 @@ export default function AutonomousPlannerDashboard() {
                           </div>
                           <div className="flex justify-between items-center text-[10px] font-mono">
                             <span className="text-slate-500 uppercase">Priority Rating:</span>
-                            <span className="text-amber-400 font-extrabold">{candidate.priorityScore}%</span>
+                            <span className="text-amber-400 font-extrabold">{candidate.priorityScore != null ? `${candidate.priorityScore}%` : "—"}</span>
                           </div>
                         </div>
                       ))}
@@ -780,7 +778,7 @@ export default function AutonomousPlannerDashboard() {
                             {rm.status}
                           </span>
                           <span className="px-2 py-0.5 text-[9px] font-mono bg-slate-800 text-slate-300 rounded border border-slate-750">
-                            Priority Score: {rm.priorityScore}%
+                            Priority Score: {rm.priorityScore != null ? `${rm.priorityScore}%` : "—"}
                           </span>
                         </div>
                       </div>
@@ -840,7 +838,7 @@ export default function AutonomousPlannerDashboard() {
                         <span className="px-2 py-0.5 text-[9px] font-mono bg-indigo-500/10 text-indigo-400 border border-indigo-500/25 rounded font-bold uppercase">
                           Item #{rIdx + 1}
                         </span>
-                        <span className="text-xs font-mono font-bold text-purple-400">{rm.priorityScore}% Score</span>
+                        <span className="text-xs font-mono font-bold text-purple-400">{rm.priorityScore != null ? `${rm.priorityScore}%` : "—"} Score</span>
                       </div>
                       
                       <h4 className="text-xs font-bold text-slate-100 line-clamp-1 mb-4">

@@ -1,24 +1,31 @@
 import { getMemoryDB } from '../memory-db.js';
 
 export interface KnowledgeReliabilityMetrics {
-  averageReliability: number;
+  // K4 — null = "belum ada data yang benar-benar mengukur skor ini".
+  // KB kosong -> averageReliability / strongEvidenceRatio /
+  // overallReliabilityScore null (dulu: 100/100/100 sempurna karangan).
+  // unvalidatedNodesCount & decayedKeyCount tetap number: keduanya
+  // hitungan nyata (0 node = 0, bukan skor).
+  averageReliability: number | null;
   unvalidatedNodesCount: number;
-  strongEvidenceRatio: number; // % of nodes with evidence base score >= 10 or linked to valid lessons
+  strongEvidenceRatio: number | null; // % of nodes with evidence base score >= 10 or linked to valid lessons
   decayedKeyCount: number;
-  overallReliabilityScore: number;
+  overallReliabilityScore: number | null;
 }
 
 export function auditKnowledgeReliability(): KnowledgeReliabilityMetrics {
   const db = getMemoryDB();
   const totalKnowledge = db.institutional_knowledge.length;
 
+  // K4 — DULU: KB kosong mengembalikan 100 sempurna di semua skor.
+  // Sekarang: tidak ada knowledge = tidak ada yang terukur -> null.
   if (totalKnowledge === 0) {
     return {
-      averageReliability: 100,
+      averageReliability: null,
       unvalidatedNodesCount: 0,
-      strongEvidenceRatio: 100,
+      strongEvidenceRatio: null,
       decayedKeyCount: 0,
-      overallReliabilityScore: 100
+      overallReliabilityScore: null
     };
   }
 

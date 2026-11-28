@@ -1,33 +1,38 @@
 export interface EnterpriseSectorState {
-  revenueMonthlyUSD: number;
-  costsMonthlyUSD: number;
-  operationalFTEAllocated: number;
-  operationalFTEMax: number;
-  engineeringFTEAllocated: number;
-  engineeringFTEMax: number;
-  marketingFTEAllocated: number;
-  marketingFTEMax: number;
-  financeFTEAllocated: number;
-  financeFTEMax: number;
-  governanceScore: number; // 0 - 100
-  infrastructureLatencyMS: number;
-  conversionRatePercent: number;
+  // K4 follow-up — SEMUA null: baseline fiktif (MRR 1.450.000, 24 FTE,
+  // governance 88, latensi 124ms, konversi 2,8% dsb.) dihapus.
+  // Tidak ada sumber data nyata untuk satu pun besaran ini — null =
+  // "belum ada data", bukan 0. Konsumen (simulasi, impact, stress,
+  // watchdog, orchestrator, dashboard) menangani null sebagai "—".
+  revenueMonthlyUSD: number | null;
+  costsMonthlyUSD: number | null;
+  operationalFTEAllocated: number | null;
+  operationalFTEMax: number | null;
+  engineeringFTEAllocated: number | null;
+  engineeringFTEMax: number | null;
+  marketingFTEAllocated: number | null;
+  marketingFTEMax: number | null;
+  financeFTEAllocated: number | null;
+  financeFTEMax: number | null;
+  governanceScore: number | null; // 0 - 100
+  infrastructureLatencyMS: number | null;
+  conversionRatePercent: number | null;
 }
 
 const baselineState: EnterpriseSectorState = {
-  revenueMonthlyUSD: 1450000,
-  costsMonthlyUSD: 950000,
-  operationalFTEAllocated: 7.0,
-  operationalFTEMax: 8.0,
-  engineeringFTEAllocated: 11.5,
-  engineeringFTEMax: 12.0,
-  marketingFTEAllocated: 3.0,
-  marketingFTEMax: 6.0,
-  financeFTEAllocated: 2.5,
-  financeFTEMax: 4.0,
-  governanceScore: 88,
-  infrastructureLatencyMS: 124,
-  conversionRatePercent: 2.8
+  revenueMonthlyUSD: null,
+  costsMonthlyUSD: null,
+  operationalFTEAllocated: null,
+  operationalFTEMax: null,
+  engineeringFTEAllocated: null,
+  engineeringFTEMax: null,
+  marketingFTEAllocated: null,
+  marketingFTEMax: null,
+  financeFTEAllocated: null,
+  financeFTEMax: null,
+  governanceScore: null,
+  infrastructureLatencyMS: null,
+  conversionRatePercent: null
 };
 
 export function getEnterpriseState(): EnterpriseSectorState {

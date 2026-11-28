@@ -18,8 +18,11 @@ export function runExecutiveWatchdog(): {
   const unresolvedConflicts = db.executive_conflicts.filter(c => !c.resolved);
 
   // 2. Detect governance degradation
+  // NULL-GUARD (K4 follow-up): governanceScore null = belum terukur —
+  // `null < 90` bernilai true di JS dan akan memicu alert palsu.
+  // Lewati pengecekan bila skor belum terukur.
   const currentScore = calculateExecutiveScores(db);
-  if (currentScore.governanceScore < 90) {
+  if (currentScore.governanceScore !== null && currentScore.governanceScore < 90) {
     const alertId = `al-deg-${Date.now()}`;
     const alreadyExists = db.governance_alerts.some(a => a.message.includes("Executive Governance Score falls below 90"));
     if (!alreadyExists) {
@@ -60,7 +63,9 @@ export function runExecutiveWatchdog(): {
 
   // 4. Detect drifted executive policies
   // Drift value > 10% indicates policy drift
-  if (currentScore.executiveDrift > 8.0) {
+  // NULL-GUARD (K4 follow-up): drift null = belum terukur (butuh >= 2
+  // keputusan) — jangan picu alert drift dari nilai yang tak ada.
+  if (currentScore.executiveDrift !== null && currentScore.executiveDrift > 8.0) {
     const alertId = `al-drift-${Date.now()}`;
     const alreadyExists = db.governance_alerts.some(a => a.title === "Executive Policy Drift Exceeded");
     if (!alreadyExists) {

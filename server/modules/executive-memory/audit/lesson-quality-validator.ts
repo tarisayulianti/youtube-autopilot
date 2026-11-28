@@ -1,11 +1,12 @@
 import { getMemoryDB } from '../memory-db.js';
 
 export interface LessonQualityMetrics {
-  averageConfidence: number;
-  validationRatio: number; // % of lessons validated
-  applicableRatio: number; // % of lessons with non-empty actionable guidelines
+  // HONESTY (Worker 7): skor null bila 0 lesson — dulu 100/100/100/100 karangan.
+  averageConfidence: number | null;
+  validationRatio: number | null; // % of lessons validated
+  applicableRatio: number | null; // % of lessons with non-empty actionable guidelines
   expiredLessonCount: number; // lessons over 30 days and not validated or deprecated
-  overallQualityScore: number;
+  overallQualityScore: number | null;
 }
 
 export function validateLessonQuality(): LessonQualityMetrics {
@@ -13,12 +14,13 @@ export function validateLessonQuality(): LessonQualityMetrics {
   const totalLessons = db.lessons_learned.length;
 
   if (totalLessons === 0) {
+    // HONESTY (Worker 7): tanpa satu pun lesson, kualitas tidak terukur.
     return {
-      averageConfidence: 100,
-      validationRatio: 100,
-      applicableRatio: 100,
+      averageConfidence: null,
+      validationRatio: null,
+      applicableRatio: null,
       expiredLessonCount: 0,
-      overallQualityScore: 100
+      overallQualityScore: null
     };
   }
 

@@ -56,7 +56,7 @@ export async function runPlannerWatchdog(): Promise<{
             ...rm,
             status: 'downgraded' as const,
             confidenceScore: Math.max(50, rm.confidenceScore - 20),
-            priorityScore: Math.max(50, rm.priorityScore - 15)
+            priorityScore: rm.priorityScore === null ? null : Math.max(50, rm.priorityScore - 15)
           };
         }
         return rm;

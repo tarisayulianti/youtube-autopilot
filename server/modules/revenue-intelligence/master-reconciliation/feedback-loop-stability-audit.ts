@@ -1,9 +1,14 @@
 export interface StabilityMetricRecord {
   loopId: string;
   name: string;
-  measuredGain: number;       // gain factor <= 1.0 (damped) is stable, > 1.0 is dangerous (amplified)
-  dampeningActive: boolean;
-  status: 'STABLE' | 'WARNING' | 'CRITICAL';
+  // HONESTY (Worker 4b): measuredGain DULU hardcode 0.45/0.32/0.15
+  // tanpa pengukuran nyata. Gain tidak terukur dari sumber data mana
+  // pun, jadi null. Konsumen wajib null-safe dan menampilkan "—".
+  measuredGain: number | null; // gain factor <= 1.0 (damped) is stable, > 1.0 is dangerous (amplified); null bila belum terukur
+  // HONESTY (Worker 7): dampeningActive & status dulu hardcode true /
+  // 'STABLE' tanpa pengukuran — null = belum terukur.
+  dampeningActive: boolean | null;
+  status: 'STABLE' | 'WARNING' | 'CRITICAL' | null;
 }
 
 export interface RecursionRiskRecord {
@@ -17,7 +22,8 @@ export interface StabilityAuditReport {
   timestamp: string;
   measuredLoops: StabilityMetricRecord[];
   recursionRisks: RecursionRiskRecord[];
-  overallSystemStability: 'OPTIMAL' | 'COMPROMISED';
+  // HONESTY (Worker 7): null = belum terukur (dulu 'OPTIMAL' hardcode).
+  overallSystemStability: 'OPTIMAL' | 'COMPROMISED' | null;
 }
 
 export function performFeedbackLoopStabilityAudit(): StabilityAuditReport {
@@ -25,23 +31,23 @@ export function performFeedbackLoopStabilityAudit(): StabilityAuditReport {
     {
       loopId: 'loop-rev-exp',
       name: 'Revenue-Memory-Experimentation feedback loop (Module 29 Patch D)',
-      measuredGain: 0.45, // Under 1.0 means feedback is perfectly damped
-      dampeningActive: true,
-      status: 'STABLE'
+      measuredGain: null, // Belum terukur — dulu hardcode 0.45 tanpa sumber pengukuran
+      dampeningActive: null, // Belum terukur — dulu hardcode true
+      status: null // Belum terukur — dulu hardcode 'STABLE'
     },
     {
       loopId: 'loop-plan-counc',
       name: 'Planner-Council-Memory recursion loop (Modules 23 -> 24 -> 27)',
-      measuredGain: 0.32,
-      dampeningActive: true,
-      status: 'STABLE'
+      measuredGain: null, // Belum terukur — dulu hardcode 0.32 tanpa sumber pengukuran
+      dampeningActive: null, // Belum terukur — dulu hardcode true
+      status: null // Belum terukur — dulu hardcode 'STABLE'
     },
     {
       loopId: 'loop-port-rect',
       name: 'Portfolio Elevation-Authority Reconciliation (Modules 26B -> 29)',
-      measuredGain: 0.15,
-      dampeningActive: true,
-      status: 'STABLE'
+      measuredGain: null, // Belum terukur — dulu hardcode 0.15 tanpa sumber pengukuran
+      dampeningActive: null, // Belum terukur — dulu hardcode true
+      status: null // Belum terukur — dulu hardcode 'STABLE'
     }
   ];
 
@@ -60,7 +66,12 @@ export function performFeedbackLoopStabilityAudit(): StabilityAuditReport {
     }
   ];
 
-  const overallSystemStability = measuredLoops.every(l => l.status === 'STABLE') ? 'OPTIMAL' : 'COMPROMISED';
+  // HONESTY (Worker 7): tanpa satu pun status loop yang terukur, sistem
+  // tidak bisa dinyatakan OPTIMAL maupun COMPROMISED.
+  const allMeasured = measuredLoops.every(l => l.status !== null);
+  const overallSystemStability: StabilityAuditReport['overallSystemStability'] = !allMeasured
+    ? null
+    : measuredLoops.every(l => l.status === 'STABLE') ? 'OPTIMAL' : 'COMPROMISED';
 
   return {
     timestamp: new Date().toISOString(),

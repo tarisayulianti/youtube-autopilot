@@ -230,11 +230,17 @@ identityRouter.post('/access/jit', (req: Request, res: Response) => {
 identityRouter.post('/mfa/verify', (req: Request, res: Response) => {
   try {
     const { tenantId, userId, type, codeOrSignature } = req.body;
+    // SECURITY (W5, butir 9): no mock fallback. The previous default silently
+    // supplied a fake FIDO2 signature, so a request with no code at all was
+    // "verified". A missing code/signature is a 400, not a verification.
+    if (!codeOrSignature) {
+      return res.status(400).json({ success: false, data: null, error: { message: 'Missing MFA code or signature' } });
+    }
     const mfaRes = identityMfaEngine.verifyMfaChallenge(
       tenantId || 'tenant-enterprise-001',
       userId || 'usr-admin-ceo-01',
       type || 'hardware_key',
-      codeOrSignature || 'fido2-sig-ok'
+      codeOrSignature
     );
     res.json({ success: true, data: mfaRes, error: null });
   } catch (err: any) {
@@ -258,12 +264,19 @@ identityRouter.post('/passwordless/challenge', (req: Request, res: Response) => 
 identityRouter.post('/passwordless/register', (req: Request, res: Response) => {
   try {
     const { tenantId, userId, challenge, credentialId, publicKey, origin } = req.body;
+    // SECURITY (W5, butir 9): no mock fallback. The previous default silently
+    // supplied a fake public key, so a request with no key at all enrolled a
+    // mock credential as real. Missing fields are a 400; the engine itself
+    // now also refuses unverifiable attestation (see identity-passwordless).
+    if (!challenge || !credentialId || !publicKey) {
+      return res.status(400).json({ success: false, data: null, error: { message: 'Missing challenge, credentialId, or publicKey' } });
+    }
     const result = identityPasswordlessEngine.verifyRegistration(
       tenantId || 'tenant-enterprise-001',
       userId || 'usr-admin-ceo-01',
       challenge,
       credentialId,
-      publicKey || 'mock-fido2-pubkey',
+      publicKey,
       origin
     );
     if (!result.success) {
@@ -278,12 +291,19 @@ identityRouter.post('/passwordless/register', (req: Request, res: Response) => {
 identityRouter.post('/passwordless/verify', (req: Request, res: Response) => {
   try {
     const { tenantId, userId, challenge, credentialId, signature, clientDataJson, origin } = req.body;
+    // SECURITY (W5, butir 9): no mock fallback. The previous default silently
+    // supplied a fake "ok" signature, so a request with no signature at all
+    // passed verification. Missing fields are a 400; the engine itself now
+    // also refuses unverifiable assertions (see identity-passwordless).
+    if (!challenge || !credentialId || !signature) {
+      return res.status(400).json({ success: false, data: null, error: { message: 'Missing challenge, credentialId, or signature' } });
+    }
     const result = identityPasswordlessEngine.verifyAssertion(
       tenantId || 'tenant-enterprise-001',
       userId || 'usr-admin-ceo-01',
       challenge,
       credentialId,
-      signature || 'fido2-signature-ok',
+      signature,
       clientDataJson || '{}',
       origin
     );

@@ -60,10 +60,14 @@ export interface PolicyHistory {
 
 export interface PolicyScore {
   id: string;
-  policyAccuracy: number; // 0-100
-  policyEnforcementReliability: number; // 0-100
-  policyDriftRate: number; // 0-100
-  policyConflictAccuracy: number; // 0-100
+  // K4 — null = "belum ada data yang benar-benar mengukur skor ini".
+  // Daftar policy kosong -> semua null (dulu: 95/96/0/100 karangan).
+  // enforcement/conflict juga null bila belum ada violation/konflik;
+  // drift null bila tidak ada policy ACTIVE/WARNING.
+  policyAccuracy: number | null; // 0-100
+  policyEnforcementReliability: number | null; // 0-100
+  policyDriftRate: number | null; // 0-100
+  policyConflictAccuracy: number | null; // 0-100
   timestamp: number;
 }
 

@@ -28,10 +28,10 @@ export interface PortfolioAllocation {
 
 export interface PortfolioRisk {
   id: string;
-  portfolioRiskIndex: number; // 0-100 scale overall portfolio risk
-  diversificationScore: number; // 0-100 (higher = more diversified/safer)
-  concentrationScore: number; // 0-100 (higher = highly concentrated/dangerous)
-  strategicDependencyScore: number; // 0-100 (dependent on single channel or doctrine)
+  portfolioRiskIndex: number | null; // 0-100 scale overall portfolio risk, null bila tanpa inisiatif/bobot
+  diversificationScore: number | null; // 0-100 (higher = more diversified/safer), null bila tanpa inisiatif
+  concentrationScore: number | null; // 0-100 (higher = highly concentrated/dangerous), null bila tanpa inisiatif
+  strategicDependencyScore: number | null; // 0-100 (dependent on single channel or doctrine), null bila tanpa inisiatif
   timestamp: number;
 }
 
@@ -57,12 +57,17 @@ export interface PortfolioWatchdogEvent {
 
 export interface PortfolioScore {
   id: string;
-  allocationAccuracy: number; // 0-100 accuracy of recommended versus enforced weights
-  portfolioHealth: number;    // 0-100 index of the total portfolio safety & health
-  riskManagement: number;     // 0-100 how well high risks are contained
-  diversificationIndex: number; // 0-100 index mapping strategy count/categories spread
-  strategySuccessRate: number;  // 0-100 % of initiatives achieving positive variance
-  overallGovernanceScore: number; // 0-100 weighted summary index
+  // K4 — null = "belum ada data yang benar-benar mengukur skor ini".
+  // Tanpa inisiatif aktif / tanpa performance -> null (dulu:
+  // allocationAccuracy 100, strategySuccessRate 100, growthFactor 80
+  // karangan). diversificationIndex tetap passthrough dari objek risiko
+  // yang diberikan caller, kini juga null bila risikonya null.
+  allocationAccuracy: number | null; // 0-100 accuracy of recommended versus enforced weights
+  portfolioHealth: number | null;    // 0-100 index of the total portfolio safety & health
+  riskManagement: number | null;     // 0-100 how well high risks are contained
+  diversificationIndex: number | null; // 0-100 index mapping strategy count/categories spread, null bila tanpa inisiatif
+  strategySuccessRate: number | null;  // 0-100 % of initiatives achieving positive variance
+  overallGovernanceScore: number | null; // 0-100 weighted summary index
   timestamp: number;
 }
 

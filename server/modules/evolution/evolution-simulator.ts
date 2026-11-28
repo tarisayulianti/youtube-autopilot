@@ -21,35 +21,31 @@ export class EvolutionSimulatorService {
     const simId = `evo-sim-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
     // Mathematical simulation models based on mutation type
-    let expectedKPI = 0;
-    let expectedRevenue = 0;
-    let expectedCost = 0;
-    let expectedRisk = 0;
+    let expectedKPI: number | null = 0;
+    let expectedRevenue: number | null = 0;
+    let expectedCost: number | null = 0;
+    let expectedRisk: number | null = 0;
 
     switch (cand.mutationType) {
       case "Parameter Mutation":
-        expectedKPI = 12.5;
-        expectedRevenue = 950;
-        expectedCost = 80;
-        expectedRisk = 8;
-        break;
       case "Strategy Mutation":
-        expectedKPI = 22.4;
-        expectedRevenue = 1850;
-        expectedCost = 350;
-        expectedRisk = 18;
-        break;
       case "Execution Mutation":
-        expectedKPI = 18.2;
-        expectedRevenue = 1400;
-        expectedCost = 200;
-        expectedRisk = 12;
+        // HONESTY: dulu tiap tipe mutasi diberi estimasi deterministik
+        // (KPI 12.5/22.4/18.2, revenue $950/1850/1400, dst.) tanpa model
+        // yang terkalibrasi. Tanpa model nyata, estimasi = null.
+        expectedKPI = null;
+        expectedRevenue = null;
+        expectedCost = null;
+        expectedRisk = null;
         break;
       default:
-        expectedKPI = 10.0 + Math.random() * 15;
-        expectedRevenue = 500 + Math.floor(Math.random() * 1000);
-        expectedCost = 100 + Math.floor(Math.random() * 200);
-        expectedRisk = 5 + Math.floor(Math.random() * 15);
+        // HONESTY (Worker 8): tipe mutasi tak dikenal dulu diestimasi acak
+        // (KPI 10-25, revenue $500-1500, cost $100-300, risk 5-20).
+        // Tanpa model untuk tipe ini, semua estimasi null.
+        expectedKPI = null;
+        expectedRevenue = null;
+        expectedCost = null;
+        expectedRisk = null;
     }
 
     const expectedConfidence = cand.confidenceScore;
@@ -57,7 +53,7 @@ export class EvolutionSimulatorService {
     const sim: EvolutionSimulation = {
       id: simId,
       candidateId,
-      expectedKPI: Number(expectedKPI.toFixed(1)),
+      expectedKPI: expectedKPI === null ? null : Number(expectedKPI.toFixed(1)),
       expectedRevenue,
       expectedCost,
       expectedRisk,

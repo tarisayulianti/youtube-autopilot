@@ -35,7 +35,10 @@ export function runPolicyWatchdog(): void {
   db.strategic_policies.forEach((pol, idx) => {
     // Brand protection and critical firewalls drift much slower
     const factor = pol.severity === 'CRITICAL' ? 0.2 : 1.5;
-    const additionalDrift = Math.round((Math.random() * 3 * factor) * 10) / 10;
+    // HONESTY (Worker 8): drift kebijakan dulu ditambah acak tiap
+    // watchdog run (Math.random * 3 * factor). Tanpa pengukuran drift
+    // nyata, drift tidak bertambah.
+    const additionalDrift = 0;
     
     const originalDrift = pol.driftScore;
     pol.driftScore = Math.min(100, Math.round((pol.driftScore + additionalDrift) * 10) / 10);
@@ -98,11 +101,15 @@ export function runPolicyWatchdog(): void {
   });
 
   // Append history log to audit trails (newest first)
+  // NULL-GUARD (K4 follow-up): jangan cetak "null%" bila accuracy
+  // belum terukur (tanpa policy).
   execDB.executive_audit_logs.unshift({
     id: `log-policy-watchdog-${Date.now()}`,
     timestamp: new Date().toISOString(),
     action: "Operational Policy Audit Run (Module 26 Patch C)",
-    details: `Completed doctrine compilation. State drifts evaluated. Integrity calculated at ${masterScores.policyAccuracy}%.`,
+    details: masterScores.policyAccuracy !== null
+      ? `Completed doctrine compilation. State drifts evaluated. Integrity calculated at ${masterScores.policyAccuracy}%.`
+      : `Completed doctrine compilation. State drifts evaluated. Integrity tidak terukur: belum ada policy yang bisa dinilai.`,
     operator: "Policy Watchdog Daemon"
   });
 

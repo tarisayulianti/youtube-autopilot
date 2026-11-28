@@ -31,10 +31,12 @@ export class OperationsRuntime {
       // Simulate operations telemetry tick
       operationsEngine.triggerServiceMetricsRefresh();
 
-      // Check capacity levels to alert if close to exhaust
+      // Check capacity levels to alert if close to exhaust — only when
+      // usage & forecast are actually measured (both null-safe; null
+      // means "belum terukur", so no warning is emitted from no data).
       const metrics = operationsDb.getCapacityMetrics();
       metrics.forEach(m => {
-        if (m.currentUsage >= m.capacityLimit * 0.95 && m.forecastedExhaustionDays > 0) {
+        if (m.currentUsage != null && m.forecastedExhaustionDays != null && m.currentUsage >= m.capacityLimit * 0.95 && m.forecastedExhaustionDays > 0) {
           operationsDb.logOpsAudit('CAPACITY_ENGINE', 'RESOURCE_EXHAUSTION_WARNING', `Resource '${m.resource}' is exceeding 95% threshold.`);
         }
       });

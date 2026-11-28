@@ -31,12 +31,16 @@ export async function getOperationsHealthSummary() {
     maintenanceStatus: {
       totalJobs: maintenance.length,
       lastCompleted: maintenance[0]?.lastRun || null,
-      totalFreedMb: maintenance.reduce((acc, m) => acc + m.freedMb, 0)
+      totalFreedMb: maintenance.reduce((acc, m) => acc + (m.freedMb ?? 0), 0)
     },
     repairStatus: {
       totalRepairs: repairs.length,
       lastRepair: repairs[0] || null,
-      successRatePercentage: 100
+      // HONESTY (Worker 8): success rate dihitung dari riwayat nyata; dulu hardcode 100.
+      // Tanpa riwayat repair, nilainya null ("Belum terukur").
+      successRatePercentage: repairs.length === 0
+        ? null
+        : Math.round((repairs.filter(r => r.status === "SUCCESS").length / repairs.length) * 100)
     },
     optimizationStatus: {
       totalOptimizations: optimizations.length,
@@ -49,11 +53,14 @@ export async function getOperationsHealthSummary() {
     },
     capacityStatus: {
       metricsTracked: capacity.length,
-      riskLevel: "NONE"
+      // HONESTY (Worker 7): tanpa forecast terukur, level risiko tidak bisa dinilai.
+      riskLevel: null
     },
     automationEngine: {
-      status: "ACTIVE",
-      mode: "ZERO_TOUCH_CONTINUOUS"
+      // HONESTY (Worker 8): tidak ada bukti pengukuran bahwa automation engine
+      // berjalan (dulu hardcode "ACTIVE" / "ZERO_TOUCH_CONTINUOUS").
+      status: null,
+      mode: null
     }
   };
 }

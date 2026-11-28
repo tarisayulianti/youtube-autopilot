@@ -40,7 +40,7 @@ const response = await ceo.agents.execute({
         installCommand: 'pip install autonomous-ceo-sdk',
         clientExample: `from autonomous_ceo import Client
 
-client = Client(api_key="pk_live_e8f9...", version="v1")
+client = Client(api_key="YOUR_API_KEY", version="v1")
 
 decision = client.company_brain.get_latest_decision(org_id="org-enterprise-01")
 print(decision.summary)`,
@@ -60,7 +60,7 @@ import (
 )
 
 func main() {
-  client := ceo.NewClient("pk_live_e8f9...", ceo.WithVersion("v1"))
+  client := ceo.NewClient("YOUR_API_KEY", ceo.WithVersion("v1"))
   resp, err := client.Agents.Execute(context.Background(), &ceo.ExecuteRequest{
     AgentID: "ag-strategic-planner",
   })
@@ -77,7 +77,7 @@ func main() {
 import com.autonomousceo.sdk.models.AgentRequest;
 
 AutonomousCEO ceo = new AutonomousCEO.Builder()
-    .apiKey("pk_live_e8f9...")
+    .apiKey("YOUR_API_KEY")
     .build();
 
 var result = ceo.agents().execute(new AgentRequest("ag-strategic-planner"));`,
@@ -90,7 +90,7 @@ var result = ceo.agents().execute(new AgentRequest("ag-strategic-planner"));`,
         installCommand: 'dotnet add package AutonomousCEO.SDK',
         clientExample: `using AutonomousCEO.SDK;
 
-var client = new AutonomousCEOClient("pk_live_e8f9...");
+var client = new AutonomousCEOClient("YOUR_API_KEY");
 var decision = await client.CompanyBrain.GetLatestDecisionAsync();`,
         featuresSupported: ['System.Text.Json', 'IHttpClientFactory Integration', 'Async/Await', 'NET 8/9 Native']
       },
@@ -101,7 +101,7 @@ var decision = await client.CompanyBrain.GetLatestDecisionAsync();`,
         installCommand: 'composer require autonomous-ceo/php-sdk',
         clientExample: `use AutonomousCEO\\Client;
 
-$client = new Client('pk_live_e8f9...');
+$client = new Client('YOUR_API_KEY');
 $summary = $client->analytics->getSummary();`,
         featuresSupported: ['PSR-18 HTTP Client', 'Composer Auto-loading', 'Laravel Service Provider']
       },
@@ -114,7 +114,7 @@ $summary = $client->analytics->getSummary();`,
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std.error::Error>> {
-    let client = AutonomousCEO::new("pk_live_e8f9...")?;
+    let client = AutonomousCEO::new("YOUR_API_KEY")?;
     let resp = client.health().get().await?;
     println!("Status: {:?}", resp.status);
     Ok(())

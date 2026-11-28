@@ -6,7 +6,8 @@
 import { brainDb, ReasoningChainNode } from "./brain-db";
 
 export class BrainReasoningService {
-  public static addThought(thought: string, confidence = 95): ReasoningChainNode {
+  // HONESTY (Worker 8): confidence dulu default 95 / diacak 93-97.
+  public static addThought(thought: string, confidence: number | null = null): ReasoningChainNode {
     const node: ReasoningChainNode = {
       id: `thought-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       thought,

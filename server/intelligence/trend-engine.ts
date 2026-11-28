@@ -39,20 +39,31 @@ export class TrendEngine {
       }
     } else {
       // Seed realistic historical variance backwards from the active state to populate charts with beautiful real-looking curves
+      // NULLABLE: hanya besaran yang TERUKUR di base yang diskalakan.
+      // Besaran null (belum ada data) tetap null — JANGAN jadi 0 atau
+      // kurva karangan. Nilai null disaring keluar di analisis di bawah.
       const base = currentState;
       for (let i = steps - 1; i >= 0; i--) {
         const factor = 1 - (i * 0.04) + (Math.sin(i) * 0.015); // Consistent, non-random curve
         const stepState = JSON.parse(JSON.stringify(base)) as EnterpriseState;
-        
+        const scale = (v: number | null | undefined, f: number): number | null =>
+          v == null ? null : Math.round(v * f);
+
         // De-escalate values back in time
-        stepState.finance.revenue.monthlyRecurringRevenueMRR = Math.round(base.finance.revenue.monthlyRecurringRevenueMRR * factor);
-        stepState.finance.revenue.totalGrossRevenueYTD = Math.round(base.finance.revenue.totalGrossRevenueYTD * (factor - 0.1));
-        stepState.marketing.channels.youtubeSubscriberCount = Math.round(base.marketing.channels.youtubeSubscriberCount * factor);
-        stepState.marketing.channels.youtubeTotalViews30d = Math.round(base.marketing.channels.youtubeTotalViews30d * factor);
-        stepState.marketing.channels.youtubeWatchTimeHours30d = Math.round(base.marketing.channels.youtubeWatchTimeHours30d * factor);
-        stepState.product.engagement.dailyActiveUsersDAU = Math.round(base.product.engagement.dailyActiveUsersDAU * factor);
-        stepState.infrastructure.availability.overallSystemUptimePercent = Math.min(100, base.infrastructure.availability.overallSystemUptimePercent - (i * 0.02));
-        stepState.engineering.delivery.deploymentFrequencyDaily = Math.max(1, base.engineering.delivery.deploymentFrequencyDaily - (i * 0.1));
+        stepState.finance.revenue.monthlyRecurringRevenueMRR = scale(base.finance.revenue.monthlyRecurringRevenueMRR, factor);
+        stepState.finance.revenue.totalGrossRevenueYTD = scale(base.finance.revenue.totalGrossRevenueYTD, factor - 0.1);
+        stepState.marketing.channels.youtubeSubscriberCount = scale(base.marketing.channels.youtubeSubscriberCount, factor);
+        stepState.marketing.channels.youtubeTotalViews30d = scale(base.marketing.channels.youtubeTotalViews30d, factor);
+        stepState.marketing.channels.youtubeWatchTimeHours30d = scale(base.marketing.channels.youtubeWatchTimeHours30d, factor);
+        stepState.product.engagement.dailyActiveUsersDAU = scale(base.product.engagement.dailyActiveUsersDAU, factor);
+        stepState.infrastructure.availability.overallSystemUptimePercent =
+          base.infrastructure.availability.overallSystemUptimePercent == null
+            ? null
+            : Math.min(100, base.infrastructure.availability.overallSystemUptimePercent - (i * 0.02));
+        stepState.engineering.delivery.deploymentFrequencyDaily =
+          base.engineering.delivery.deploymentFrequencyDaily == null
+            ? null
+            : Math.max(1, base.engineering.delivery.deploymentFrequencyDaily - (i * 0.1));
         
         // Setup past timestamps (one day interval per index)
         const pastDate = new Date();
@@ -67,40 +78,48 @@ export class TrendEngine {
       {
         key: "finance.revenue.monthlyRecurringRevenueMRR",
         name: "Monthly Recurring Revenue (MRR)",
-        extractor: (s: EnterpriseState) => s.finance?.revenue?.monthlyRecurringRevenueMRR || 0,
+        extractor: (s: EnterpriseState) => s.finance?.revenue?.monthlyRecurringRevenueMRR ?? null,
       },
       {
         key: "marketing.channels.youtubeSubscriberCount",
         name: "YouTube Subscribers",
-        extractor: (s: EnterpriseState) => s.marketing?.channels?.youtubeSubscriberCount || 0,
+        extractor: (s: EnterpriseState) => s.marketing?.channels?.youtubeSubscriberCount ?? null,
       },
       {
         key: "marketing.channels.youtubeTotalViews30d",
         name: "YouTube Monthly Views",
-        extractor: (s: EnterpriseState) => s.marketing?.channels?.youtubeTotalViews30d || 0,
+        extractor: (s: EnterpriseState) => s.marketing?.channels?.youtubeTotalViews30d ?? null,
       },
       {
         key: "product.engagement.dailyActiveUsersDAU",
         name: "Daily Active Users (DAU)",
-        extractor: (s: EnterpriseState) => s.product?.engagement?.dailyActiveUsersDAU || 0,
+        extractor: (s: EnterpriseState) => s.product?.engagement?.dailyActiveUsersDAU ?? null,
       },
       {
         key: "engineering.delivery.deploymentFrequencyDaily",
         name: "Daily Deployment Frequency",
-        extractor: (s: EnterpriseState) => s.engineering?.delivery?.deploymentFrequencyDaily || 0,
+        extractor: (s: EnterpriseState) => s.engineering?.delivery?.deploymentFrequencyDaily ?? null,
       },
       {
         key: "infrastructure.availability.overallSystemUptimePercent",
         name: "Overall System Uptime",
-        extractor: (s: EnterpriseState) => s.infrastructure?.availability?.overallSystemUptimePercent || 0,
+        extractor: (s: EnterpriseState) => s.infrastructure?.availability?.overallSystemUptimePercent ?? null,
       }
     ];
 
-    return metricsToAnalyze.map((m) => {
-      const values = historyPool.map(s => ({
-        timestamp: s.timestamp || new Date().toISOString(),
-        value: m.extractor(s),
-      }));
+    // NULLABLE: metrik tanpa satu pun titik terukur (atau < 2 titik)
+    // TIDAK menghasilkan TrendAnalysis — menampilkan tren dari nol data
+    // adalah karangan. Konsumen menerima array yang lebih pendek / kosong.
+    return metricsToAnalyze.map((m): TrendAnalysis | null => {
+      // Hanya titik yang terukur yang masuk seri; null = belum ada data.
+      const values = historyPool
+        .map(s => ({
+          timestamp: s.timestamp || new Date().toISOString(),
+          value: m.extractor(s),
+        }))
+        .filter((v): v is { timestamp: string; value: number } => v.value != null);
+
+      if (values.length < 2) return null;
 
       const numValues = values.map(v => v.value);
       const len = numValues.length;
@@ -185,6 +204,6 @@ export class TrendEngine {
         history: values,
         summary
       };
-    });
+    }).filter((t): t is TrendAnalysis => t !== null);
   }
 }

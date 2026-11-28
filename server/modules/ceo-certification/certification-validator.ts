@@ -45,10 +45,12 @@ import { getDB } from '../../db.js';
  * isi DB modul masing-masing. Sebagian isi itu adalah seed 18 Jun /
  * 26 Nov 2026 (mis. causal_db.json, planner_db.json, executive_db.json
  * dan kawan-kawan) yang bercampur dengan baris yang ditulis watchdog.
- * Validator ini tidak lagi MENGARANG angka, tapi ia juga tidak bisa
- * membedakan baris seed dari baris hasil ukur — pembersihan seed +
- * default karangan di fungsi skor modul (executive/doctrine/policy/
- * portfolio/memory-score.ts) adalah SISA tersendiri.
+ * Validator ini tidak lagi MENGARANG angka, dan fungsi skor modul
+ * (executive/doctrine/policy/portfolio/memory-score.ts) kini juga
+ * mengembalikan null bila tidak ada data yang mengukurnya — jadi
+ * "tanpa data" tidak lagi tampak sebagai skor tinggi. Yang masih
+ * SISA: pembersihan seed di DB itu sendiri (bukan di file ini), dan
+ * A–I yang memakai 0 untuk "belum ada data" (lihat catatan di atas).
  */
 export function validateSubsystems(): AuditScoreMatrix {
   const rootDb = getDB() as any;
@@ -196,7 +198,7 @@ export function validateSubsystems(): AuditScoreMatrix {
   try {
     const causalDb = getCausalDB();
     if (causalDb && causalDb.causal_scores && causalDb.causal_scores.length > 0) {
-      causalIntelligence = causalDb.causal_scores[0].overallCausalConfidence;
+      causalIntelligence = causalDb.causal_scores[0].overallCausalConfidence ?? undefined;
     }
   } catch (err) {
     console.warn("Failed to load causal DB in validator, no score.", err);
@@ -208,7 +210,7 @@ export function validateSubsystems(): AuditScoreMatrix {
   try {
     const plannerDb = getPlannerDB();
     if (plannerDb && plannerDb.planner_scores && plannerDb.planner_scores.length > 0) {
-      autonomousPlanning = plannerDb.planner_scores[0].overallRoadmapConfidence;
+      autonomousPlanning = plannerDb.planner_scores[0].overallRoadmapConfidence ?? undefined;
     }
   } catch (err) {
     console.warn("Failed to load planner DB in validator, no score.", err);
@@ -216,8 +218,9 @@ export function validateSubsystems(): AuditScoreMatrix {
 
   // --- Category L: Executive Governance (Module 26) ---
   // undefined = belum ada keputusan/konflik/outcome/alert eksekutif
-  // tersimpan. Fungsi skor modul mengarang 95–100 pada DB kosong,
-  // jadi jangan dipanggil bila tidak ada data sama sekali.
+  // tersimpan. calculateExecutiveScores kini mengembalikan null (bukan
+  // 95–100 karangan) bila skornya tidak terukur, jadi governanceScore
+  // yang null TIDAK boleh diubah jadi 0 — tetap undefined.
   let executiveGovernance: number | undefined;
   try {
     const execDb = getExecutiveDB() as any;
@@ -228,7 +231,9 @@ export function validateSubsystems(): AuditScoreMatrix {
       (Array.isArray(execDb.governance_alerts) && execDb.governance_alerts.length > 0);
     if (hasData) {
       const scores = calculateExecutiveScores(execDb);
-      executiveGovernance = scores.governanceScore;
+      if (scores.governanceScore !== null) {
+        executiveGovernance = scores.governanceScore;
+      }
     }
   } catch (err) {
     console.warn("Failed to load executive DB in validator, no score.", err);
@@ -236,13 +241,15 @@ export function validateSubsystems(): AuditScoreMatrix {
 
   // --- Category M: Strategic Doctrine Validation (Module 26 Patch B) ---
   // undefined = belum ada doktrin tersimpan. calculateDoctrineScores
-  // mengembalikan 95/100 pada daftar kosong, jadi dijaga di sini.
+  // kini mengembalikan null (bukan 95/100) pada daftar kosong.
   let strategicDoctrine: number | undefined;
   try {
     const docDb = getDoctrineDB();
     if (docDb.strategic_doctrines && docDb.strategic_doctrines.length > 0) {
       const docScores = calculateDoctrineScores(docDb.strategic_doctrines, docDb.doctrine_conflicts);
-      strategicDoctrine = docScores.overallDoctrineHealth;
+      if (docScores.overallDoctrineHealth !== null) {
+        strategicDoctrine = docScores.overallDoctrineHealth;
+      }
     }
   } catch (err) {
     console.warn("Failed to load strategic doctrine DB in validator, no score.", err);
@@ -250,19 +257,30 @@ export function validateSubsystems(): AuditScoreMatrix {
 
   // --- Category N: Strategic Policy Validation (Module 26 Patch C) ---
   // undefined = belum ada policy tersimpan. calculatePolicyScores
-  // mengembalikan 95/96/100 pada daftar kosong, jadi dijaga di sini.
+  // kini mengembalikan null (bukan 95/96/100) pada daftar kosong, dan
+  // sub-skornya masing-masing bisa null — jadi rata-rata hanya memakai
+  // komponen yang benar-benar terukur (drift null TIDAK boleh dihitung
+  // sebagai drift-safety 100). Bila tidak satu pun terukur -> undefined.
   let strategicPolicy: number | undefined;
   try {
     const polDb = getPolicyDB();
     if (polDb.strategic_policies && polDb.strategic_policies.length > 0) {
       const polScores = calculatePolicyScores(polDb.strategic_policies, polDb.policy_conflicts, polDb.policy_violations);
-      strategicPolicy = Math.round(
-        (polScores.policyAccuracy +
-          polScores.policyEnforcementReliability +
-          (100 - polScores.policyDriftRate) +
-          polScores.policyConflictAccuracy) /
-          4
-      );
+      const measuredComponents: number[] = [polScores.policyAccuracy];
+      if (polScores.policyEnforcementReliability !== null) {
+        measuredComponents.push(polScores.policyEnforcementReliability);
+      }
+      if (polScores.policyDriftRate !== null) {
+        measuredComponents.push(100 - polScores.policyDriftRate);
+      }
+      if (polScores.policyConflictAccuracy !== null) {
+        measuredComponents.push(polScores.policyConflictAccuracy);
+      }
+      if (measuredComponents.length > 0) {
+        strategicPolicy = Math.round(
+          measuredComponents.reduce((sum, v) => sum + v, 0) / measuredComponents.length
+        );
+      }
     }
   } catch (err) {
     console.warn("Failed to load strategic policy DB in validator, no score.", err);
@@ -272,7 +290,8 @@ export function validateSubsystems(): AuditScoreMatrix {
   // undefined = belum ada risiko portofolio tersimpan.
   // K4 — DULU: bila tidak ada risiko, dipakai objek karangan
   // (portfolioRiskIndex 10, diversificationScore 90, dst). Sekarang:
-  // hitung hanya bila ada risiko nyata.
+  // hitung hanya bila ada risiko nyata; skor komposit yang null
+  // (tanpa inisiatif/performance) TIDAK boleh diubah jadi 0.
   let strategicPortfolio: number | undefined;
   try {
     const portDb = getPortfolioDB();
@@ -283,7 +302,9 @@ export function validateSubsystems(): AuditScoreMatrix {
         portDb.portfolio_risks[0],
         portDb.portfolio_performance
       );
-      strategicPortfolio = portScore.overallGovernanceScore;
+      if (portScore.overallGovernanceScore !== null) {
+        strategicPortfolio = portScore.overallGovernanceScore;
+      }
     }
   } catch (err) {
     console.warn("Failed to load strategic portfolio DB in validator, no score.", err);
@@ -291,8 +312,9 @@ export function validateSubsystems(): AuditScoreMatrix {
 
   // --- Category P: Executive Memory (Module 27) ---
   // undefined = belum ada riwayat keputusan/pelajaran/pengetahuan
-  // tersimpan. calculateExecutiveMemoryScores mengarang 94–98 pada
-  // DB kosong, jadi dijaga di sini.
+  // tersimpan. calculateExecutiveMemoryScores kini mengembalikan null
+  // (bukan 94–98 karangan) bila skornya tidak terukur, jadi overall
+  // yang null TIDAK boleh diubah jadi 0 — tetap undefined.
   let executiveMemory: number | undefined;
   try {
     const memDb = getMemoryDB() as any;
@@ -302,7 +324,9 @@ export function validateSubsystems(): AuditScoreMatrix {
       (Array.isArray(memDb.institutional_knowledge) && memDb.institutional_knowledge.length > 0);
     if (hasData) {
       const memScores = calculateExecutiveMemoryScores();
-      executiveMemory = memScores.overallScore;
+      if (memScores.overallScore !== null) {
+        executiveMemory = memScores.overallScore;
+      }
     }
   } catch (err) {
     console.warn("Failed to load executive memory score in validator, no score.", err);
@@ -311,6 +335,9 @@ export function validateSubsystems(): AuditScoreMatrix {
   // K4 — DULU: tiap skor digoyang Math.random() ±1 ("drift wiggle").
   // Sekarang skor dikembalikan persis apa adanya: tanpa bukti = 0
   // (A–I) atau undefined (J–P), dan tanpa angka acak apa pun.
+  // Penjaga `!= null` (bukan `!== undefined`): skor komposit modul
+  // kini bisa null, dan null TIDAK boleh lolos ke Math.max(0, null)
+  // yang diam-diam mengubahnya jadi 0.
   return {
     dataIntegrity: Math.min(100, Math.max(0, dataIntegrity)),
     memoryQuality: Math.min(100, Math.max(0, memoryQuality)),
@@ -321,12 +348,12 @@ export function validateSubsystems(): AuditScoreMatrix {
     executionReadiness: Math.min(100, Math.max(0, executionReadiness)),
     ceoReadiness: Math.min(100, Math.max(0, ceoReadiness)),
     realityValidation: Math.min(100, Math.max(0, realityValidation)),
-    causalIntelligence: causalIntelligence !== undefined ? Math.min(100, Math.max(0, causalIntelligence)) : undefined,
-    autonomousPlanning: autonomousPlanning !== undefined ? Math.min(100, Math.max(0, autonomousPlanning)) : undefined,
-    executiveGovernance: executiveGovernance !== undefined ? Math.min(100, Math.max(0, executiveGovernance)) : undefined,
-    strategicDoctrine: strategicDoctrine !== undefined ? Math.min(100, Math.max(0, strategicDoctrine)) : undefined,
-    strategicPolicy: strategicPolicy !== undefined ? Math.min(100, Math.max(0, strategicPolicy)) : undefined,
-    strategicPortfolio: strategicPortfolio !== undefined ? Math.min(100, Math.max(0, strategicPortfolio)) : undefined,
-    executiveMemory: executiveMemory !== undefined ? Math.min(100, Math.max(0, executiveMemory)) : undefined
+    causalIntelligence: causalIntelligence != null ? Math.min(100, Math.max(0, causalIntelligence)) : undefined,
+    autonomousPlanning: autonomousPlanning != null ? Math.min(100, Math.max(0, autonomousPlanning)) : undefined,
+    executiveGovernance: executiveGovernance != null ? Math.min(100, Math.max(0, executiveGovernance)) : undefined,
+    strategicDoctrine: strategicDoctrine != null ? Math.min(100, Math.max(0, strategicDoctrine)) : undefined,
+    strategicPolicy: strategicPolicy != null ? Math.min(100, Math.max(0, strategicPolicy)) : undefined,
+    strategicPortfolio: strategicPortfolio != null ? Math.min(100, Math.max(0, strategicPortfolio)) : undefined,
+    executiveMemory: executiveMemory != null ? Math.min(100, Math.max(0, executiveMemory)) : undefined
   };
 }

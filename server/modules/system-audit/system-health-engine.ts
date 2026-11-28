@@ -1,11 +1,11 @@
 import { auditAutonomyReadiness } from "./autonomy-readiness-audit.js";
 
 export function calculateSystemHealth(dataFlowScore: number): {
-  overallHealth: number;
-  integration: number;
-  coverage: number;
-  certification: number;
-  governance: number;
+  overallHealth: number | null;
+  integration: number | null;
+  coverage: number | null;
+  certification: number | null;
+  governance: number | null;
   dataFlow: number;
 } {
   const readiness = auditAutonomyReadiness();
@@ -16,10 +16,14 @@ export function calculateSystemHealth(dataFlowScore: number): {
   const governance = readiness.governanceConsistency;
   const dataFlow = dataFlowScore;
 
-  // Exact normalized formula specified by the user's mathematical requirements:
-  const overallHealth = Math.round(
-    (integration + coverage + certification + governance + dataFlow) / 5
-  );
+  // HONESTY (Worker 7): bila ada satu dimensi belum terukur (null),
+  // overall tidak bisa dihitung — null, bukan rata-rata dari karangan.
+  const overallHealth =
+    integration !== null && coverage !== null && certification !== null && governance !== null
+      ? Math.round(
+          (integration + coverage + certification + governance + dataFlow) / 5
+        )
+      : null;
 
   return {
     overallHealth,

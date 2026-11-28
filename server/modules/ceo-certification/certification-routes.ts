@@ -14,9 +14,18 @@ router.get('/report', async (req, res) => {
     // Trigger watchdog validation proactively to guarantee pristine state initialization
     CertificationWatchdog.triggerWatchdogAudit();
 
-    let latest = db.ceo_certifications[0];
+    // HONESTY (Worker 7): JANGAN auto-generate audit karangan bila
+    // koleksi kosong — audit hanya dibuat lewat POST /run yang eksplisit.
+    // Koleksi yang dikosongkan tidak boleh terisi lagi sendiri.
+    const latest = db.ceo_certifications[0];
     if (!latest) {
-      latest = runCertificationAudit('manual_audit');
+      return res.status(503).json({
+        success: false,
+        error: "Belum ada data sertifikasi. Jalankan audit sertifikasi secara eksplisit terlebih dahulu.",
+        report: null,
+        regression: analyzePerformanceRegression(),
+        lastWatchdogRun: db.lastWatchdogRun
+      });
     }
 
     const regressionAnalysis = analyzePerformanceRegression();
@@ -57,11 +66,25 @@ router.get('/score', async (req, res) => {
     const db = getCertificationDB();
     const scores = db.ceo_certification_scores || [];
     const latest = db.ceo_certifications[0];
-    
+
+    // HONESTY (Worker 8): konsisten dengan GET /report — saat tidak ada
+    // sertifikasi tersimpan, kembalikan 503 + "Belum ada data", bukan
+    // latestScore 0 / "LEVEL 0" / "failed" (dulu).
+    if (!latest) {
+      return res.status(503).json({
+        success: false,
+        error: "Belum ada data sertifikasi. Jalankan audit sertifikasi secara eksplisit terlebih dahulu.",
+        latestScore: null,
+        level: null,
+        status: null,
+        scoresHistory: scores
+      });
+    }
+
     res.json({
-      latestScore: latest ? latest.overallScore : 0,
-      level: latest ? latest.certificationLevel : "LEVEL 0",
-      status: latest ? latest.status : "failed",
+      latestScore: latest.overallScore,
+      level: latest.certificationLevel,
+      status: latest.status,
       scoresHistory: scores
     });
   } catch (err: any) {

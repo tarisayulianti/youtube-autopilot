@@ -6,12 +6,12 @@ import { auditCertificationImpact } from './certification-impact-audit.js';
 import { auditRiskMatrix } from './experiment-risk-matrix.js';
 
 export interface GovernanceScoreReport {
-  compositeScore: number;
-  isPassing: boolean;
+  compositeScore: number | null; // null bila salah satu komponen belum terukur
+  isPassing: boolean | null; // null bila komposit null
   breakdown: {
     doctrine: number;
     policy: number;
-    portfolio: number;
+    portfolio: number | null;
     memory: number;
     certification: number;
     risk: number;
@@ -30,7 +30,10 @@ export function calculateExperimentGovernanceScore(): GovernanceScoreReport {
   const details: string[] = [];
 
   // Weighted score calculation
-  const weightedScore = Math.round(
+  // HONESTY: dulu skor portofolio selalu 100 bila tidak ada eksperimen
+  // berjalan, sehingga komposit ikut terangkat. Bila portofolio belum
+  // terukur, komposit = null (bukan dirata-rata diam-diam).
+  const weightedScore: number | null = portfolio.score === null ? null : Math.round(
     (doctrine.score * 0.15) +
     (policy.score * 0.20) +
     (portfolio.score * 0.15) +
@@ -39,9 +42,11 @@ export function calculateExperimentGovernanceScore(): GovernanceScoreReport {
     (risk.score * 0.15)
   );
 
-  const isPassing = weightedScore >= 95;
+  const isPassing: boolean | null = weightedScore === null ? null : weightedScore >= 95;
 
-  if (isPassing) {
+  if (weightedScore === null) {
+    details.push("Composite Governance Score belum terukur: tidak ada data portofolio (tidak ada eksperimen berjalan).");
+  } else if (isPassing) {
     details.push(`Composite Governance Score verified at ${weightedScore} PTS (Passes compliance threshold of >= 95).`);
   } else {
     details.push(`Compliance Failure: Composite Score (${weightedScore} PTS) is below required standard threshold of 95.`);

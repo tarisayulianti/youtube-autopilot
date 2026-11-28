@@ -25,19 +25,20 @@ import {
 } from 'lucide-react';
 
 interface EnterpriseSectorState {
-  revenueMonthlyUSD: number;
-  costsMonthlyUSD: number;
-  operationalFTEAllocated: number;
-  operationalFTEMax: number;
-  engineeringFTEAllocated: number;
-  engineeringFTEMax: number;
-  marketingFTEAllocated: number;
-  marketingFTEMax: number;
-  financeFTEAllocated: number;
-  financeFTEMax: number;
-  governanceScore: number;
-  infrastructureLatencyMS: number;
-  conversionRatePercent: number;
+  // K4 follow-up — null = baseline belum terukur (bukan 0).
+  revenueMonthlyUSD: number | null;
+  costsMonthlyUSD: number | null;
+  operationalFTEAllocated: number | null;
+  operationalFTEMax: number | null;
+  engineeringFTEAllocated: number | null;
+  engineeringFTEMax: number | null;
+  marketingFTEAllocated: number | null;
+  marketingFTEMax: number | null;
+  financeFTEAllocated: number | null;
+  financeFTEMax: number | null;
+  governanceScore: number | null;
+  infrastructureLatencyMS: number | null;
+  conversionRatePercent: number | null;
 }
 
 interface SimulationParameters {
@@ -52,10 +53,10 @@ interface SimulationParameters {
 interface SimulationResult {
   parameters: SimulationParameters;
   simulatedState: EnterpriseSectorState;
-  netMarginChangeUSD: number;
-  unmetCapacityFTE: number;
-  governanceImpactScore: number;
-  infrastructureHealthScore: number;
+  netMarginChangeUSD: number | null;
+  unmetCapacityFTE: number | null;
+  governanceImpactScore: number | null;
+  infrastructureHealthScore: number | null;
 }
 
 interface ScenarioComparison {
@@ -68,10 +69,10 @@ interface ScenarioComparison {
 interface ImpactForecast {
   metric: string;
   category: 'REVENUE' | 'PROFIT' | 'CAPACITY' | 'ENGINEERING' | 'CUSTOMER' | 'RISK' | 'GOVERNANCE';
-  currentValue: number;
-  simulatedValue: number;
-  variancePercent: number;
-  riskRating: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+  currentValue: number | null;
+  simulatedValue: number | null;
+  variancePercent: number | null;
+  riskRating: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' | 'UNKNOWN';
 }
 
 interface StressTestCase {
@@ -81,7 +82,7 @@ interface StressTestCase {
   description: string;
   inputParameters: SimulationParameters;
   outcome: SimulationResult;
-  vulnerabilityStatus: 'SECURE' | 'VULNERABLE' | 'FAIL_STATE';
+  vulnerabilityStatus: 'SECURE' | 'VULNERABLE' | 'FAIL_STATE' | 'UNKNOWN';
   vulnerabilityDetails: string;
 }
 
@@ -94,12 +95,12 @@ interface DigitalTwinViolation {
 }
 
 interface CategoryARDetails {
-  simulationFidelity: number;
-  scenarioAccuracy: number;
-  impactReliability: number;
-  stressTestCoverage: number;
-  governanceCompliance: number;
-  compositeScore: number;
+  simulationFidelity: number | null;
+  scenarioAccuracy: number | null;
+  impactReliability: number | null;
+  stressTestCoverage: number | null;
+  governanceCompliance: number | null;
+  compositeScore: number | null;
   passed: boolean;
 }
 
@@ -324,23 +325,28 @@ export default function EnterpriseDigitalTwinDashboard() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="p-3 bg-slate-950 rounded-lg border border-slate-850">
               <span className="text-[10px] font-mono text-slate-500 block uppercase">Revenue (Monthly)</span>
-              <span className="text-lg font-bold text-slate-200 mt-1">${baselineState.revenueMonthlyUSD.toLocaleString()}</span>
-              <span className="text-[9px] text-teal-400 block mt-1 font-mono">USD Stable</span>
+              <span className="text-lg font-bold text-slate-200 mt-1">{baselineState.revenueMonthlyUSD != null ? `$${baselineState.revenueMonthlyUSD.toLocaleString()}` : "—"}</span>
+              <span className="text-[9px] text-teal-400 block mt-1 font-mono">{baselineState.revenueMonthlyUSD != null ? "USD Stable" : "Belum ada data"}</span>
             </div>
             <div className="p-3 bg-slate-950 rounded-lg border border-slate-850">
               <span className="text-[10px] font-mono text-slate-500 block uppercase">Operating Costs</span>
-              <span className="text-lg font-bold text-slate-200 mt-1">${baselineState.costsMonthlyUSD.toLocaleString()}</span>
-              <span className="text-[9px] text-slate-400 block mt-1 font-mono">Margin: 34.5%</span>
+              <span className="text-lg font-bold text-slate-200 mt-1">{baselineState.costsMonthlyUSD != null ? `$${baselineState.costsMonthlyUSD.toLocaleString()}` : "—"}</span>
+              <span className="text-[9px] text-slate-400 block mt-1 font-mono">{baselineState.revenueMonthlyUSD != null && baselineState.costsMonthlyUSD !== null && baselineState.revenueMonthlyUSD !== 0 ? `Margin: ${(((baselineState.revenueMonthlyUSD - baselineState.costsMonthlyUSD) / baselineState.revenueMonthlyUSD) * 100).toFixed(1)}%` : "Margin: —"}</span>
             </div>
             <div className="p-3 bg-slate-950 rounded-lg border border-slate-850">
               <span className="text-[10px] font-mono text-slate-500 block uppercase">FTE Core Saturation</span>
-              <span className="text-lg font-bold text-slate-200 mt-1">24.0 / 30.0</span>
-              <span className="text-[9px] text-red-400 block mt-1 font-mono">Eng Pool Overloaded</span>
+              <span className="text-lg font-bold text-slate-200 mt-1">{(() => {
+                const alloc = [baselineState.operationalFTEAllocated, baselineState.engineeringFTEAllocated, baselineState.marketingFTEAllocated, baselineState.financeFTEAllocated];
+                const max = [baselineState.operationalFTEMax, baselineState.engineeringFTEMax, baselineState.marketingFTEMax, baselineState.financeFTEMax];
+                if (alloc.some((v) => v == null) || max.some((v) => v == null)) return "—";
+                return `${(alloc as number[]).reduce((a, b) => a + b, 0).toFixed(1)} / ${(max as number[]).reduce((a, b) => a + b, 0).toFixed(1)}`;
+              })()}</span>
+              <span className="text-[9px] text-slate-400 block mt-1 font-mono">{baselineState.operationalFTEAllocated != null ? "Eng Pool Overloaded" : "Belum ada data"}</span>
             </div>
             <div className="p-3 bg-slate-950 rounded-lg border border-slate-850">
               <span className="text-[10px] font-mono text-slate-500 block uppercase">Route Latency</span>
-              <span className="text-lg font-bold text-slate-200 mt-1">{baselineState.infrastructureLatencyMS}ms</span>
-              <span className="text-[9px] text-teal-400 block mt-1 font-mono">Conversion: {baselineState.conversionRatePercent}%</span>
+              <span className="text-lg font-bold text-slate-200 mt-1">{baselineState.infrastructureLatencyMS != null ? `${baselineState.infrastructureLatencyMS}ms` : "—"}</span>
+              <span className="text-[9px] text-teal-400 block mt-1 font-mono">Conversion: {baselineState.conversionRatePercent != null ? `${baselineState.conversionRatePercent}%` : "—"}</span>
             </div>
           </div>
         </div>
@@ -352,43 +358,43 @@ export default function EnterpriseDigitalTwinDashboard() {
               CATEGORY AR CERTIFICATION
             </h3>
             <span className="text-xs font-mono font-bold bg-teal-950 text-teal-400 px-2 py-0.5 rounded border border-teal-900/40">
-              SCORE: {categoryAR.compositeScore}%
+              SCORE: {categoryAR.compositeScore != null ? `${categoryAR.compositeScore}%` : "—"}
             </span>
           </div>
 
           <div className="space-y-2.5">
             <div className="flex justify-between text-xs">
               <span className="text-slate-400">Simulation Fidelity</span>
-              <span className="font-mono text-slate-200">{categoryAR.simulationFidelity}%</span>
+              <span className="font-mono text-slate-200">{categoryAR.simulationFidelity != null ? `${categoryAR.simulationFidelity}%` : "—"}</span>
             </div>
             <div className="flex justify-between text-xs">
               <span className="text-slate-400">Scenario Accuracy</span>
-              <span className="font-mono text-slate-200">{categoryAR.scenarioAccuracy}%</span>
+              <span className="font-mono text-slate-200">{categoryAR.scenarioAccuracy != null ? `${categoryAR.scenarioAccuracy}%` : "—"}</span>
             </div>
             <div className="flex justify-between text-xs">
               <span className="text-slate-400">Impact Reliability</span>
-              <span className="font-mono text-slate-200">{categoryAR.impactReliability}%</span>
+              <span className="font-mono text-slate-200">{categoryAR.impactReliability != null ? `${categoryAR.impactReliability}%` : "—"}</span>
             </div>
             <div className="flex justify-between text-xs">
               <span className="text-slate-400">Stress-Test Coverage</span>
-              <span className="font-mono text-slate-200">{categoryAR.stressTestCoverage}%</span>
+              <span className="font-mono text-slate-200">{categoryAR.stressTestCoverage != null ? `${categoryAR.stressTestCoverage}%` : "—"}</span>
             </div>
             <div className="flex justify-between text-xs">
               <span className="text-slate-400">Governance Compliance</span>
-              <span className="font-mono text-slate-200">{categoryAR.governanceCompliance}%</span>
+              <span className="font-mono text-slate-200">{categoryAR.governanceCompliance != null ? `${categoryAR.governanceCompliance}%` : "—"}</span>
             </div>
           </div>
 
           <div className="h-1.5 w-full bg-slate-850 rounded-full overflow-hidden">
-            <div 
-              className="h-full bg-teal-500 rounded-full transition-all duration-500" 
-              style={{ width: `${categoryAR.compositeScore}%` }}
+            <div
+              className="h-full bg-teal-500 rounded-full transition-all duration-500"
+              style={{ width: `${categoryAR.compositeScore ?? 0}%` }}
             ></div>
           </div>
 
           <button
             onClick={triggerCertification}
-            disabled={certifying || isCertified}
+            disabled={certifying || isCertified || categoryAR.compositeScore == null}
             className={`w-full py-2 px-4 rounded text-xs font-bold font-mono tracking-wider transition uppercase cursor-pointer ${
               isCertified 
                 ? 'bg-slate-850 text-slate-500 cursor-not-allowed border border-slate-700'
@@ -532,13 +538,15 @@ export default function EnterpriseDigitalTwinDashboard() {
                     <span>Category: {forecast.category}</span>
                     <span>•</span>
                     <span className={`px-1 rounded text-[9px] font-semibold ${
-                      forecast.riskRating === 'CRITICAL' 
-                        ? 'bg-red-950 text-red-400' 
+                      forecast.riskRating === 'CRITICAL'
+                        ? 'bg-red-950 text-red-400'
                         : forecast.riskRating === 'HIGH'
                         ? 'bg-orange-950 text-orange-400'
+                        : forecast.riskRating === 'UNKNOWN'
+                        ? 'bg-slate-800 text-slate-400'
                         : 'bg-emerald-950 text-emerald-400'
                     }`}>
-                      {forecast.riskRating} RISK
+                      {forecast.riskRating === 'UNKNOWN' ? 'BELUM TERUKUR' : `${forecast.riskRating} RISK`}
                     </span>
                   </div>
                 </div>
@@ -547,9 +555,10 @@ export default function EnterpriseDigitalTwinDashboard() {
                   <div className="font-mono text-xs">
                     <div className="text-slate-500 text-[9px]">SIMULATED VALUE</div>
                     <div className="text-slate-200 font-bold">
-                      {forecast.category === 'REVENUE' || forecast.category === 'PROFIT' 
+                      {forecast.simulatedValue == null ? "—"
+                        : forecast.category === 'REVENUE' || forecast.category === 'PROFIT'
                         ? `$${forecast.simulatedValue.toLocaleString()}`
-                        : forecast.category === 'CUSTOMER' 
+                        : forecast.category === 'CUSTOMER'
                         ? `${forecast.simulatedValue}%`
                         : forecast.category === 'RISK'
                         ? `${forecast.simulatedValue}ms`
@@ -559,11 +568,13 @@ export default function EnterpriseDigitalTwinDashboard() {
                   </div>
 
                   <div className={`font-mono text-xs font-extrabold px-2 py-1 rounded min-w-[65px] text-center ${
-                    forecast.variancePercent >= 0 
-                      ? 'bg-emerald-950/40 text-emerald-400' 
+                    forecast.variancePercent == null
+                      ? 'bg-slate-800 text-slate-400'
+                      : forecast.variancePercent >= 0
+                      ? 'bg-emerald-950/40 text-emerald-400'
                       : 'bg-red-950/40 text-red-400'
                   }`}>
-                    {forecast.variancePercent >= 0 ? '+' : ''}{forecast.variancePercent}%
+                    {forecast.variancePercent == null ? "—" : `${forecast.variancePercent >= 0 ? '+' : ''}${forecast.variancePercent}%`}
                   </div>
                 </div>
               </div>
@@ -602,13 +613,13 @@ export default function EnterpriseDigitalTwinDashboard() {
                 <div className="pt-2 border-t border-slate-850/60 font-mono text-[11px]">
                   <div className="flex justify-between text-slate-500">
                     <span>EBITDA Delta:</span>
-                    <span className={netMargin >= 0 ? 'text-emerald-400' : 'text-red-400'}>
-                      {netMargin >= 0 ? '+' : ''}${netMargin.toLocaleString()}
+                    <span className={netMargin == null ? 'text-slate-400' : netMargin >= 0 ? 'text-emerald-400' : 'text-red-400'}>
+                      {netMargin == null ? "—" : `${netMargin >= 0 ? '+' : ''}$${netMargin.toLocaleString()}`}
                     </span>
                   </div>
                   <div className="flex justify-between text-slate-500 mt-0.5">
                     <span>Unmet FTE:</span>
-                    <span className="text-slate-300">{scen.results.unmetCapacityFTE}</span>
+                    <span className="text-slate-300">{scen.results.unmetCapacityFTE != null ? scen.results.unmetCapacityFTE : "—"}</span>
                   </div>
                 </div>
               </div>
@@ -675,13 +686,15 @@ export default function EnterpriseDigitalTwinDashboard() {
                   <h4 className="text-xs font-extrabold text-slate-200">{test.name}</h4>
                 </div>
                 <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${
-                  test.vulnerabilityStatus === 'FAIL_STATE' 
-                    ? 'bg-red-950 text-red-400' 
+                  test.vulnerabilityStatus === 'FAIL_STATE'
+                    ? 'bg-red-950 text-red-400'
                     : test.vulnerabilityStatus === 'VULNERABLE'
                     ? 'bg-yellow-950 text-yellow-500'
+                    : test.vulnerabilityStatus === 'UNKNOWN'
+                    ? 'bg-slate-800 text-slate-400'
                     : 'bg-emerald-950 text-emerald-400'
                 }`}>
-                  {test.vulnerabilityStatus}
+                  {test.vulnerabilityStatus === 'UNKNOWN' ? 'BELUM TERUKUR' : test.vulnerabilityStatus}
                 </span>
               </div>
 
@@ -690,8 +703,8 @@ export default function EnterpriseDigitalTwinDashboard() {
               </p>
 
               <div className="p-2 bg-slate-900 rounded border border-slate-850/60 font-mono text-[10px] text-slate-400 flex justify-between">
-                <span>SIMULATED LATENCY: {test.outcome.simulatedState.infrastructureLatencyMS}ms</span>
-                <span>GOVERNANCE COMPLIANCE: {test.outcome.simulatedState.governanceScore}%</span>
+                <span>SIMULATED LATENCY: {test.outcome.simulatedState.infrastructureLatencyMS != null ? `${test.outcome.simulatedState.infrastructureLatencyMS}ms` : "—"}</span>
+                <span>GOVERNANCE COMPLIANCE: {test.outcome.simulatedState.governanceScore != null ? `${test.outcome.simulatedState.governanceScore}%` : "—"}</span>
               </div>
 
               <div className="text-[11px] text-slate-400 bg-slate-950 p-2 rounded leading-relaxed">

@@ -1,7 +1,7 @@
 import { generateGeminiContentSafe } from './gemini-helper.js';
 
 export interface TrendAnalysisResult {
-  trendingScore: number;
+  trendingScore: number | null; // null bila Gemini gagal dan tanpa data nyata
   marketInterest: string;
   keywords: string[];
 }
@@ -33,11 +33,12 @@ export async function analyzeTrend(topicHint: string, targetKeywords: string[]):
     } catch {}
   }
 
-  // High-fidelity fallback
-  const score = Math.floor(Math.random() * 15) + 80;
+  // HONESTY (Worker 8): fallback dulu mengarang skor 80-95
+  // (Math.random) + narasi "high market velocity". Tanpa respons Gemini,
+  // skor null dan tanpa klaim momentum.
   return {
-    trendingScore: score,
-    marketInterest: `High market velocity detected for "${topicHint}". Consumer and developer interest has risen significantly.`,
+    trendingScore: null,
+    marketInterest: `Belum ada data tren untuk "${topicHint}".`,
     keywords: [
       ...targetKeywords,
       `${topicHint.toLowerCase()} tutorial`,

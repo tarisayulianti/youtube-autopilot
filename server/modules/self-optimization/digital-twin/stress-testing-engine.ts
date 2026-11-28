@@ -7,7 +7,7 @@ export interface StressTestCase {
   description: string;
   inputParameters: SimulationParameters;
   outcome: SimulationResult;
-  vulnerabilityStatus: 'SECURE' | 'VULNERABLE' | 'FAIL_STATE';
+  vulnerabilityStatus: 'SECURE' | 'VULNERABLE' | 'FAIL_STATE' | 'UNKNOWN';
   vulnerabilityDetails: string;
 }
 
@@ -101,7 +101,28 @@ const stressTestDefinitions: { id: string; name: string; type: StressTestCase['s
 export function runStressTests(): StressTestCase[] {
   return stressTestDefinitions.map(def => {
     const outcome = runSimulation(def.params);
-    
+
+    // NULL-GUARD: tanpa baseline terukur, kerentanan tidak dapat
+    // dinilai — UNKNOWN (bukan SECURE palsu dari perbandingan null).
+    if (
+      outcome.simulatedState.infrastructureLatencyMS === null ||
+      outcome.simulatedState.governanceScore === null ||
+      outcome.simulatedState.revenueMonthlyUSD === null ||
+      outcome.simulatedState.costsMonthlyUSD === null ||
+      outcome.unmetCapacityFTE === null
+    ) {
+      return {
+        testId: def.id,
+        name: def.name,
+        scenarioType: def.type,
+        description: def.desc,
+        inputParameters: def.params,
+        outcome,
+        vulnerabilityStatus: 'UNKNOWN' as const,
+        vulnerabilityDetails: 'Belum ada data: baseline belum terukur, kerentanan tidak dapat dinilai.'
+      };
+    }
+
     // Determine vulnerability
     let vulnerabilityStatus: StressTestCase['vulnerabilityStatus'] = 'SECURE';
     let vulnerabilityDetails = 'Systems and operational bounds remain structurally aligned.';

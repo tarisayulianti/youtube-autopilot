@@ -14,26 +14,30 @@ export function calculatePlannerScores(): PlannerScore {
   const opportunities = db.planner_opportunities || [];
 
   // Roadmap confidence is the average confidence of roadmap items
-  let overallRoadmapConfidence = 94.2; // default autonomous baseline
+  // HONESTY (Worker 7): tanpa roadmap, confidence tidak terukur (null), bukan 94.2.
+  let overallRoadmapConfidence: number | null = null;
   if (roadmaps.length > 0) {
     const sum = roadmaps.reduce((acc, val) => acc + val.confidenceScore, 0);
     overallRoadmapConfidence = Math.round(sum / roadmaps.length * 10) / 10;
   }
 
   // Strategy success rate is calculated based on historical completed vs downgraded items
-  let strategySuccessRate = 93.5; // default robust baseline
+  // HONESTY (Worker 7): tanpa roadmap selesai, success rate tidak terukur (null), bukan 93.5.
+  let strategySuccessRate: number | null = null;
   const totalFinishedRoadmaps = roadmaps.filter(r => r.status === 'completed' || r.status === 'downgraded');
   if (totalFinishedRoadmaps.length > 0) {
     const completed = totalFinishedRoadmaps.filter(r => r.status === 'completed').length;
     strategySuccessRate = Math.round((completed / totalFinishedRoadmaps.length) * 100);
   }
 
-  // Density based on active scanner triggers
-  const opportunityDetectionDensity = Math.min(100, Math.max(50, 75 + opportunities.length * 5));
+  // HONESTY (Worker 7): density dari rumus 75 + 5/opportunity (floor 50)
+  // adalah karangan — tidak ada metode ukur densitas deteksi yang nyata.
+  const opportunityDetectionDensity: number | null = null;
 
   // Reliability of reactive loops
-  const replanningEventsCount = db.replanning_events.length;
-  const replanningReliability = Math.min(100, Math.max(90, 96.8 - (replanningEventsCount * 0.2)));
+  // HONESTY (Worker 7): reliabilitas dari rumus 96.8 - 0.2/event (floor 90)
+  // adalah karangan — tidak ada metode ukur reliabilitas replanning yang nyata.
+  const replanningReliability: number | null = null;
 
   const latestScore: PlannerScore = {
     id: `score-${Date.now()}`,

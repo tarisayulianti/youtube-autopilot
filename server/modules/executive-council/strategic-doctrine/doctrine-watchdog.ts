@@ -71,11 +71,15 @@ export function runDoctrineWatchdog(): void {
   });
 
   // Append audit trail log (newest first)
+  // NULL-GUARD (K4 follow-up): jangan cetak "null%" bila health belum
+  // terukur (tanpa doktrin).
   execDB.executive_audit_logs.unshift({
     id: `log-doctrine-watchdog-${Date.now()}`,
     timestamp: new Date().toISOString(),
     action: "Governance Watchdog Run (Module 26 Patch B)",
-    details: `Executed doctrine evolution. Status checks completed successfully. Health Index calculated at ${newScores.overallDoctrineHealth}%.`,
+    details: newScores.overallDoctrineHealth !== null
+      ? `Executed doctrine evolution. Status checks completed successfully. Health Index calculated at ${newScores.overallDoctrineHealth}%.`
+      : `Executed doctrine evolution. Status checks completed successfully. Health Index tidak terukur: belum ada doktrin yang bisa dinilai.`,
     operator: "Watchdog Daemon"
   });
 

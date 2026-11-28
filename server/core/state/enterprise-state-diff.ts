@@ -24,7 +24,9 @@ export interface StateDiffResult {
   updated: DiffMetric[];
   removed: string[];
   deltaMetrics: DeltaMetric[];
-  globalHealthChange: number;
+  // Null bila salah satu sisi belum terukur — null bukan 0, jadi selisih
+  // dari/ke "belum ada data" tidak boleh tampil sebagai angka.
+  globalHealthChange: number | null;
   timestamp: string;
 }
 
@@ -43,7 +45,10 @@ export class EnterpriseStateDiff {
 
     this.deepCompare(beforeObj, afterObj, "state", added, updated, removed, deltaMetrics);
 
-    const globalHealthChange = parseFloat(((after?.globalHealthScore || 0) - (before?.globalHealthScore || 0)).toFixed(2));
+    const globalHealthChange =
+      after?.globalHealthScore != null && before?.globalHealthScore != null
+        ? parseFloat((after.globalHealthScore - before.globalHealthScore).toFixed(2))
+        : null;
 
     return {
       added,

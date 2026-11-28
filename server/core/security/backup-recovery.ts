@@ -7,7 +7,7 @@ export interface BackupArchive {
   backupId: string;
   timestamp: string;
   backupType: "AUTOMATED_SCHEDULED" | "MANUAL_OPERATOR";
-  sizeMb: number;
+  sizeMb: number | null; // null bila ukuran backup belum terukur
   contents: string[];
   checksumSha256: string;
   integrityVerified: boolean;
@@ -39,7 +39,9 @@ class BackupRecoveryEngine {
       backupId,
       timestamp: new Date().toISOString(),
       backupType: type,
-      sizeMb: Math.round((14.5 + Math.random() * 2) * 10) / 10,
+      // HONESTY (Worker 8): ukuran backup dulu diacak 14.5-16.5 MB.
+      // Tanpa pengukuran nyata, null.
+      sizeMb: null,
       contents: [
         "json_database_ledger.json",
         "knowledge_base_embeddings.bin",

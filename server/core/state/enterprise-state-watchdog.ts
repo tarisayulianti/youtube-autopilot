@@ -96,8 +96,11 @@ export class EnterpriseStateWatchdog {
     }
 
     // 6. Confidence/Health Degradation Detection
-    if (current && proposed) {
-      const healthDrop = (current.globalHealthScore || 0) - (proposed.globalHealthScore || 0);
+    // Only comparable when BOTH sides are measured: null means "no data
+    // yet", not 0 — treating null as 0 used to raise a false
+    // CONFIDENCE_DEGRADATION every time health went measured -> null.
+    if (current && proposed && current.globalHealthScore != null && proposed.globalHealthScore != null) {
+      const healthDrop = current.globalHealthScore - proposed.globalHealthScore;
       if (healthDrop > 0.15) { // Drop > 15% in a single update
         this.raiseIncident({
           category: "CONFIDENCE_DEGRADATION",

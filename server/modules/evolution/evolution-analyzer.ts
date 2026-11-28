@@ -30,7 +30,8 @@ export class EvolutionAnalyzerService {
           originalConfig: tpl.originalConfig,
           mutatedConfig: tpl.mutatedConfig,
           status: "PROPOSED",
-          confidenceScore: Math.floor(Math.random() * 30) + 65, // 65 - 95
+          // HONESTY (Worker 8): confidence dulu diacak 65-95.
+          confidenceScore: null,
           createdAt: new Date().toISOString(),
         };
 

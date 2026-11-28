@@ -28,7 +28,8 @@ export class DeploymentEngine {
       status: 'succeeded',
       trafficWeightPercent: req.trafficWeightPercent || (req.strategy === 'canary' ? 10 : 100),
       deployedAt: new Date().toISOString(),
-      durationSeconds: Math.floor(Math.random() * 60) + 45,
+      // HONESTY (Worker 8): durasi deployment dulu diacak 45-105 detik.
+      durationSeconds: null,
       author: req.author
     };
 

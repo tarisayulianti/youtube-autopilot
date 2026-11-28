@@ -1,32 +1,36 @@
 /**
  * SPRINT C9.9 — Enterprise Production Operations Center
  * Regional Infrastructure Availability Monitor
+ *
+ * HONESTY: tidak ada probe nyata ke region-region GCP (tidak ada ping /
+ * health-check lintas region). DULU: latencyMs/availability diisi angka
+ * karangan (14ms, 99.999%, ...) lalu digoyang tiap panggil dengan
+ * Math.random. Sekarang: null = belum terukur, status UNKNOWN = belum
+ * terkonfirmasi. Label region/lokasi dipertahankan sebagai daftar
+ * region yang dikonfigurasi, bukan sebagai klaim kesehatan.
  */
 
 export interface RegionHealthStatus {
   regionCode: string;
   locationName: string;
-  latencyMs: number;
-  availability: number; // e.g. 99.999
-  status: 'OPERATIONAL' | 'DEGRADED' | 'OUTAGE';
+  // null = tidak ada pengukuran nyata untuk region ini.
+  latencyMs: number | null;
+  availability: number | null; // e.g. 99.999
+  status: 'OPERATIONAL' | 'DEGRADED' | 'OUTAGE' | 'UNKNOWN';
 }
 
 export class RegionMonitor {
   private regions: RegionHealthStatus[] = [
-    { regionCode: 'us-central1', locationName: 'Iowa, USA (Google Cloud)', latencyMs: 14, availability: 99.999, status: 'OPERATIONAL' },
-    { regionCode: 'europe-west3', locationName: 'Frankfurt, Germany (Google Cloud)', latencyMs: 78, availability: 99.995, status: 'OPERATIONAL' },
-    { regionCode: 'asia-southeast1', locationName: 'Singapore (Google Cloud)', latencyMs: 62, availability: 100.000, status: 'OPERATIONAL' },
-    { regionCode: 'us-east1', locationName: 'South Carolina, USA', latencyMs: 28, availability: 99.998, status: 'OPERATIONAL' }
+    { regionCode: 'us-central1', locationName: 'Iowa, USA (Google Cloud)', latencyMs: null, availability: null, status: 'UNKNOWN' },
+    { regionCode: 'europe-west3', locationName: 'Frankfurt, Germany (Google Cloud)', latencyMs: null, availability: null, status: 'UNKNOWN' },
+    { regionCode: 'asia-southeast1', locationName: 'Singapore (Google Cloud)', latencyMs: null, availability: null, status: 'UNKNOWN' },
+    { regionCode: 'us-east1', locationName: 'South Carolina, USA', latencyMs: null, availability: null, status: 'UNKNOWN' }
   ];
 
   public getRegionalHealth(): RegionHealthStatus[] {
-    return this.regions.map(r => {
-      const deltaLat = Math.floor((Math.random() - 0.5) * 3);
-      return {
-        ...r,
-        latencyMs: Math.max(5, r.latencyMs + deltaLat)
-      };
-    });
+    // TIDAK ada variasi "live" — tidak ada sumber pengukuran, jadi
+    // kembalikan apa adanya (null = belum terukur), jangan karang angka.
+    return this.regions.map(r => ({ ...r }));
   }
 }
 

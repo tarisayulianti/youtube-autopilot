@@ -69,14 +69,20 @@ export class FeatureStore {
     const anomalies = snapshot.features.filter((f) => Math.abs(f.zScore) >= 1.2 || f.trendDirection === "FALLING" || f.trendDirection === "VOLATILE");
 
     // Feature health score (100 - anomaly penalties)
-    const penalty = anomalies.reduce((acc, a) => acc + Math.min(25, Math.abs(a.zScore) * 10), 0);
-    const featureHealthScore = Math.max(0, Math.min(100, Math.round(100 - penalty)));
+    // NULL bila 0 deskriptor terukur: tanpa fitur yang diekstrak,
+    // penalti 0 menghasilkan 100/100 karangan dari nol data.
+    const featureHealthScore: number | null =
+      snapshot.totalFeaturesCalculated > 0
+        ? Math.max(0, Math.min(100, Math.round(100 - anomalies.reduce((acc, a) => acc + Math.min(25, Math.abs(a.zScore) * 10), 0))))
+        : null;
 
     return {
       snapshot,
       topAnomalies: anomalies,
       featureHealthScore,
-      summary: `Extracted ${snapshot.totalFeaturesCalculated} features. Detected ${anomalies.length} metric anomalies. Overall Feature Health Index: ${featureHealthScore}/100.`
+      summary: featureHealthScore !== null
+        ? `Extracted ${snapshot.totalFeaturesCalculated} features. Detected ${anomalies.length} metric anomalies. Overall Feature Health Index: ${featureHealthScore}/100.`
+        : `Extracted 0 features. Belum ada data: tidak ada deskriptor terukur, Feature Health Index tidak dapat dihitung.`
     };
   }
 }

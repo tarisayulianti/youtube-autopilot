@@ -13,14 +13,15 @@ export function calculateCausalScore(): CausalScore {
   const totalHypCount = causalDb.causal_hypotheses.length;
 
   // 1. Calculate overall confidence
-  let overallCausalConfidence = 91.5; // robust default
+  // HONESTY (Worker 7): tanpa hipotesis aktif, confidence tidak terukur (null), bukan 91.5.
+  let overallCausalConfidence: number | null = null;
   if (activeHypotheses.length > 0) {
     const sumConf = activeHypotheses.reduce((sum, h) => sum + h.confidence, 0);
     overallCausalConfidence = Math.round((sumConf / activeHypotheses.length) * 10) / 10;
   }
 
   // 2. Count distinct evidence points
-  let evidenceCount = 18; // standard baseline
+  let evidenceCount = 0; // HONESTY (Worker 7): baseline 18 karangan dihapus; hanya bukti nyata yang dihitung.
   causalDb.causal_hypotheses.forEach(h => {
     evidenceCount += h.supportEvidenceCount;
   });
@@ -29,7 +30,8 @@ export function calculateCausalScore(): CausalScore {
   });
 
   // 3. Validation success rate
-  let overallValidationSuccessRate = 92.0;
+  // HONESTY (Worker 7): tanpa validasi tersimpan, success rate tidak terukur (null), bukan 92.0.
+  let overallValidationSuccessRate: number | null = null;
   const validations = causalDb.causal_validations || [];
   if (validations.length > 0) {
     const sumSuccess = validations.reduce((sum, v) => sum + v.successRate, 0);
@@ -50,7 +52,8 @@ export function calculateCausalScore(): CausalScore {
   }
 
   // 5. Calculate temporal stability based on confidence scores dispersion
-  let temporalStability = 95.5; 
+  // HONESTY (Worker 7): tanpa hipotesis, stabilitas temporal tidak terukur (null), bukan 95.5.
+  let temporalStability: number | null = null;
   if (totalHypCount > 0) {
     const rejectedCount = causalDb.causal_hypotheses.filter(h => h.status === 'rejected').length;
     const rejectRatio = rejectedCount / totalHypCount;

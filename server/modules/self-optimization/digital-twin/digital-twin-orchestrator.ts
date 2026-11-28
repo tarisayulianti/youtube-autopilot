@@ -6,12 +6,13 @@ import { runStressTests, StressTestCase } from './stress-testing-engine.js';
 import { auditSimulation, DigitalTwinViolation } from './digital-twin-watchdog.js';
 
 export interface CategoryARDetails {
-  simulationFidelity: number;
-  scenarioAccuracy: number;
-  impactReliability: number;
-  stressTestCoverage: number;
-  governanceCompliance: number;
-  compositeScore: number;
+  // null = belum terukur (baseline belum ada datanya).
+  simulationFidelity: number | null;
+  scenarioAccuracy: number | null;
+  impactReliability: number | null;
+  stressTestCoverage: number | null;
+  governanceCompliance: number | null;
+  compositeScore: number | null;
   passed: boolean;
 }
 
@@ -61,33 +62,45 @@ export function generateDigitalTwinReport(customParams?: SimulationParameters): 
   });
 
   // Calculate Category AR scores
-  // 1. Simulation Fidelity: Based on active state mirroring (usually high baseline)
-  const simulationFidelity = 94;
-
-  // 2. Scenario Accuracy: Measure deviation/completeness of modeled scenarios
-  const scenarioAccuracy = 95;
-
-  // 3. Impact Reliability: Confidence based on data variances
-  const impactReliability = 92;
-
-  // 4. Stress Test Coverage: percentage of standard stress vectors mapped
-  const stressTestCoverage = Math.round((stressTests.length / 6) * 100);
+  // K4 follow-up — JUJUR: dulu skor ini hardcode 94/95/92 ("usually
+  // high baseline") dan governance 100 - penalti, sehingga dari NOL
+  // data pun keluar composite ~95 + passed=true. Sekarang: tanpa
+  // baseline terukur, semua komponen null dan composite null —
+  // tidak ada skor yang bisa dihitung dari simulasi yang tak jalan.
+  const baselineMeasured = baselineState.revenueMonthlyUSD !== null;
+  // HONESTY (Worker 7): 94/95/92 dulu hardcode begitu baseline ada —
+  // tidak ada metode ukur fidelity/akurasi/reliabilitas simulasi yang
+  // nyata. Ketiganya null sampai metode ukurnya ada.
+  const simulationFidelity: number | null = null;
+  const scenarioAccuracy: number | null = null;
+  const impactReliability: number | null = null;
+  const stressTestCoverage: number | null = baselineMeasured
+    ? Math.round((stressTests.length / 6) * 100)
+    : null;
 
   // 5. Governance Compliance: Penalize based on watchdog detected issues
   const criticals = uniqueViolations.filter(v => v.severity === 'CRITICAL').length;
   const warnings = uniqueViolations.filter(v => v.severity === 'WARNING').length;
-  const governanceCompliance = Math.max(0, 100 - (criticals * 10) - (warnings * 4));
+  const governanceCompliance: number | null = baselineMeasured
+    ? Math.max(0, 100 - (criticals * 10) - (warnings * 4))
+    : null;
 
-  // Weighted Average
-  const compositeScore = Math.round(
+  // Weighted Average — null bila salah satu komponennya null.
+  const compositeScore: number | null = (
+    simulationFidelity !== null &&
+    scenarioAccuracy !== null &&
+    impactReliability !== null &&
+    stressTestCoverage !== null &&
+    governanceCompliance !== null
+  ) ? Math.round(
     (simulationFidelity * 0.2) +
     (scenarioAccuracy * 0.2) +
     (impactReliability * 0.2) +
     (stressTestCoverage * 0.2) +
     (governanceCompliance * 0.2)
-  );
+  ) : null;
 
-  const passed = compositeScore >= 90;
+  const passed = compositeScore !== null && compositeScore >= 90;
 
   return {
     timestamp: new Date().toISOString(),

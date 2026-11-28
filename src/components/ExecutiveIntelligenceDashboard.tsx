@@ -16,12 +16,13 @@ import {
 } from "lucide-react";
 
 interface ScoreSet {
-  growthScore: number;
-  revenueScore: number;
-  operationalScore: number;
-  audienceScore: number;
-  stabilityScore: number;
-  overallHealthScore: number;
+  // null = skor tidak dapat dihitung (masukan belum terukur); tampil "—".
+  growthScore: number | null;
+  revenueScore: number | null;
+  operationalScore: number | null;
+  audienceScore: number | null;
+  stabilityScore: number | null;
+  overallHealthScore: number | null;
   explanations: {
     growth: string;
     revenue: string;
@@ -213,15 +214,15 @@ export default function ExecutiveIntelligenceDashboard() {
           <div>
             <span className="text-[10px] font-mono uppercase text-slate-400 tracking-wider">Executive Health Rating</span>
             <div className="flex items-baseline gap-2 mt-2">
-              <span className="text-4xl font-extrabold text-white">{report.scores.overallHealthScore}</span>
+              <span className="text-4xl font-extrabold text-white">{report.scores.overallHealthScore ?? "—"}</span>
               <span className="text-sm font-semibold text-slate-400">/ 100</span>
             </div>
           </div>
           <div className="mt-4">
             <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
-              <div 
-                className="bg-gradient-to-r from-cyan-500 to-blue-500 h-full rounded-full transition-all duration-500" 
-                style={{ width: `${report.scores.overallHealthScore}%` }}
+              <div
+                className="bg-gradient-to-r from-cyan-500 to-blue-500 h-full rounded-full transition-all duration-500"
+                style={{ width: `${report.scores.overallHealthScore ?? 0}%` }}
               />
             </div>
             <p className="text-[10px] text-slate-400 mt-2">
@@ -374,23 +375,23 @@ export default function ExecutiveIntelligenceDashboard() {
             <span className="text-[10px] font-bold text-slate-500 block uppercase mb-1.5">Executive Score Balance</span>
             <div className="grid grid-cols-5 gap-1.5 text-center text-[10px] font-mono">
               <div className="p-1 bg-white/5 rounded">
-                <span className="text-cyan-400">{report.scores.growthScore}</span>
+                <span className="text-cyan-400">{report.scores.growthScore ?? "—"}</span>
                 <span className="text-slate-500 block text-[8px] uppercase">Grw</span>
               </div>
               <div className="p-1 bg-white/5 rounded">
-                <span className="text-emerald-400">{report.scores.revenueScore}</span>
+                <span className="text-emerald-400">{report.scores.revenueScore ?? "—"}</span>
                 <span className="text-slate-500 block text-[8px] uppercase">Rev</span>
               </div>
               <div className="p-1 bg-white/5 rounded">
-                <span className="text-cyan-400">{report.scores.operationalScore}</span>
+                <span className="text-cyan-400">{report.scores.operationalScore ?? "—"}</span>
                 <span className="text-slate-500 block text-[8px] uppercase">Ops</span>
               </div>
               <div className="p-1 bg-white/5 rounded">
-                <span className="text-indigo-400">{report.scores.audienceScore}</span>
+                <span className="text-indigo-400">{report.scores.audienceScore ?? "—"}</span>
                 <span className="text-slate-500 block text-[8px] uppercase">Aud</span>
               </div>
               <div className="p-1 bg-white/5 rounded">
-                <span className="text-slate-300">{report.scores.stabilityScore}</span>
+                <span className="text-slate-300">{report.scores.stabilityScore ?? "—"}</span>
                 <span className="text-slate-500 block text-[8px] uppercase">Stb</span>
               </div>
             </div>

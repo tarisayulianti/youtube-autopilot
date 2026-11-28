@@ -1,9 +1,11 @@
 import { getCertificationDB } from "../ceo-certification/certification-db.js";
-import { evaluateCertification } from "../ceo-certification/certification-score.js";
 
 export interface ScoreValidationIssue {
   metric: string;
-  value: number;
+  // HONESTY (Worker 7): null = metrik belum terukur (tidak ada data
+  // sertifikasi). Dulu validator ini memakai metrik default 92–96
+  // sehingga selalu "PASS" dari nol data.
+  value: number | null;
   expectedMin: number;
   status: "FAIL" | "WARNING" | "PASS";
   note: string;
@@ -12,24 +14,9 @@ export interface ScoreValidationIssue {
 export function validateScoreDistribution(): ScoreValidationIssue[] {
   const issues: ScoreValidationIssue[] = [];
 
-  // Initial source metrics mock or grab latest from evaluated certification DB
-  let currentMetrics = {
-    dataIntegrity: 92,
-    memoryQuality: 92,
-    brainIntelligence: 94,
-    knowledgeReliability: 93,
-    twinAccuracy: 95,
-    simulationScore: 92,
-    executionReadiness: 94,
-    ceoReadiness: 96,
-    realityValidation: 93,
-    causalIntelligence: 95,
-    autonomousPlanning: 94,
-    executiveGovernance: 95,
-    strategicDoctrine: 96,
-    strategicPolicy: 95,
-    strategicPortfolio: 94
-  };
+  // Hanya metrik dari sertifikasi nyata yang dipakai — tanpa default.
+  // null = belum ada sertifikasi tersimpan.
+  let currentMetrics: Record<string, number | null> | null = null;
 
   try {
     const certDb = getCertificationDB();
@@ -37,29 +24,39 @@ export function validateScoreDistribution(): ScoreValidationIssue[] {
       const latest = certDb.ceo_certifications[0];
       if (latest && latest.metrics) {
         currentMetrics = {
-          dataIntegrity: latest.metrics.dataIntegrity ?? currentMetrics.dataIntegrity,
-          memoryQuality: latest.metrics.memoryQuality ?? currentMetrics.memoryQuality,
-          brainIntelligence: latest.metrics.brainIntelligence ?? currentMetrics.brainIntelligence,
-          knowledgeReliability: latest.metrics.knowledgeReliability ?? currentMetrics.knowledgeReliability,
-          twinAccuracy: latest.metrics.twinAccuracy ?? currentMetrics.twinAccuracy,
-          simulationScore: latest.metrics.simulationScore ?? currentMetrics.simulationScore,
-          executionReadiness: latest.metrics.executionReadiness ?? currentMetrics.executionReadiness,
-          ceoReadiness: latest.metrics.ceoReadiness ?? currentMetrics.ceoReadiness,
-          realityValidation: latest.metrics.realityValidation ?? currentMetrics.realityValidation,
-          causalIntelligence: latest.metrics.causalIntelligence ?? currentMetrics.causalIntelligence,
-          autonomousPlanning: latest.metrics.autonomousPlanning ?? currentMetrics.autonomousPlanning,
-          executiveGovernance: latest.metrics.executiveGovernance ?? currentMetrics.executiveGovernance,
-          strategicDoctrine: latest.metrics.strategicDoctrine ?? currentMetrics.strategicDoctrine,
-          strategicPolicy: latest.metrics.strategicPolicy ?? currentMetrics.strategicPolicy,
-          strategicPortfolio: latest.metrics.strategicPortfolio ?? currentMetrics.strategicPortfolio
+          dataIntegrity: latest.metrics.dataIntegrity ?? null,
+          memoryQuality: latest.metrics.memoryQuality ?? null,
+          brainIntelligence: latest.metrics.brainIntelligence ?? null,
+          knowledgeReliability: latest.metrics.knowledgeReliability ?? null,
+          twinAccuracy: latest.metrics.twinAccuracy ?? null,
+          simulationScore: latest.metrics.simulationScore ?? null,
+          executionReadiness: latest.metrics.executionReadiness ?? null,
+          ceoReadiness: latest.metrics.ceoReadiness ?? null,
+          realityValidation: latest.metrics.realityValidation ?? null,
+          causalIntelligence: latest.metrics.causalIntelligence ?? null,
+          autonomousPlanning: latest.metrics.autonomousPlanning ?? null,
+          executiveGovernance: latest.metrics.executiveGovernance ?? null,
+          strategicDoctrine: latest.metrics.strategicDoctrine ?? null,
+          strategicPolicy: latest.metrics.strategicPolicy ?? null,
+          strategicPortfolio: latest.metrics.strategicPortfolio ?? null
         };
       }
     }
   } catch (err) {
-    console.warn("Using default metric scores for distribution check.", err);
+    console.warn("Failed to load certification metrics for distribution check.", err);
   }
 
-  const check = (metric: string, value: number, expectedMin: number, desc: string) => {
+  const check = (metric: string, value: number | null, expectedMin: number, desc: string) => {
+    if (value === null) {
+      issues.push({
+        metric,
+        value: null,
+        expectedMin,
+        status: "WARNING",
+        note: `${metric} belum terukur — tidak ada data sertifikasi tersimpan.`
+      });
+      return;
+    }
     let status: "FAIL" | "WARNING" | "PASS" = "PASS";
     let note = `${metric} is compliant at ${value}%.`;
     if (value < expectedMin) {
@@ -73,21 +70,39 @@ export function validateScoreDistribution(): ScoreValidationIssue[] {
     issues.push({ metric, value, expectedMin, status, note });
   };
 
-  check("Category A: YouTube Data Integrity", currentMetrics.dataIntegrity, 85, "YouTube feeds and DB tokens refresh locks.");
-  check("Category B: Vector Memory Quality", currentMetrics.memoryQuality, 80, "Cosine similarity metrics and lookup speed.");
-  check("Category C: Learning Brain Validation", currentMetrics.brainIntelligence, 85, "Survival rates of neural structures.");
-  check("Category D: Knowledge Graph Validation", currentMetrics.knowledgeReliability, 80, "No orphaned node boundaries in memory graphs.");
-  check("Category E: Channel Twin Validation", currentMetrics.twinAccuracy, 85, "Predictive DNA profile drift precision.");
-  check("Category F: Counterfactual Engine Validation", currentMetrics.simulationScore, 85, "Accurate outcome simulations.");
-  check("Category G: Execution Engine Validation", currentMetrics.executionReadiness, 90, "Automated rollbacks and rescue pipelines.");
-  check("Category H: CEO Readiness Validation", currentMetrics.ceoReadiness, 90, "Sanity checks on full execution cycles.");
-  check("Category I: Reality Validation Index", currentMetrics.realityValidation, 90, "Reality validation closes precision errors.");
-  check("Category J: Causal Intelligence Validation", currentMetrics.causalIntelligence, 90, "Causal graph confidence and stability.");
-  check("Category K: Autonomous Strategic Planning", currentMetrics.autonomousPlanning, 90, "Strategic planning roadmap confidence.");
-  check("Category L: Executive Governance Index", currentMetrics.executiveGovernance, 90, "Executive council consensus success.");
-  check("Category M: Strategic Doctrine Validation", currentMetrics.strategicDoctrine, 90, "Consolidated doctrine constitution compliance.");
-  check("Category N: Strategic Policy Validation", currentMetrics.strategicPolicy, 90, "Operational policy firewalls and drift safety.");
-  check("Category O: Strategic Portfolio Governance", currentMetrics.strategicPortfolio, 90, "Capital and risk allocations balancer.");
+  const m = currentMetrics ?? {
+    dataIntegrity: null,
+    memoryQuality: null,
+    brainIntelligence: null,
+    knowledgeReliability: null,
+    twinAccuracy: null,
+    simulationScore: null,
+    executionReadiness: null,
+    ceoReadiness: null,
+    realityValidation: null,
+    causalIntelligence: null,
+    autonomousPlanning: null,
+    executiveGovernance: null,
+    strategicDoctrine: null,
+    strategicPolicy: null,
+    strategicPortfolio: null
+  };
+
+  check("Category A: YouTube Data Integrity", m.dataIntegrity, 85, "YouTube feeds and DB tokens refresh locks.");
+  check("Category B: Vector Memory Quality", m.memoryQuality, 80, "Cosine similarity metrics and lookup speed.");
+  check("Category C: Learning Brain Validation", m.brainIntelligence, 85, "Survival rates of neural structures.");
+  check("Category D: Knowledge Graph Validation", m.knowledgeReliability, 80, "No orphaned node boundaries in memory graphs.");
+  check("Category E: Channel Twin Validation", m.twinAccuracy, 85, "Predictive DNA profile drift precision.");
+  check("Category F: Counterfactual Engine Validation", m.simulationScore, 85, "Accurate outcome simulations.");
+  check("Category G: Execution Engine Validation", m.executionReadiness, 90, "Automated rollbacks and rescue pipelines.");
+  check("Category H: CEO Readiness Validation", m.ceoReadiness, 90, "Sanity checks on full execution cycles.");
+  check("Category I: Reality Validation Index", m.realityValidation, 90, "Reality validation closes precision errors.");
+  check("Category J: Causal Intelligence Validation", m.causalIntelligence, 90, "Causal graph confidence and stability.");
+  check("Category K: Autonomous Strategic Planning", m.autonomousPlanning, 90, "Strategic planning roadmap confidence.");
+  check("Category L: Executive Governance Index", m.executiveGovernance, 90, "Executive council consensus success.");
+  check("Category M: Strategic Doctrine Validation", m.strategicDoctrine, 90, "Consolidated doctrine constitution compliance.");
+  check("Category N: Strategic Policy Validation", m.strategicPolicy, 90, "Operational policy firewalls and drift safety.");
+  check("Category O: Strategic Portfolio Governance", m.strategicPortfolio, 90, "Capital and risk allocations balancer.");
 
   return issues;
 }

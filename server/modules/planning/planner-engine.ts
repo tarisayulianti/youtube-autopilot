@@ -80,10 +80,13 @@ export class PlannerEngine {
     // Process only plan or task nodes that are currently RUNNING or completed without review
     nodes.forEach(node => {
       if (node.status === "RUNNING") {
-        // Boost progress incrementally for visualization
-        const nextProgress = Math.min(100, node.progress + Math.floor(Math.random() * 15 + 5));
-        
-        if (nextProgress === 100) {
+        // HONESTY (Worker 8): progress dulu dinaikkan acak +5..+20 tiap
+        // evaluasi "for visualization", lalu node otomatis COMPLETED.
+        // Tanpa eksekusi nyata, progress tidak boleh naik sendiri: hanya
+        // node yang memang sudah 100% yang diselesaikan.
+        const nextProgress = node.progress;
+
+        if (nextProgress >= 100) {
           GoalEngine.updateNode(node.id, { progress: 100, status: "COMPLETED" });
           
           // Trigger automatic post-completion critic review

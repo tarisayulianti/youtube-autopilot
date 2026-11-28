@@ -16,8 +16,8 @@ export interface PlannerOpportunity {
   niche: string;
   audienceSegment: string;
   sourceIndicator: string; // e.g. "Causal Node X + Contrast Drift"
-  confidenceScore: number; // 0-100
-  potentialImpact: number; // 0-100 score
+  confidenceScore: number | null; // 0-100, null bila tidak terukur
+  potentialImpact: number | null; // 0-100 score, null bila tidak terukur
   detectedAt: string;
 }
 
@@ -43,7 +43,7 @@ export interface VideoCandidate {
   suggestedTitle: string;
   plannedCategory: string;
   primaryValueProposition: string;
-  priorityScore: number; // calculated priority
+  priorityScore: number | null; // calculated priority, null bila tanpa data
 }
 
 export interface PublishingPlan {
@@ -71,11 +71,11 @@ export interface RoadmapItem {
   timeframe: '7_days' | '30_days' | '90_days';
   title: string;
   description: string;
-  priorityScore: number;
+  priorityScore: number | null;
   expectedImpact: string;
-  confidenceScore: number;
-  strategicAlignment: number;
-  resourceEfficiency: number;
+  confidenceScore: number | null;
+  strategicAlignment: number | null;
+  resourceEfficiency: number | null;
   status: 'planned' | 'in_progress' | 'completed' | 'downgraded' | 'upgraded';
   policyCompliance?: number;
   policyRisk?: number;
@@ -83,10 +83,10 @@ export interface RoadmapItem {
 
 export interface PlannerScore {
   id: string;
-  overallRoadmapConfidence: number; // 0-100
-  strategySuccessRate: number; // 0-100
-  replanningReliability: number; // 0-100
-  opportunityDetectionDensity: number; // 0-100
+  overallRoadmapConfidence: number | null; // 0-100, null bila belum terukur
+  strategySuccessRate: number | null; // 0-100, null bila belum terukur
+  replanningReliability: number | null; // 0-100, null bila belum terukur
+  opportunityDetectionDensity: number | null; // 0-100, null bila belum terukur
   timestamp: string;
 }
 

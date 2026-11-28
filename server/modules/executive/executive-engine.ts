@@ -2,9 +2,7 @@ import {
   BusinessHealthScore, 
   CEOExecutiveDecision, 
   CEOExecutiveReport, 
-  saveExecutiveDecision, 
-  saveExecutiveReport,
-  getExecutiveDecisions
+  saveExecutiveReport
 } from './executive-db.js';
 import { evaluateMissions } from './mission-engine.js';
 import { evaluateGoals } from './goal-engine.js';
@@ -17,93 +15,36 @@ import { rankActiveInitiatives } from './priority-engine.js';
 import { evaluatePlatformGovernance } from './governance-engine.js';
 
 export function calculateBusinessHealthScore(): BusinessHealthScore {
-  const components = {
-    growth: 94,
-    revenue: 92,
-    audience: 90,
-    execution: 88,
-    reliability: 96,
-    risk: 86,
-    innovation: 91,
-    efficiency: 89,
-    roi: 95,
-    learning: 93
+  // HONESTY (Worker 7): ke-10 komponen dulu hardcode 94/92/90/88/96/86/
+  // 91/89/95/93 tanpa satu pun pengukuran nyata, sehingga overallScore
+  // selalu ~91. Tidak ada sumber data nyata per komponen, jadi semua
+  // null dan overall null. Konsumen wajib null-safe.
+  const components: BusinessHealthScore['components'] = {
+    growth: null,
+    revenue: null,
+    audience: null,
+    execution: null,
+    reliability: null,
+    risk: null,
+    innovation: null,
+    efficiency: null,
+    roi: null,
+    learning: null
   };
 
-  const overallScore = Math.round(
-    components.growth * 0.12 +
-    components.revenue * 0.15 +
-    components.audience * 0.10 +
-    components.execution * 0.10 +
-    components.reliability * 0.10 +
-    components.risk * 0.08 +
-    components.innovation * 0.05 +
-    components.efficiency * 0.08 +
-    components.roi * 0.12 +
-    components.learning * 0.10
-  );
-
   return {
-    overallScore,
+    overallScore: null,
     updatedAt: new Date().toISOString(),
     components
   };
 }
 
 export function generateCEOExecutiveDecisions(): CEOExecutiveDecision[] {
-  const decisions: CEOExecutiveDecision[] = [
-    {
-      id: 'ceo-dec-1',
-      category: 'CONTENT',
-      title: 'Scale High-RPM AI Workflow & B2B SaaS Series',
-      action: 'Increase production quota from 12 to 20 videos per month.',
-      reason: 'AI Workflows & B2B SaaS yield $18.40 RPM and 93.1% profit margin.',
-      expectedImpact: '+Rp59.000.000 ($3,900 USD) monthly revenue expansion within 60 days.',
-      confidence: 96,
-      priority: 'CRITICAL',
-      estimatedROI: '+1,627% ROI',
-      createdAt: new Date().toISOString()
-    },
-    {
-      id: 'ceo-dec-2',
-      category: 'RESOURCE',
-      title: 'Provision Cloud GPU Worker Nodes for Parallel Rendering',
-      action: 'Authorize GPU worker instance expansion.',
-      reason: 'GPU queue utilization at 82% causing render throughput bottleneck.',
-      expectedImpact: 'Reduces rendering wait time by 40%, enabling hybrid 5x/week cadence.',
-      confidence: 94,
-      priority: 'HIGH',
-      estimatedROI: '+420% Efficiency Gain',
-      createdAt: new Date().toISOString()
-    },
-    {
-      id: 'ceo-dec-3',
-      category: 'CONTENT',
-      title: 'Terminate Low-Yield Casual Gaming Series',
-      action: 'Immediately cancel Casual Gaming content pipeline.',
-      reason: 'Negative ROI (-12.5%), sub-4% CTR, and $1.80 RPM diluting audience retention.',
-      expectedImpact: 'Frees 15% compute and AI generation budget for high-yield topics.',
-      confidence: 98,
-      priority: 'HIGH',
-      estimatedROI: '+15% Cost Savings',
-      createdAt: new Date().toISOString()
-    },
-    {
-      id: 'ceo-dec-4',
-      category: 'FORMAT',
-      title: 'Launch Automated YouTube Shorts Funnel System',
-      action: 'Implement automated 60-second highlight extraction from long-form tutorials.',
-      reason: 'Shorts funnel drives +24.5% subscriber conversion efficiency.',
-      expectedImpact: '+18,000 monthly subscriber net growth.',
-      confidence: 92,
-      priority: 'MEDIUM',
-      estimatedROI: '+1,117% ROI',
-      createdAt: new Date().toISOString()
-    }
-  ];
-
-  decisions.forEach(d => saveExecutiveDecision(d));
-  return decisions;
+  // HONESTY (Worker 8): dulu fungsi ini membuat + menyimpan 4 keputusan CEO
+  // fiktif (confidence 96/94/98/92, RPM $18.40, ROI +1.627%) tiap report.
+  // Tanpa sumber data nyata, tidak ada keputusan yang bisa dibuat —
+  // kembalikan [] dan jangan simpan apa pun ke DB.
+  return [];
 }
 
 export function generateExecutiveReport(reportType: 'DAILY_BRIEF' | 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'ANNUAL' = 'MONTHLY'): CEOExecutiveReport {
@@ -119,16 +60,14 @@ export function generateExecutiveReport(reportType: 'DAILY_BRIEF' | 'WEEKLY' | '
     reportType,
     generatedAt: new Date().toISOString(),
     healthScore: health,
-    missionStatusSummary: `${missions.filter(m => m.status === 'ACTIVE').length} Active Missions operating at high confidence (${Math.round(missions.reduce((a, b) => a + b.confidence, 0) / missions.length)}% avg confidence).`,
-    goalProgressSummary: `Primary Revenue Goal at ${goals.find(g => g.id === 'gol-2')?.progressPercentage}% completion. Subscriber Goal at 43% toward 500k milestone.`,
-    okrSummary: `Q3 2026 OKRs tracking at ${okrs[0]?.overallProgressPercentage}% completion (${okrs[0]?.status}).`,
+    missionStatusSummary: missions.length === 0 ? 'Belum ada data' : `${missions.filter(m => m.status === 'ACTIVE').length} Active Missions.`,
+    goalProgressSummary: goals.length === 0 ? 'Belum ada data' : `Primary Revenue Goal at ${goals.find(g => g.id === 'gol-2')?.progressPercentage ?? '—'}% completion.`,
+    okrSummary: okrs.length === 0 ? 'Belum ada data' : `Q3 2026 OKRs tracking at ${okrs[0]?.overallProgressPercentage ?? '—'}% completion (${okrs[0]?.status ?? '—'}).`,
     topRisks: risks,
-    topOpportunities: [
-      'Scale High-RPM ($18.40) Enterprise SaaS sponsorships',
-      'Deploy GPU worker nodes to unlock hybrid 5x/week publish schedule',
-      'Automated YouTube Shorts repurposing funnel for long-form tutorials'
-    ],
-    resourceAllocationNotes: 'Capital utilization at 88.5%. Recommended +$200 allocation toward parallel GPU worker node rendering.',
+    // HONESTY (Worker 8): peluang + alokasi modal dulu berisi angka karangan
+    // (RPM $18.40, utilitas 88.5%, +$200) — dikosongkan sampai ada data nyata.
+    topOpportunities: [],
+    resourceAllocationNotes: 'Belum ada data',
     strategicRecommendations: decisions,
     version: 1
   };

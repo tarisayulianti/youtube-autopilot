@@ -53,7 +53,8 @@ class RepairEngine {
         break;
     }
 
-    const durationMs = Date.now() - startTime + Math.floor(Math.random() * 300 + 400);
+    // HONESTY (Worker 8): durasi dulu = waktu nyata + acak 400-700ms.
+    const durationMs = Date.now() - startTime;
 
     const record: RepairRecord = {
       id: `rep-${Date.now()}`,

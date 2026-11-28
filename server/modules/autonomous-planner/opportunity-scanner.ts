@@ -53,24 +53,17 @@ export async function runOpportunityScanner(): Promise<PlannerOpportunity[]> {
       niche: "Technical Education",
       audienceSegment: "Power Users & Speed Learners",
       sourceIndicator: `Reality Validation Drift Event (${latestDrift.eventId})`,
-      confidenceScore: 92.4,
-      potentialImpact: 87.0,
-      detectedAt: new Date().toISOString()
-    });
-  } else {
-    // Standard baseline optimization
-    generatedOpps.push({
-      id: `opp-ret-base-${Date.now()}`,
-      title: "Tactical Hook Placement optimization (delaying syntax cognitive load)",
-      type: "retention",
-      niche: "Education",
-      audienceSegment: "Intermediate Engineers",
-      sourceIndicator: "Causal Model relationship rel-002",
-      confidenceScore: 88.0,
-      potentialImpact: 84.0,
+      // HONESTY (Worker 7): skor drift ini dulu hardcode 92.4/87.0 tanpa
+      // pengukuran — tidak terukur dari event drift itu sendiri.
+      confidenceScore: null,
+      potentialImpact: null,
       detectedAt: new Date().toISOString()
     });
   }
+  // HONESTY (Worker 7): cabang else lama membuat satu opportunity
+  // "baseline" karangan (skor 88.0/84.0, rel-002) setiap kali TIDAK ada
+  // drift — fabrikasi dari ketiadaan sinyal. Tanpa drift, tidak ada
+  // opportunity retensi yang dihasilkan.
 
   // 3. Scan CTR / Title opportunities based on twin predictions & past videos
   // Evaluate if any past video had high CTR but lower views, indicating a niche opportunity
@@ -83,7 +76,10 @@ export async function runOpportunityScanner(): Promise<PlannerOpportunity[]> {
       niche: pastBestCtrVideo.category || "Tech",
       audienceSegment: "Organic Browse Viewers",
       sourceIndicator: `Past video historic CTR peaks (${pastBestCtrVideo.id})`,
-      confidenceScore: 94.0,
+      // HONESTY (Worker 7): confidence 94.0 dulu hardcode; tidak ada
+      // ukuran confidence untuk pola CTR video ini. potentialImpact tetap
+      // dihitung dari CTR nyata video tersebut.
+      confidenceScore: null,
       potentialImpact: Math.round(pastBestCtrVideo.ctr * 10),
       detectedAt: new Date().toISOString()
     });

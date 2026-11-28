@@ -36,8 +36,11 @@ export function generateStrategicHypothesis(origin?: 'Reality Validation' | 'Cau
     title: `[AUTONOMOUS] ${template.title}`,
     statement: template.statement,
     originSource: source,
-    priorityScore: Math.floor(70 + Math.random() * 25),
-    confidenceScore: Math.floor(65 + Math.random() * 30),
+    // HONESTY (Worker 8): priority/confidence dulu diacak 70-95/65-95.
+    // Tanpa data pendukung, null. (Pemilihan template/sumber acak di
+    // atas adalah sampling internal, bukan metrik — dibiarkan.)
+    priorityScore: null,
+    confidenceScore: null,
     status: 'Backlog',
     createdAt: new Date().toISOString(),
     tags: template.tags

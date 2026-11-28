@@ -8,13 +8,9 @@ const causalRouter = Router();
 causalRouter.get("/report", async (req, res) => {
   try {
     const db = getCausalDB();
-    const lScore = db.causal_scores[0] || {
-      overallCausalConfidence: 94.1,
-      overallValidationSuccessRate: 95.5,
-      driftSeverity: "None",
-      evidenceCount: 42,
-      temporalStability: 96.8
-    };
+    // HONESTY (Worker 7): tanpa skor tersimpan, score = null (bukan
+    // fallback karangan 94.1/95.5/96.8). Konsumen wajib null-safe.
+    const lScore = db.causal_scores[0] || null;
 
     res.json({
       success: true,

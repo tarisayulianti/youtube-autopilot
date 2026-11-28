@@ -4,13 +4,15 @@ export function calculateDoctrineScores(
   doctrines: StrategicDoctrine[],
   conflicts: DoctrineConflict[]
 ): DoctrineScore {
+  // K4 — DULU: daftar kosong mengembalikan 95/95/100/100 karangan.
+  // Sekarang: tidak ada doktrin = tidak ada yang terukur -> semua null.
   if (doctrines.length === 0) {
     return {
       id: `score-${Date.now()}`,
-      overallDoctrineHealth: 95.0,
-      doctrineStability: 95.0,
-      constitutionIntegrity: 100.0,
-      conflictResolutionAccuracy: 100.0,
+      overallDoctrineHealth: null,
+      doctrineStability: null,
+      constitutionIntegrity: null,
+      conflictResolutionAccuracy: null,
       timestamp: Date.now()
     };
   }
@@ -50,10 +52,10 @@ export function calculateDoctrineScores(
   const activeCount = doctrines.filter(d => d.status === 'active').length;
   const constitutionIntegrity = Math.max(50, Math.min(100, Math.round((100 - (nonActiveCount * 5)) * 10) / 10));
 
-  // Conflict Resolution accuracy
+  // Conflict Resolution accuracy — null bila belum ada konflik yang bisa diukur
   const totalConflicts = conflicts.length;
   const resolvedConflicts = conflicts.filter(c => c.resolved).length;
-  const conflictResolutionAccuracy = totalConflicts > 0 ? Math.round((resolvedConflicts / totalConflicts) * 100) : 100;
+  const conflictResolutionAccuracy: number | null = totalConflicts > 0 ? Math.round((resolvedConflicts / totalConflicts) * 100) : null;
 
   return {
     id: `score-${Date.now()}`,

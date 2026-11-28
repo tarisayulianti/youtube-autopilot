@@ -1,11 +1,13 @@
 import { ExecutiveDecision } from '../executive-types';
 
 export interface ConsensusAuditResults {
-  majorityConsensusAccuracy: number; // 0-100%
-  minorityRecAccuracy: number; // 0-100%
-  consensusStabilityIndex: number; // 0-100%
-  voteReliabilityIndex: number; // 0-100%
-  voterDivergenceRate: number; // 0-100%
+  // HONESTY (Worker 7): semua akurasi null bila tidak ada keputusan yang
+  // diaudit — dulu 100 karangan saat input kosong.
+  majorityConsensusAccuracy: number | null; // 0-100%
+  minorityRecAccuracy: number | null; // 0-100%
+  consensusStabilityIndex: number | null; // 0-100%
+  voteReliabilityIndex: number | null; // 0-100%
+  voterDivergenceRate: number | null; // 0-100%
   formulaDetails: {
     majorityConsensusUrl: string;
     description: string;
@@ -15,11 +17,11 @@ export interface ConsensusAuditResults {
 export function auditConsensus(decisions: ExecutiveDecision[]): ConsensusAuditResults {
   if (decisions.length === 0) {
     return {
-      majorityConsensusAccuracy: 100,
-      minorityRecAccuracy: 100,
-      consensusStabilityIndex: 100,
-      voteReliabilityIndex: 100,
-      voterDivergenceRate: 0,
+      majorityConsensusAccuracy: null,
+      minorityRecAccuracy: null,
+      consensusStabilityIndex: null,
+      voteReliabilityIndex: null,
+      voterDivergenceRate: null,
       formulaDetails: {
         majorityConsensusUrl: "Formula: Consensus_Accuracy = (1 - (Disagreement_Index / 100)) * (Majority_Percentage / 100)",
         description: "Assesses how accurately the final chosen resolution mirrors the statistical central tendency of the multi-head delegate array."
@@ -59,7 +61,9 @@ export function auditConsensus(decisions: ExecutiveDecision[]): ConsensusAuditRe
   const avgVoteReliability = Math.round((totalVoteReliability / decisions.length) * 10) / 10;
 
   // Consensus Stability Index: measured chronologically. Standard deviation of consensus scores.
-  let consensusStabilityIndex = 95.5;
+  // HONESTY (Worker 7): stabilitas butuh >= 2 keputusan; dengan < 2
+  // tidak terukur (dulu default 95.5 karangan).
+  let consensusStabilityIndex: number | null = null;
   if (decisions.length >= 2) {
     const scores = decisions.map(d => d.consensusScore);
     const mean = scores.reduce((sum, s) => sum + s, 0) / scores.length;

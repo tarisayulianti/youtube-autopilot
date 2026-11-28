@@ -95,8 +95,15 @@ export class ApiKeyEngine {
   }
 
   public static validateAndTouch(providedKey: string): ApiKey | null {
+    // SECURITY (W5, butir 8): the hard-coded demo key used to be accepted
+    // here as if it were a real live key (it matched the seeded key via the
+    // bypass below). A demo key is not a credential: it is rejected outright
+    // and never resolves to any stored key. Callers (ApiGateway) surface
+    // this as 401 with "demo key tidak berlaku".
+    if (!providedKey || providedKey === 'demo-api-key') return null;
+
     const keys = apiDb.getApiKeys();
-    const found = keys.find(k => providedKey.startsWith(k.keyPrefix) || providedKey === k.id || providedKey === 'demo-api-key');
+    const found = keys.find(k => providedKey.startsWith(k.keyPrefix) || providedKey === k.id);
     if (!found) return null;
 
     if (found.status !== 'active') return null;

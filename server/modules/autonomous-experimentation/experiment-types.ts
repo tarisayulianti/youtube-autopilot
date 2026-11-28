@@ -7,8 +7,8 @@ export interface StrategicHypothesis {
   title: string;
   statement: string; // If X happens, then Y will improve
   originSource: 'Reality Validation' | 'Causal Intelligence' | 'Executive Memory' | 'Portfolio Governance' | 'Autonomous Planner';
-  priorityScore: number;
-  confidenceScore: number;
+  priorityScore: number | null;
+  confidenceScore: number | null;
   status: HypothesisStatus;
   createdAt: string;
   tags: string[];
@@ -41,7 +41,7 @@ export interface Experiment {
   confidenceTarget: number; // e.g., 95
   currentConfidenceLevel: number; // standard p-value conversion confidence
   budgetLimit: number;
-  riskScore: number; // 0 - 100
+  riskScore: number | null; // 0 - 100, null bila belum dinilai dari data nyata
   variants: ExperimentVariant[];
   startedAt?: string;
   endedAt?: string;

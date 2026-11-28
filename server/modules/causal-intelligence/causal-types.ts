@@ -35,11 +35,11 @@ export interface CausalValidation {
 
 export interface CausalScore {
   id: string;
-  overallCausalConfidence: number; // 0-100
-  overallValidationSuccessRate: number; // 0-100
+  overallCausalConfidence: number | null; // 0-100, null bila belum terukur
+  overallValidationSuccessRate: number | null; // 0-100, null bila belum terukur
   driftSeverity: 'None' | 'Low' | 'Medium' | 'High';
   evidenceCount: number;
-  temporalStability: number; // 0-100
+  temporalStability: number | null; // 0-100, null bila belum terukur
   timestamp: string;
 }
 

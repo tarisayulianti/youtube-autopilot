@@ -7,18 +7,14 @@ import { operationsDb, SystemService, IncidentRecord, MaintenanceRecord, Deploym
 
 export class OperationsEngine {
   public triggerServiceMetricsRefresh(): SystemService[] {
-    // Dynamically simulate minor real-world variations for live metrics feel
-    const services = operationsDb.getServices();
-    services.forEach(s => {
-      const deltaLatency = Math.floor((Math.random() - 0.5) * 4);
-      s.latency = Math.max(5, s.latency + deltaLatency);
-      
-      const deltaError = (Math.random() - 0.5) * 0.02;
-      s.errorRate = Math.max(0.0, parseFloat((s.errorRate + deltaError).toFixed(4)));
-
-      operationsDb.updateService(s);
-    });
-
+    // HONESTY: tidak ada probe live per-service (tidak ada health-check /
+    // pengukuran latensi & error-rate per layanan). DULU: latency dan
+    // errorRate tiap service digoyang dengan Math.random tiap refresh
+    // ("live metrics feel") — angka karangan yang seolah-olah terukur.
+    // Sekarang: kembalikan state tersimpan apa adanya, tanpa digoyang.
+    // CATATAN (Worker 4b): nilai latency/errorRate tersimpan kini null
+    // (seed karangan di operations-db.ts sudah dikosongkan); jangan
+    // tampilkan sebagai pengukuran live.
     return operationsDb.getServices();
   }
 

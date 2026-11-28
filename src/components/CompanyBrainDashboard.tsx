@@ -42,7 +42,7 @@ interface GlobalCompanyContext {
 interface ReasoningChainNode {
   id: string;
   thought: string;
-  confidence: number;
+  confidence: number | null;
   timestamp: string;
 }
 
@@ -531,7 +531,7 @@ export default function CompanyBrainDashboard() {
                     <span className="font-mono uppercase tracking-wider text-slate-500">Thought #{reasoning.length - idx}</span>
                     <div className="flex items-center gap-3">
                       <span className="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 rounded font-semibold text-[10px]">
-                        Confidence: {node.confidence}%
+                        Confidence: {node.confidence != null ? `${node.confidence}%` : "—"}
                       </span>
                       <span>
                         {new Date(node.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}

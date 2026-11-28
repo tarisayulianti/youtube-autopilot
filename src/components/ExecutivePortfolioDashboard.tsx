@@ -53,13 +53,13 @@ interface PrioritizedInitiative {
 }
 
 interface PortfolioHealthReport {
-  overallHealthScore: number;
-  diversificationScore: number;
-  governanceScore: number;
-  executionReadinessScore: number;
+  overallHealthScore: number | null;
+  diversificationScore: number | null;
+  governanceScore: number | null;
+  executionReadinessScore: number | null;
   categoryDistribution: { category: string; count: number; percentage: number }[];
   complexityDistribution: { complexity: string; count: number }[];
-  riskRating: 'LOW' | 'MEDIUM' | 'HIGH';
+  riskRating: 'LOW' | 'MEDIUM' | 'HIGH' | null;
 }
 
 interface PortfolioDependencyEdge {
@@ -99,12 +99,12 @@ interface PortfolioWatchdogReport {
 }
 
 interface CategoryANScorecard {
-  portfolioCoverage: number;
-  prioritizationQuality: number;
-  portfolioHealth: number;
+  portfolioCoverage: number | null;
+  prioritizationQuality: number | null;
+  portfolioHealth: number | null;
   dependencyIntegrity: number;
-  governanceCompliance: number;
-  compositeANScore: number;
+  governanceCompliance: number | null;
+  compositeANScore: number | null;
 }
 
 interface ExecutivePortfolioReport {
@@ -118,7 +118,7 @@ interface ExecutivePortfolioReport {
   watchdog: PortfolioWatchdogReport;
   certification: {
     scorecard: CategoryANScorecard;
-    verdict: 'APPROVED' | 'PROVISIONALLY_APPROVED' | 'RE-ALIGNMENT_REQUIRED';
+    verdict: 'APPROVED' | 'PROVISIONALLY_APPROVED' | 'RE-ALIGNMENT_REQUIRED' | 'BELUM_TERUKUR';
   };
 }
 
@@ -306,30 +306,30 @@ export default function ExecutivePortfolioDashboard() {
               <div>
                 <div className="flex justify-between text-[11px] mb-1">
                   <span className="text-slate-400">Portfolio Coverage (Category Diversification Score)</span>
-                  <span className="font-mono text-emerald-400">{certification.scorecard.portfolioCoverage}%</span>
+                  <span className="font-mono text-emerald-400">{certification.scorecard.portfolioCoverage != null ? `${certification.scorecard.portfolioCoverage}%` : "—"}</span>
                 </div>
                 <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-emerald-500 h-full" style={{ width: `${certification.scorecard.portfolioCoverage}%` }} />
+                  <div className="bg-emerald-500 h-full" style={{ width: `${certification.scorecard.portfolioCoverage ?? 0}%` }} />
                 </div>
               </div>
 
               <div>
                 <div className="flex justify-between text-[11px] mb-1">
                   <span className="text-slate-400">Prioritization Quality (Weighted Value Mean)</span>
-                  <span className="font-mono text-emerald-400">{certification.scorecard.prioritizationQuality}%</span>
+                  <span className="font-mono text-emerald-400">{certification.scorecard.prioritizationQuality != null ? `${certification.scorecard.prioritizationQuality}%` : "—"}</span>
                 </div>
                 <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-emerald-500 h-full" style={{ width: `${certification.scorecard.prioritizationQuality}%` }} />
+                  <div className="bg-emerald-500 h-full" style={{ width: `${certification.scorecard.prioritizationQuality ?? 0}%` }} />
                 </div>
               </div>
 
               <div>
                 <div className="flex justify-between text-[11px] mb-1">
                   <span className="text-slate-400">Portfolio Health & Risk Exposure Score</span>
-                  <span className="font-mono text-emerald-400">{certification.scorecard.portfolioHealth}%</span>
+                  <span className="font-mono text-emerald-400">{certification.scorecard.portfolioHealth != null ? `${certification.scorecard.portfolioHealth}%` : "—"}</span>
                 </div>
                 <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-emerald-500 h-full" style={{ width: `${certification.scorecard.portfolioHealth}%` }} />
+                  <div className="bg-emerald-500 h-full" style={{ width: `${certification.scorecard.portfolioHealth ?? 0}%` }} />
                 </div>
               </div>
 
@@ -346,10 +346,10 @@ export default function ExecutivePortfolioDashboard() {
               <div>
                 <div className="flex justify-between text-[11px] mb-1">
                   <span className="text-slate-400">Advisory Governance & Verification Compliance</span>
-                  <span className="font-mono text-emerald-400">{certification.scorecard.governanceCompliance}%</span>
+                  <span className="font-mono text-emerald-400">{certification.scorecard.governanceCompliance != null ? `${certification.scorecard.governanceCompliance}%` : "—"}</span>
                 </div>
                 <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-emerald-500 h-full" style={{ width: `${certification.scorecard.governanceCompliance}%` }} />
+                  <div className="bg-emerald-500 h-full" style={{ width: `${certification.scorecard.governanceCompliance ?? 0}%` }} />
                 </div>
               </div>
             </div>
@@ -359,7 +359,7 @@ export default function ExecutivePortfolioDashboard() {
             <div className="flex items-center gap-3">
               <div className="px-3.5 py-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl text-center">
                 <span className="block text-[10px] text-slate-400 font-medium leading-none uppercase">Composite AN Score</span>
-                <span className="text-lg font-extrabold leading-none mt-1 inline-block">{certification.scorecard.compositeANScore}%</span>
+                <span className="text-lg font-extrabold leading-none mt-1 inline-block">{certification.scorecard.compositeANScore != null ? `${certification.scorecard.compositeANScore}%` : "—"}</span>
               </div>
               <div className="text-left">
                 <span className="text-xs font-semibold text-slate-300 block">Status: {certification.verdict}</span>
@@ -755,12 +755,12 @@ export default function ExecutivePortfolioDashboard() {
             <div className="px-3 py-1 bg-slate-950 border border-slate-850 rounded-xl text-xs font-bold flex items-center gap-2">
               <span className="text-slate-450 font-normal">Risk Rating:</span>
               <span className={`font-extrabold ${health.riskRating === 'HIGH' ? 'text-red-400' : health.riskRating === 'MEDIUM' ? 'text-yellow-400' : 'text-emerald-400'}`}>
-                {health.riskRating}
+                {health.riskRating ?? "—"}
               </span>
             </div>
             <div className="px-3 py-1 bg-slate-950 border border-slate-850 rounded-xl text-xs font-bold flex items-center gap-2">
               <span className="text-slate-450 font-normal">Execution Readiness:</span>
-              <span className="font-extrabold text-emerald-400 font-mono">{health.executionReadinessScore}%</span>
+              <span className="font-extrabold text-emerald-400 font-mono">{health.executionReadinessScore != null ? `${health.executionReadinessScore}%` : "—"}</span>
             </div>
           </div>
         </div>

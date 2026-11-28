@@ -11,16 +11,16 @@ export interface ValidationScore {
 }
 
 export interface PerfMetrics {
-  startupTimeMs: number;
-  memoryUsageMb: number;
-  cpuUsagePct: number;
-  apiLatencyMs: number;
-  queueThroughputRps: number;
-  workflowThroughputRps: number;
-  researchThroughputRps: number;
-  executionThroughputRps: number;
-  companyBrainLatencyMs: number;
-  knowledgeSearchLatencyMs: number;
+  startupTimeMs: number | null; // null bila durasi boot tidak terukur
+  memoryUsageMb: number | null; // diukur dari process.memoryUsage()
+  cpuUsagePct: number | null; // rata-rata sejak proses start (process.cpuUsage)
+  apiLatencyMs: number | null;
+  queueThroughputRps: number | null;
+  workflowThroughputRps: number | null;
+  researchThroughputRps: number | null;
+  executionThroughputRps: number | null;
+  companyBrainLatencyMs: number | null;
+  knowledgeSearchLatencyMs: number | null;
 }
 
 export interface SecurityStatus {
@@ -39,7 +39,7 @@ export interface SecurityStatus {
 
 export interface ReliabilityStatus {
   availabilityPct: number;
-  mttrMinutes: number;
+  mttrMinutes: number | null; // null bila belum ada insiden terukur
   mtbfHours: number;
   slaCompliant: boolean;
   sloCompliant: boolean;
@@ -120,16 +120,16 @@ class CertificationDatabase {
       },
       validations: {},
       metrics: {
-        startupTimeMs: 1450,
-        memoryUsageMb: 112.4,
-        cpuUsagePct: 4.8,
-        apiLatencyMs: 42,
-        queueThroughputRps: 840,
-        workflowThroughputRps: 120,
-        researchThroughputRps: 45,
-        executionThroughputRps: 220,
-        companyBrainLatencyMs: 85,
-        knowledgeSearchLatencyMs: 34
+        startupTimeMs: null,
+        memoryUsageMb: null,
+        cpuUsagePct: null,
+        apiLatencyMs: null,
+        queueThroughputRps: null,
+        workflowThroughputRps: null,
+        researchThroughputRps: null,
+        executionThroughputRps: null,
+        companyBrainLatencyMs: null,
+        knowledgeSearchLatencyMs: null
       },
       securityState: {
         authentication: "VERIFIED",
@@ -146,7 +146,7 @@ class CertificationDatabase {
       },
       reliabilityState: {
         availabilityPct: 99.99,
-        mttrMinutes: 12,
+        mttrMinutes: null,
         mtbfHours: 720,
         slaCompliant: true,
         sloCompliant: true,

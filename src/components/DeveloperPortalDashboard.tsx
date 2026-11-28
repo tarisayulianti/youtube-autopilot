@@ -334,7 +334,7 @@ export default function DeveloperPortalDashboard() {
               <div className="text-slate-500"># Example 1: Execute AI Strategic Agent via Public API</div>
               <div>
                 curl -X POST https://api.autonomousceo.ai/api/v1/agents/execute \<br />
-                &nbsp;&nbsp;-H <span className="text-emerald-400">"Authorization: Bearer pk_live_e8f9..."</span> \<br />
+                &nbsp;&nbsp;-H <span className="text-emerald-400">"Authorization: Bearer YOUR_API_KEY"</span> \<br />
                 &nbsp;&nbsp;-H <span className="text-cyan-400">"X-API-Version: v1"</span> \<br />
                 &nbsp;&nbsp;-H "Content-Type: application/json" \<br />
                 &nbsp;&nbsp;-d &#123; "agentId": "ag-strategic-planner", "prompt": "Synthesize market expansion" &#125;

@@ -6,17 +6,17 @@ import { projectPortfolioEvolution, ForecastHorizonData } from './portfolio-fore
 import { runPortfolioWatchdog, PortfolioWatchdogReport } from './portfolio-watchdog.js';
 
 export interface CategoryANScorecard {
-  portfolioCoverage: number;
-  prioritizationQuality: number;
-  portfolioHealth: number;
+  portfolioCoverage: number | null;
+  prioritizationQuality: number | null;
+  portfolioHealth: number | null;
   dependencyIntegrity: number;
-  governanceCompliance: number;
-  compositeANScore: number;
+  governanceCompliance: number | null;
+  compositeANScore: number | null;
 }
 
 export interface ExecutivePortfolioReport {
   timestamp: string;
-  overallScore: number;
+  overallScore: number | null;
   initiatives: StrategicInitiative[];
   priorities: PrioritizedInitiative[];
   health: PortfolioHealthReport;
@@ -25,7 +25,7 @@ export interface ExecutivePortfolioReport {
   watchdog: PortfolioWatchdogReport;
   certification: {
     scorecard: CategoryANScorecard;
-    verdict: 'APPROVED' | 'PROVISIONALLY_APPROVED' | 'RE-ALIGNMENT_REQUIRED';
+    verdict: 'APPROVED' | 'PROVISIONALLY_APPROVED' | 'RE-ALIGNMENT_REQUIRED' | 'BELUM_TERUKUR';
   };
 }
 
@@ -43,9 +43,10 @@ export function compileExecutivePortfolioReport(): ExecutivePortfolioReport {
   const portfolioCoverage = health.diversificationScore;
 
   // 2. Prioritization Quality: Average priority score of top elements
-  const prioritizationQuality = Math.round(
-    priorities.reduce((sum, p) => sum + p.compositePriorityScore, 0) / Math.max(1, priorities.length)
-  );
+  // HONESTY: dulu tanpa inisiatif, nilainya 0 (0/1). Tanpa prioritas, null.
+  const prioritizationQuality: number | null = priorities.length > 0 ? Math.round(
+    priorities.reduce((sum, p) => sum + p.compositePriorityScore, 0) / priorities.length
+  ) : null;
 
   // 3. Portfolio Health score directly from health-engine
   const portfolioHealth = health.overallHealthScore;
@@ -56,10 +57,18 @@ export function compileExecutivePortfolioReport(): ExecutivePortfolioReport {
   // 5. Governance Compliance directly from health-engine compliance score
   const governanceCompliance = health.governanceScore;
 
-  const sum = portfolioCoverage + prioritizationQuality + portfolioHealth + dependencyIntegrity + governanceCompliance;
-  const compositeANScore = Math.round(sum / 5);
+  // HONESTY: dulu komposit selalu dihitung (null/0 ikut terkoersi jadi angka)
+  // dan verdict selalu APPROVED/PROVISIONALLY_APPROVED. Bila salah satu
+  // komponen kesehatan null, komposit null + verdict BELUM_TERUKUR.
+  const compositeANScore: number | null = (
+    portfolioCoverage !== null &&
+    prioritizationQuality !== null &&
+    portfolioHealth !== null &&
+    governanceCompliance !== null
+  ) ? Math.round((portfolioCoverage + prioritizationQuality + portfolioHealth + dependencyIntegrity + governanceCompliance) / 5) : null;
 
-  const verdict = compositeANScore >= 90 ? 'APPROVED' : 'PROVISIONALLY_APPROVED';
+  const verdict: 'APPROVED' | 'PROVISIONALLY_APPROVED' | 'RE-ALIGNMENT_REQUIRED' | 'BELUM_TERUKUR' =
+    compositeANScore === null ? 'BELUM_TERUKUR' : compositeANScore >= 90 ? 'APPROVED' : 'PROVISIONALLY_APPROVED';
 
   return {
     timestamp: new Date().toISOString(),

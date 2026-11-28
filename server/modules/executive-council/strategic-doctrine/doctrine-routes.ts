@@ -91,7 +91,8 @@ router.post('/run', (req: Request, res: Response) => {
           category: pat.category,
           description: pat.description,
           confidence: pat.confidence,
-          evidenceCount: Math.floor(15 + Math.random() * 20),
+          // HONESTY (Worker 8): evidenceCount dulu diacak 15-35.
+          evidenceCount: null,
           causalSupport: pat.causalSupport,
           realitySupport: pat.realitySupport,
           survivalRate: 100.0,

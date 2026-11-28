@@ -25,7 +25,7 @@ export interface DeploymentRecord {
   status: 'succeeded' | 'deploying' | 'failed' | 'rolled_back';
   trafficWeightPercent: number; // For Canary/Blue-Green
   deployedAt: string;
-  durationSeconds: number;
+  durationSeconds: number | null; // null bila durasi deployment belum terukur
   author: string;
 }
 
@@ -44,7 +44,7 @@ export interface BackupRecord {
   type: 'snapshot' | 'incremental' | 'scheduled' | 'manual';
   scope: 'database' | 'storage' | 'full_system';
   regionId: string;
-  sizeMb: number;
+  sizeMb: number | null; // null bila ukuran backup belum terukur
   status: 'completed' | 'in_progress' | 'verifying' | 'failed';
   checksum: string;
   createdAt: string;

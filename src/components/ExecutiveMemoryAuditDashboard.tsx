@@ -97,62 +97,69 @@ export default function ExecutiveMemoryAuditDashboard() {
   }
 
   // Fallbacks for empty states
+  // K4 follow-up — tanpa laporan dari server, skor = null (belum ada
+  // data), BUKAN 98/96/95/95 karangan + "ACTIVE CERT" palsu.
   const report = auditReport || {
     timestamp: new Date().toISOString(),
-    memoryCompleteness: 98,
-    memoryIntegrity: 96,
-    knowledgeReliability: 95,
-    institutionalLearning: 95,
-    lineageAdherence: 94,
-    driftIndex: 8,
-    isCertified: true,
+    memoryCompleteness: null,
+    memoryIntegrity: null,
+    knowledgeReliability: null,
+    institutionalLearning: null,
+    lineageAdherence: null,
+    driftIndex: null,
+    isCertified: false,
     lockoutActive: false,
     failures: [],
-    dependencyGraph: [
-      { subsystem: 'Executive Council', connected: true, reason: 'Retrospective feeds active' },
-      { subsystem: 'Doctrine Engine', connected: true, reason: 'Syncing historical indicators' },
-      { subsystem: 'Policy Engine', connected: true, reason: 'Bailees configured fine' },
-      { subsystem: 'Portfolio Governance', connected: true, reason: 'Evaluating budgeting anomalies' }
-    ]
+    dependencyGraph: []
   };
 
   const integrity = integrityReport || {
-    decisionCaptureRate: 98,
-    outcomeCaptureRate: 95,
-    lessonGenerationRate: 96,
+    decisionCaptureRate: null,
+    outcomeCaptureRate: null,
+    lessonGenerationRate: null,
     corruptionCount: 0,
     duplicateLessonCount: 0,
-    orphanMemoryCount: 1,
-    overallIntegrityScore: 96
+    orphanMemoryCount: 0,
+    overallIntegrityScore: null
   };
 
   const learning = learningReport || {
-    repeatedMistakeAvoidance: 95,
-    decisionImprovementTrend: 96,
-    governanceLearningProgression: 94,
-    overallLearningScore: 95
+    repeatedMistakeAvoidance: null,
+    decisionImprovementTrend: null,
+    governanceLearningProgression: null,
+    overallLearningScore: null
   };
 
   const drifts = driftReport || {
-    driftIndex: 8,
-    varianceFactor: 0.15,
+    driftIndex: null,
+    varianceFactor: null,
     anomaliesDetected: [],
     activeContradictionsCount: 0
   };
 
   const lineage = lineageReport || {
-    traceableChains: [
-      { decisionName: "Shift campaigns to tutorial CTR format", outcomeType: "Success", lessonTitle: "Actionable retentions", knowledgeTitle: "High attention tutorials guide", isFullyCompliant: true }
-    ],
-    lineageAdherenceRatio: 94,
-    disconnectedNodesCount: 1
+    traceableChains: [],
+    lineageAdherenceRatio: null,
+    disconnectedNodesCount: 0
   };
 
+  // K4 follow-up — salah satu skor audit null = belum terukur: status
+  // sertifikasi tidak boleh "ACTIVE CERT" maupun "LOCKOUT FAILURE".
+  const scoresUnmeasured = [
+    report.memoryCompleteness,
+    report.memoryIntegrity,
+    report.knowledgeReliability,
+    report.institutionalLearning
+  ].some((v) => v == null);
+  const globalAuditScore = scoresUnmeasured
+    ? null
+    : Math.round((report.memoryCompleteness + report.memoryIntegrity + report.knowledgeReliability + report.institutionalLearning) / 4);
+
   const radialData = [
-    { name: "Completeness", value: report.memoryCompleteness, fill: "#6366f1" },
-    { name: "Integrity", value: report.memoryIntegrity, fill: "#10b981" },
-    { name: "Reliability", value: report.knowledgeReliability, fill: "#06b6d4" },
-    { name: "Learning", value: report.institutionalLearning, fill: "#f59e0b" }
+    { name: "Completeness", value: report.memoryCompleteness ?? 0, fill: "#6366f1" },
+    { name: "Integrity", value: report.memoryIntegrity ?? 0, fill: "#10b981" },
+    { name: "Reliability", value: report.knowledgeReliability ?? 0, fill: "#06b6d4" },
+    { name: "Learning", value: report.institutionalLearning ?? 0, fill: "#f59e0b" }
   ];
 
   return (
@@ -190,7 +197,11 @@ export default function ExecutiveMemoryAuditDashboard() {
           <div>
             <div className="flex justify-between items-center mb-4">
               <span className="text-xs font-mono uppercase text-slate-400 font-bold tracking-wider">Category P Certification</span>
-              {report.isCertified ? (
+              {scoresUnmeasured ? (
+                <span className="flex items-center gap-1 text-[10px] font-mono font-bold text-slate-400 bg-slate-950/40 border border-slate-800 rounded px-2 py-0.5">
+                  BELUM TERUKUR
+                </span>
+              ) : report.isCertified ? (
                 <span className="flex items-center gap-1 text-[10px] font-mono font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-900 rounded px-2 py-0.5">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   ACTIVE CERT
@@ -207,7 +218,7 @@ export default function ExecutiveMemoryAuditDashboard() {
               <div className="relative flex items-center justify-center">
                 {/* Visual donut ring using PieChart or similar */}
                 <div className="w-32 h-32 rounded-full border-4 border-slate-850 flex flex-col items-center justify-center">
-                  <span className="text-3xl font-black text-slate-100">{Math.round((report.memoryCompleteness + report.memoryIntegrity + report.knowledgeReliability + report.institutionalLearning) / 4)}</span>
+                  <span className="text-3xl font-black text-slate-100">{globalAuditScore != null ? globalAuditScore : "—"}</span>
                   <span className="text-[9px] text-slate-400 font-mono uppercase tracking-tight mt-0.5">Global Audit</span>
                 </div>
               </div>
@@ -216,25 +227,29 @@ export default function ExecutiveMemoryAuditDashboard() {
             <div className="space-y-3 text-xs font-mono mt-2">
               <div className="flex justify-between items-center border-b border-slate-800/60 pb-2">
                 <span className="text-slate-500">A. Memory Completeness</span>
-                <span className={`font-bold ${report.memoryCompleteness >= 90 ? 'text-emerald-400' : 'text-rose-400'}`}>{report.memoryCompleteness}%</span>
+                <span className={`font-bold ${report.memoryCompleteness == null ? 'text-slate-400' : report.memoryCompleteness >= 90 ? 'text-emerald-400' : 'text-rose-400'}`}>{report.memoryCompleteness != null ? `${report.memoryCompleteness}%` : "—"}</span>
               </div>
               <div className="flex justify-between items-center border-b border-slate-800/60 pb-2">
                 <span className="text-slate-500">B. Memory Integrity</span>
-                <span className={`font-bold ${report.memoryIntegrity >= 90 ? 'text-emerald-400' : 'text-rose-400'}`}>{report.memoryIntegrity}%</span>
+                <span className={`font-bold ${report.memoryIntegrity == null ? 'text-slate-400' : report.memoryIntegrity >= 90 ? 'text-emerald-400' : 'text-rose-400'}`}>{report.memoryIntegrity != null ? `${report.memoryIntegrity}%` : "—"}</span>
               </div>
               <div className="flex justify-between items-center border-b border-slate-800/60 pb-2">
                 <span className="text-slate-500">C. Knowledge Reliability</span>
-                <span className={`font-bold ${report.knowledgeReliability >= 90 ? 'text-emerald-400' : 'text-rose-400'}`}>{report.knowledgeReliability}%</span>
+                <span className={`font-bold ${report.knowledgeReliability == null ? 'text-slate-400' : report.knowledgeReliability >= 90 ? 'text-emerald-400' : 'text-rose-400'}`}>{report.knowledgeReliability != null ? `${report.knowledgeReliability}%` : "—"}</span>
               </div>
               <div className="flex justify-between items-center pb-2">
                 <span className="text-slate-500">D. Institutional Learning</span>
-                <span className={`font-bold ${report.institutionalLearning >= 90 ? 'text-emerald-400' : 'text-rose-400'}`}>{report.institutionalLearning}%</span>
+                <span className={`font-bold ${report.institutionalLearning == null ? 'text-slate-400' : report.institutionalLearning >= 90 ? 'text-emerald-400' : 'text-rose-400'}`}>{report.institutionalLearning != null ? `${report.institutionalLearning}%` : "—"}</span>
               </div>
             </div>
           </div>
 
           <div className="mt-4 pt-4 border-t border-slate-850">
-            {report.lockoutActive ? (
+            {scoresUnmeasured ? (
+              <div className="bg-slate-950/40 border border-slate-800 rounded p-2.5 text-[11px] text-slate-400 font-mono text-center">
+                Belum ada data: skor audit belum terukur.
+              </div>
+            ) : report.lockoutActive ? (
               <div className="bg-rose-950/30 border border-rose-900/40 rounded p-3 text-[11px] text-rose-300">
                 <p className="font-bold flex items-center gap-1 uppercase mb-1">
                   <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" /> Lockout Alert Enabled
@@ -264,30 +279,30 @@ export default function ExecutiveMemoryAuditDashboard() {
               <div>
                 <div className="flex justify-between text-xs font-mono mb-1">
                   <span className="text-slate-500">Decision Capture Scope</span>
-                  <span className="text-indigo-400 font-bold">{integrity.decisionCaptureRate}%</span>
+                  <span className="text-indigo-400 font-bold">{integrity.decisionCaptureRate != null ? `${integrity.decisionCaptureRate}%` : "—"}</span>
                 </div>
                 <div className="w-full bg-slate-950 rounded-full h-2 overflow-hidden">
-                  <div className="bg-indigo-500 h-full rounded-full" style={{ width: `${integrity.decisionCaptureRate}%` }} />
+                  <div className="bg-indigo-500 h-full rounded-full" style={{ width: `${integrity.decisionCaptureRate ?? 0}%` }} />
                 </div>
               </div>
 
               <div>
                 <div className="flex justify-between text-xs font-mono mb-1">
                   <span className="text-slate-500">Outcome Mapping Level</span>
-                  <span className="text-indigo-400 font-bold">{integrity.outcomeCaptureRate}%</span>
+                  <span className="text-indigo-400 font-bold">{integrity.outcomeCaptureRate != null ? `${integrity.outcomeCaptureRate}%` : "—"}</span>
                 </div>
                 <div className="w-full bg-slate-950 rounded-full h-2 overflow-hidden">
-                  <div className="bg-[#10b981] h-full rounded-full" style={{ width: `${integrity.outcomeCaptureRate}%` }} />
+                  <div className="bg-[#10b981] h-full rounded-full" style={{ width: `${integrity.outcomeCaptureRate ?? 0}%` }} />
                 </div>
               </div>
 
               <div>
                 <div className="flex justify-between text-xs font-mono mb-1">
                   <span className="text-slate-500">Lesson Generation Frequency</span>
-                  <span className="text-indigo-400 font-bold">{integrity.lessonGenerationRate}%</span>
+                  <span className="text-indigo-400 font-bold">{integrity.lessonGenerationRate != null ? `${integrity.lessonGenerationRate}%` : "—"}</span>
                 </div>
                 <div className="w-full bg-slate-950 rounded-full h-2 overflow-hidden">
-                  <div className="bg-cyan-500 h-full rounded-full" style={{ width: `${integrity.lessonGenerationRate}%` }} />
+                  <div className="bg-cyan-500 h-full rounded-full" style={{ width: `${integrity.lessonGenerationRate ?? 0}%` }} />
                 </div>
               </div>
             </div>
@@ -305,7 +320,7 @@ export default function ExecutiveMemoryAuditDashboard() {
           </div>
 
           <div className="pt-4 border-t border-slate-850 mt-4 text-[10px] font-mono text-slate-500">
-            Overall integrity index computes to <strong className="text-slate-300">{integrity.overallIntegrityScore}%</strong>.
+            Overall integrity index computes to <strong className="text-slate-300">{integrity.overallIntegrityScore != null ? `${integrity.overallIntegrityScore}%` : "—"}</strong>.
           </div>
         </div>
 
@@ -320,7 +335,7 @@ export default function ExecutiveMemoryAuditDashboard() {
               <div className="bg-slate-950/40 p-3 rounded-lg border border-slate-850">
                 <div className="flex justify-between items-center text-xs font-mono mb-1">
                   <span className="text-slate-450 font-bold text-slate-300">Repeated Mistake Avoidance</span>
-                  <span className="text-emerald-400 font-bold">{learning.repeatedMistakeAvoidance}%</span>
+                  <span className="text-emerald-400 font-bold">{learning.repeatedMistakeAvoidance != null ? `${learning.repeatedMistakeAvoidance}%` : "—"}</span>
                 </div>
                 <p className="text-[11px] text-slate-500 leading-normal">
                   Failsafe mechanism detects early subsystem errors and intercepts consecutive similar paths.
@@ -330,7 +345,7 @@ export default function ExecutiveMemoryAuditDashboard() {
               <div className="bg-slate-950/40 p-3 rounded-lg border border-slate-850">
                 <div className="flex justify-between items-center text-xs font-mono mb-1">
                   <span className="text-slate-455 font-bold text-slate-300">Decision Improvement Delta</span>
-                  <span className="text-indigo-400 font-bold">{learning.decisionImprovementTrend}%</span>
+                  <span className="text-indigo-400 font-bold">{learning.decisionImprovementTrend != null ? `${learning.decisionImprovementTrend}%` : "—"}</span>
                 </div>
                 <p className="text-[11px] text-slate-500 leading-normal">
                   Measures retrospective success rates compared across temporal halves.
@@ -345,14 +360,14 @@ export default function ExecutiveMemoryAuditDashboard() {
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-500 leading-normal">
-                  Current drift index measures: <strong className="text-indigo-400">{drifts.driftIndex}%</strong>. Contradictions trigger lockout events.
+                  Current drift index measures: <strong className="text-indigo-400">{drifts.driftIndex != null ? `${drifts.driftIndex}%` : "—"}</strong>. Contradictions trigger lockout events.
                 </p>
               </div>
             </div>
           </div>
 
           <div className="pt-4 border-t border-slate-850 mt-4 text-[10px] font-mono text-slate-500 text-center">
-            Cumulative learning progression rating: <strong className="text-slate-300">{learning.overallLearningScore}%</strong>.
+            Cumulative learning progression rating: <strong className="text-slate-300">{learning.overallLearningScore != null ? `${learning.overallLearningScore}%` : "—"}</strong>.
           </div>
         </div>
 
@@ -365,7 +380,7 @@ export default function ExecutiveMemoryAuditDashboard() {
           <div className="flex justify-between items-center mb-3">
             <span className="text-xs font-mono uppercase text-slate-400 font-bold tracking-wider">Lineage Traceability Engine</span>
             <span className="text-[10px] font-mono text-indigo-400 font-semibold bg-indigo-950/30 border border-indigo-900 rounded px-2">
-              Adherence: {lineage.lineageAdherenceRatio}%
+              Adherence: {lineage.lineageAdherenceRatio != null ? `${lineage.lineageAdherenceRatio}%` : "—"}
             </span>
           </div>
 
@@ -482,28 +497,11 @@ export default function ExecutiveMemoryAuditDashboard() {
             Milestone Learning Log
           </div>
 
-          <div className="relative border-l border-slate-800 pl-4 space-y-4 text-xs">
-            <div className="relative">
-              <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 bg-indigo-500 rounded-full border-2 border-slate-905" />
-              <div className="text-[9px] font-mono text-slate-500">2026-06-19 02:22</div>
-              <h5 className="font-bold text-slate-300 mt-0.5">Category P Baseline Automated Audit</h5>
-              <p className="text-[10px] text-slate-500 mt-0.5">Verification run completed with zero broken links.</p>
-            </div>
-
-            <div className="relative">
-              <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-slate-905" />
-              <div className="text-[9px] font-mono text-slate-500">2026-06-18 18:45</div>
-              <h5 className="font-bold text-slate-300 mt-0.5">Strategic Policy PO-99 Mapped</h5>
-              <p className="text-[10px] text-slate-500 mt-0.5">Lesson synchronized to policy firewall bypass thresholds.</p>
-            </div>
-
-            <div className="relative">
-              <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 bg-cyan-500 rounded-full border-2 border-slate-905" />
-              <div className="text-[9px] font-mono text-slate-500">2026-06-18 12:30</div>
-              <h5 className="font-bold text-slate-300 mt-0.5">Autonomic Pivot Successful</h5>
-              <p className="text-[10px] text-slate-500 mt-0.5">Campaign redistribution generated valuable lessons-learned outcome.</p>
-            </div>
-          </div>
+          {/* HONESTY (Worker 7): timeline karangan (3 entri Juni 2026:
+            "Category P Baseline Automated Audit", "Strategic Policy PO-99
+            Mapped", "Autonomic Pivot Successful") dihapus — tidak ada
+            sumber data milestone nyata. */}
+          <div className="text-center py-6 text-slate-500 text-xs">Belum ada data milestone.</div>
         </div>
 
       </div>

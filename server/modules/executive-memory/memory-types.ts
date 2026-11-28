@@ -82,11 +82,13 @@ export interface MemoryWatchdogEvent {
 export interface MemoryScore {
   id: string;
   timestamp: string;
-  memoryIntegrity: number; // 0-100
-  knowledgeQuality: number; // 0-100
-  lessonAccuracy: number; // 0-100
-  retrievalReliability: number; // 0-100
-  overallScore: number; // 0-100
+  // K4 — null = "belum ada data yang benar-benar mengukur skor ini".
+  // DB memori kosong -> semua null (dulu: 95/94/95/98 karangan).
+  memoryIntegrity: number | null; // 0-100
+  knowledgeQuality: number | null; // 0-100
+  lessonAccuracy: number | null; // 0-100
+  retrievalReliability: number | null; // 0-100
+  overallScore: number | null; // 0-100
 }
 
 export interface ExecutiveMemoryReport {

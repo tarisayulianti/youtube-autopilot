@@ -67,8 +67,11 @@ export class AgentRuntime {
     setTimeout(() => {
       this.processingTasks.delete(task.taskId);
       
-      // Simulate random transient failures (approx 2% error rate) to trigger retry and recovery paths
-      const isFailed = Math.random() < 0.02;
+      // HONESTY (Worker 8): dulu ~2% tugas sengaja digagalkan acak
+      // (Math.random < 0.02) untuk memicu jalur retry — kegagalan karangan.
+      // Tugas hanya gagal bila ada error nyata; jalur failure handler tetap
+      // ada untuk error sungguhan.
+      const isFailed = false;
 
       if (isFailed) {
         agent.status = "IDLE";

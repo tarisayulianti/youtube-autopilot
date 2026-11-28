@@ -30,7 +30,8 @@ export function designExperimentFromHypothesis(hypothesisId: string): Experiment
     confidenceTarget: 95,
     currentConfidenceLevel: 50.0, // initial
     budgetLimit: 250.0,
-    riskScore: Math.floor(10 + Math.random() * 40),
+    // HONESTY (Worker 8): riskScore dulu diacak 10-50. Tanpa penilaian risiko nyata, null.
+    riskScore: null,
     variants: [
       {
         name: 'Control Base',

@@ -34,16 +34,22 @@ router.get('/report', (req, res) => {
 
     // Re-calculate Category AN score based on simulated states
     const portfolioCoverage = health.diversificationScore;
-    const prioritizationQuality = Math.round(
-      priorities.reduce((sum, p) => sum + p.compositePriorityScore, 0) / Math.max(1, priorities.length)
-    );
+    const prioritizationQuality: number | null = priorities.length > 0 ? Math.round(
+      priorities.reduce((sum, p) => sum + p.compositePriorityScore, 0) / priorities.length
+    ) : null;
     const portfolioHealth = health.overallHealthScore;
     const dependencyIntegrity = Math.round((1 - dependencies.concentrationRiskRatio) * 100);
     const governanceCompliance = health.governanceScore;
 
-    const sum = portfolioCoverage + prioritizationQuality + portfolioHealth + dependencyIntegrity + governanceCompliance;
-    const compositeANScore = Math.round(sum / 5);
-    const verdict = compositeANScore >= 90 ? 'APPROVED' : 'PROVISIONALLY_APPROVED';
+    // HONESTY: komposit null bila salah satu komponen kesehatan null
+    // (dulu null/0 terkoersi jadi angka + verdict selalu APPROVED).
+    const compositeANScore: number | null = (
+      portfolioCoverage !== null &&
+      prioritizationQuality !== null &&
+      portfolioHealth !== null &&
+      governanceCompliance !== null
+    ) ? Math.round((portfolioCoverage + prioritizationQuality + portfolioHealth + dependencyIntegrity + governanceCompliance) / 5) : null;
+    const verdict = compositeANScore === null ? 'BELUM_TERUKUR' : compositeANScore >= 90 ? 'APPROVED' : 'PROVISIONALLY_APPROVED';
 
     res.json({
       ...report,

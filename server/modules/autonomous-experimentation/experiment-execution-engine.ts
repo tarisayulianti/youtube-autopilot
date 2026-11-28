@@ -38,18 +38,11 @@ export function iterateExperimentTick(experimentId: string): Experiment | null {
   const exp = db.experiments[expIndex];
   if (exp.status !== 'Running') return null;
 
-  // Add sample size and spend some budget
-  exp.variants.forEach(v => {
-    const additionalSample = Math.floor(500 + Math.random() * 800);
-    const additionalSpent = parseFloat((5.00 + Math.random() * 15.00).toFixed(2));
-    v.sampleSize += additionalSample;
-    v.cumulativeBudgetSpent = parseFloat((v.cumulativeBudgetSpent + additionalSpent).toFixed(2));
-
-    // Shift average slightly towards target
-    const fluctuation = (Math.random() - 0.4) * 0.15; // slightly positive drift
-    v.currentValue = parseFloat((v.currentValue + fluctuation).toFixed(2));
-    if (v.currentValue < 0) v.currentValue = 0;
-  });
+  // HONESTY (Worker 8): tick dulu mengarang pertambahan sampel
+  // (500-1300), belanja ($5-20), dan fluktuasi nilai acak tiap tick.
+  // Tanpa data eksperimen nyata, tick tidak boleh mengarang angka:
+  // nilai varian dibiarkan apa adanya sampai ada data nyata.
+  exp.executionLogs.push(`TICK: no real experiment data arrived; variant values unchanged.`);
 
   const control = exp.variants.find(v => v.isControl);
   const variant = exp.variants.find(v => !v.isControl);

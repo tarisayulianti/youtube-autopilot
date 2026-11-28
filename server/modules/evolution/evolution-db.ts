@@ -34,18 +34,18 @@ export interface EvolutionCandidate {
   originalConfig: Record<string, any>;
   mutatedConfig: Record<string, any>;
   status: "BACKLOG" | "PROPOSED" | "RUNNING" | "COMPLETED" | "DEPLOYED" | "ARCHIVED";
-  confidenceScore: number; // 0-100
+  confidenceScore: number | null; // 0-100, null bila tanpa penilaian nyata
   createdAt: string;
 }
 
 export interface EvolutionSimulation {
   id: string;
   candidateId: string;
-  expectedKPI: number; // Percentage improvement (e.g., +15%)
-  expectedRevenue: number; // Expected lift in USD
-  expectedCost: number; // Extra simulation cost
-  expectedRisk: number; // Risk percentage (0-100)
-  expectedConfidence: number; // confidence score (0-100)
+  expectedKPI: number | null; // Percentage improvement (e.g., +15%), null bila tak terestimasi
+  expectedRevenue: number | null; // Expected lift in USD
+  expectedCost: number | null; // Extra simulation cost
+  expectedRisk: number | null; // Risk percentage (0-100)
+  expectedConfidence: number | null; // confidence score (0-100)
   simulatedAt: string;
 }
 
@@ -95,32 +95,9 @@ class EvolutionDatabase {
   }
 
   private seedEvolution() {
-    const seedCandidates: EvolutionCandidate[] = [
-      {
-        id: "evo-cand-001",
-        target: "Decision Models",
-        mutationType: "Parameter Mutation",
-        title: "Aggressive High-Yield Content Selection Alpha",
-        description: "Increases content payout score priority from 0.4 to 0.75 for fast ROI.",
-        originalConfig: { payoutPriority: 0.4, minRoi: 1.1 },
-        mutatedConfig: { payoutPriority: 0.75, minRoi: 1.3 },
-        status: "DEPLOYED",
-        confidenceScore: 88,
-        createdAt: new Date(Date.now() - 86400000).toISOString(),
-      },
-      {
-        id: "evo-cand-002",
-        target: "Research Rules",
-        mutationType: "Priority Mutation",
-        title: "SEO Trend-Biased Crawler Adaptation",
-        description: "Boosts search priority weighting of keyword matrices based on volume acceleration indicators.",
-        originalConfig: { keywordWeight: 0.5, crawlFrequencyMin: 15 },
-        mutatedConfig: { keywordWeight: 0.85, crawlFrequencyMin: 5 },
-        status: "PROPOSED",
-        confidenceScore: 72,
-        createdAt: new Date(Date.now() - 3600000).toISOString(),
-      },
-    ];
+    // HONESTY: dulu men-seed 2 kandidat fiktif (confidence 88/72, status
+    // DEPLOYED/PROPOSED) tanpa eksperimen nyata. Seed dikosongkan.
+    const seedCandidates: EvolutionCandidate[] = [];
 
     seedCandidates.forEach((cand) => {
       this.candidates.set(cand.id, cand);

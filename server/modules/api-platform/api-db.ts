@@ -115,23 +115,12 @@ export class ApiDatabase {
     };
     this.apps.set(app.id, app);
 
-    const key: ApiKey = {
-      id: 'key-001',
-      appId: app.id,
-      organizationId: app.organizationId,
-      keyPrefix: 'pk_live_e8f9',
-      keyHash: 'hash_pk_live_e8f9_secret_key_prod',
-      name: 'Production Master Key',
-      scopes: ['*'],
-      status: 'active',
-      rateLimitRpm: 1000,
-      rateLimitRph: 50000,
-      rateLimitRpd: 1000000,
-      createdAt: new Date().toISOString(),
-      expiresAt: null,
-      lastUsedAt: new Date().toISOString()
-    };
-    this.apiKeys.set(key.id, key);
+    // SECURITY (W5, butir 8): no API key is seeded here anymore. A previous
+    // revision seeded an active live API key (scope "*", status active) with
+    // a hard-coded prefix and hash, so anyone reading the source could call
+    // the gateway as a fully-privileged key. Real keys are created only via
+    // ApiKeyEngine.createKey() and shown once to their owner; this store
+    // starts with zero keys.
 
     const sub: WebhookSubscription = {
       id: 'wh-001',

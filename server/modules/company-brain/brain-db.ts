@@ -18,7 +18,7 @@ export interface GlobalCompanyContext {
 export interface ReasoningChainNode {
   id: string;
   thought: string;
-  confidence: number; // 0-100
+  confidence: number | null; // 0-100, null bila tanpa penilaian nyata
   timestamp: string;
 }
 

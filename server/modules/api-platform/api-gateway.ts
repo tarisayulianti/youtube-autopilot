@@ -70,7 +70,35 @@ export class ApiGateway {
       };
     }
 
-    const providedKey = params.apiKeyHeader || 'demo-api-key';
+    // SECURITY (W5, butir 8): no demo fallback. A missing key used to be
+    // silently replaced with a hard-coded demo key that the key engine
+    // accepted as a live credential. Missing keys and demo keys are now
+    // both rejected with 401; a demo key is never a valid credential.
+    const providedKey = params.apiKeyHeader;
+    if (!providedKey || providedKey === 'demo-api-key') {
+      const demoKey = providedKey === 'demo-api-key';
+      ApiAnalyticsEngine.logRequest({
+        apiKeyId: 'unknown',
+        appId: 'unknown',
+        organizationId: 'unknown',
+        endpoint: params.path,
+        method: params.method,
+        statusCode: 401,
+        latencyMs: Date.now() - startTime,
+        consumerIp: params.ipAddress
+      });
+
+      return {
+        authorized: false,
+        statusCode: 401,
+        headers: versionHeaders,
+        error: demoKey
+          ? 'demo key tidak berlaku: demo key is not a valid API key. Create a real API key and send it as a Bearer token or x-api-key header.'
+          : 'Invalid or missing API key. Provide a valid Bearer token or x-api-key header.',
+        version
+      };
+    }
+
     const key = ApiKeyEngine.validateAndTouch(providedKey);
 
     if (!key) {

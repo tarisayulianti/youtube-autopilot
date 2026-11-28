@@ -117,46 +117,26 @@ export class IdentityPasswordlessEngine {
       return { success: false, error: 'RP Origin validation failed' };
     }
 
-    // Store secure credential (Never plain-text sensitive material)
-    if (!db.webauthnCredentials) db.webauthnCredentials = [];
-    
-    // Check if duplicate credential
-    const duplicate = db.webauthnCredentials.some((c) => c.id === credentialId);
-    if (duplicate) {
-      saveDB(db);
-      return { success: false, error: 'Credential ID already registered' };
-    }
-
-    const credential: WebAuthnCredential = {
-      id: credentialId,
-      userId,
-      tenantId,
-      publicKey,
-      counter: 0,
-      createdAt: new Date().toISOString()
-    };
-
-    db.webauthnCredentials.push(credential);
-    saveDB(db);
-
-    // Update User MFA setting
-    const user = identityDb.getUser(userId);
-    if (user) {
-      user.mfaEnabled = true;
-      user.mfaType = 'hardware_key';
-      identityDb.saveUser(user);
-    }
-
+    // SECURITY (W5, butir 9): this server has no real WebAuthn attestation
+    // verification — no verification library, no attestationObject /
+    // clientDataJSON parsing, no COSE public-key parsing, and no check that
+    // the submitted public key actually belongs to an authenticator. The
+    // previous code stored ANY submitted publicKey string as a real
+    // credential and flipped the user to hardware-key MFA, so a mock string
+    // was presented as a verified FIDO2 credential. Until real attestation
+    // verification is implemented, registration is refused honestly instead
+    // of storing unverified material as a real credential. Nothing is
+    // stored and the user's MFA state is left untouched.
     identityDb.logAudit(
       tenantId,
       userId,
-      'WEBAUTHN_REGISTRATION_SUCCESS',
-      'ALLOW',
-      0,
-      `WebAuthn credential successfully registered: ${credentialId}`
+      'WEBAUTHN_REGISTRATION_FAILED',
+      'DENY',
+      60,
+      `Registration ceremony failed: WebAuthn attestation cannot be verified on this server (no attestation verification implemented); credential not stored`
     );
-
-    return { success: true, credential };
+    saveDB(db);
+    return { success: false, error: 'WebAuthn attestation cannot be verified on this server: no attestation verification is implemented. Registration rejected — unverified credentials are not stored as real credentials.' };
   }
 
   // --- Assertion Ceremony (Authentication ceremony) ---
@@ -202,38 +182,26 @@ export class IdentityPasswordlessEngine {
       return { success: false, error: 'No credential matching specified ID' };
     }
 
-    const cred = credentials[credIdx];
-
-    // Signature verification mock validation/verification
-    const isSignatureValid = Boolean(signature && signature.length > 5);
-    if (!isSignatureValid) {
-      saveDB(db);
-      return { success: false, error: 'WebAuthn cryptographic signature validation failed' };
-    }
-
-    // Anti-replay: Increment signature counter
-    cred.counter += 1;
-    credentials[credIdx] = cred;
-    db.webauthnCredentials = credentials;
-    saveDB(db);
-
-    // Record login
-    const user = identityDb.getUser(userId);
-    if (user) {
-      user.lastLoginAt = new Date().toISOString();
-      identityDb.saveUser(user);
-    }
-
+    // SECURITY (W5, butir 9): this server has no real WebAuthn assertion
+    // verification — no signature check against the stored public key, no
+    // clientDataJSON / authenticatorData validation, no challenge binding
+    // check on the signed payload. The previous code accepted ANY signature
+    // longer than 5 characters as a valid cryptographic signature, bumped
+    // the anti-replay counter, and recorded a successful login. Until real
+    // signature verification is implemented, assertion is refused honestly.
+    // The counter is NOT incremented and no login is recorded, so a
+    // previously stored (including mock) credential can no longer be used
+    // to authenticate.
     identityDb.logAudit(
       tenantId,
       userId,
-      'WEBAUTHN_ASSERTION_SUCCESS',
-      'ALLOW',
-      0,
-      `WebAuthn verification success. Credential ID: ${credentialId}. Counter: ${cred.counter}`
+      'WEBAUTHN_ASSERTION_FAILED',
+      'DENY',
+      80,
+      `Assertion ceremony failed: WebAuthn signature cannot be verified on this server (no signature verification implemented)`
     );
-
-    return { success: true };
+    saveDB(db);
+    return { success: false, error: 'WebAuthn assertion cannot be verified on this server: no signature verification against the stored public key is implemented. Verification rejected.' };
   }
 
   // --- Revocation and Management ---

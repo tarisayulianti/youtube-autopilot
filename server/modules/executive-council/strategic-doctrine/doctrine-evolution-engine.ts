@@ -19,8 +19,10 @@ export function evolveStrategicDoctrines(
   const newTransitions: DoctrineEvolutionHistory[] = [];
 
   evolvedDoctrines.forEach((doc, idx) => {
-    // Generate a subtle random drift score simulating fresh market evidence or validation results
-    const driftValue = (Math.random() - 0.5) * 5; // -2.5 to +2.5
+    // HONESTY (Worker 8): drift confidence dulu diacak -2.5..+2.5
+    // (Math.random) seolah ada "fresh market evidence". Tanpa bukti
+    // nyata, confidence tidak berubah.
+    const driftValue = 0;
     const originalConfidence = doc.confidence;
     let updatedConfidence = Math.max(0, Math.min(100, Math.round((doc.confidence + driftValue) * 10) / 10));
 

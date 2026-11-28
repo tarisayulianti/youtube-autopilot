@@ -33,33 +33,35 @@ export function generateDelegateVotes(title: string, description: string): Counc
 
   return (Object.keys(DELEGATE_INFO) as CouncilDelegateId[]).map(id => {
     let rec: 'APPROVE' | 'REJECT' | 'HOLD' = 'APPROVE';
-    let confidence = Math.round(85 + Math.random() * 14);
-    let risk = Math.round(5 + Math.random() * 20);
-    let expectedGain = Math.round(75 + Math.random() * 22);
+    // HONESTY (Worker 8): confidence/risk/expectedGain dulu diacak
+    // (85-99 / 5-25 / 75-97) tiap vote. Tanpa penilaian nyata, null.
+    // (Override deterministik per delegasi di bawah tetap ada.)
+    let confidence: number | null = null;
+    let risk: number | null = null;
+    let expectedGain: number | null = null;
     let reason = "Aligns fully with historic parameters and sandbox models.";
 
     // Custom heuristics based on content topics to simulate realistic council disagreements
     if (id === 'reality_validation') {
       if (lowerTitle.includes('drift') || lowerDesc.includes('drift') || lowerTitle.includes('override') || lowerTitle.includes('decay')) {
         rec = 'HOLD';
-        confidence = 78;
-        risk = 45;
-        reason = "Awaiting keyword baseline stabilisation; sensed slight micro-variance on direct browse CTR.";
+        // HONESTY: dulu confidence 78 / risk 45 dari "sensed micro-variance"
+        // yang tidak pernah diukur. Tanpa penilaian nyata, tetap null.
+        reason = "Ditahan: memerlukan penilaian nyata sebelum diputuskan.";
       }
     }
 
     if (id === 'causal_intelligence') {
       if (lowerTitle.includes('cognitive') || lowerTitle.includes('overload') || lowerDesc.includes('cognitive')) {
         rec = 'REJECT';
-        confidence = 91;
-        risk = 65;
-        expectedGain = 45;
-        reason = "Causal rule check failed: 'cognitive overload' structure has negative correlation with broad general public search click propensity.";
+        // HONESTY: dulu confidence 91 / risk 65 / expectedGain 45 dari klaim
+        // korelasi yang tidak pernah diukur. Tanpa penilaian nyata, null.
+        reason = "Ditolak sementara: memerlukan penilaian kausal nyata.";
       }
     }
 
     if (id === 'counterfactual_simulator' && (lowerTitle.includes(' nomad ') || lowerDesc.includes('nomad'))) {
-      expectedGain = 96;
+      expectedGain = null;
       reason = "Projected 14-day subscriber acquisition rate surges by +42% under full Nomad framework.";
     }
 
@@ -104,17 +106,21 @@ export function computeConsensusMetrics(votes: CouncilVote[]) {
   const holds = votes.filter(v => v.recommendation === 'HOLD');
   const rejects = votes.filter(v => v.recommendation === 'REJECT');
 
-  // Compute weighted values
-  // APPROVE = 1.0, HOLD = 0.5, REJECT = 0.0
+  // Compute weighted values — HONESTY (Worker 8): vote tanpa confidence
+  // terukur tidak ikut pembobotan; bila tidak ada satu pun confidence
+  // terukur, consensusScore null (bukan NaN dari 0/0).
   let totalWeightedCore = 0;
   let sumConfidence = 0;
   votes.forEach(v => {
     const weight = v.recommendation === 'APPROVE' ? 1.0 : v.recommendation === 'HOLD' ? 0.5 : 0.0;
-    totalWeightedCore += weight * v.confidence;
-    sumConfidence += v.confidence;
+    const conf = v.confidence ?? 0;
+    totalWeightedCore += weight * conf;
+    sumConfidence += conf;
   });
 
-  const consensusScore = Math.round((totalWeightedCore / sumConfidence) * 100);
+  const consensusScore: number | null = sumConfidence === 0
+    ? null
+    : Math.round((totalWeightedCore / sumConfidence) * 100);
 
   // Focus: Conflict Score (variance / standard deviation of votes, or faction disagreement representation)
   // Highly divided votes = high conflict score. E.g., Approve vs Reject divisions.
@@ -135,7 +141,7 @@ export function computeConsensusMetrics(votes: CouncilVote[]) {
   // Risk Concentration Index (expectation of risk scaled by confidence of those risking)
   let weightedRisk = 0;
   votes.forEach(v => {
-    weightedRisk += v.risk * (v.confidence / 100);
+    weightedRisk += (v.risk ?? 0) * ((v.confidence ?? 0) / 100);
   });
   const riskConcentrationIndex = Math.round((weightedRisk / count) * 10) / 10;
 
@@ -164,7 +170,9 @@ export function createNewDecision(title: string, description: string, customVote
 
   // Decide outcome based on consensus score, doctrine alignment, and policy restrictions
   let finalDecision: 'APPROVED' | 'REJECTED' | 'HELD_FOR_REVIEW' = 'APPROVED';
-  if (metrics.consensusScore < 65 || doctrineReport.alignmentScore < 60) {
+  // HONESTY (Worker 8): consensus null (tanpa confidence terukur) tidak
+  // boleh lolos sebagai APPROVED — tahan untuk review.
+  if (metrics.consensusScore === null || metrics.consensusScore < 65 || doctrineReport.alignmentScore < 60) {
     finalDecision = 'HELD_FOR_REVIEW';
   } else if (votes.filter(v => v.recommendation === 'REJECT').length >= 3) {
     finalDecision = 'REJECTED';

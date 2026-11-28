@@ -1,29 +1,32 @@
 import { getMemoryDB } from '../memory-db.js';
 
 export interface IntegrityMetrics {
-  decisionCaptureRate: number; // % of total logged events represented
-  outcomeCaptureRate: number; // % of decisions with matching outcomes
-  lessonGenerationRate: number; // % of outcomes with corresponding lessons
+  // HONESTY (Worker 7): semua rate null bila penyebutnya 0 / tidak ada
+  // metode ukur — dulu 100/100/98 karangan dari DB kosong.
+  decisionCaptureRate: number | null; // % of total logged events represented
+  outcomeCaptureRate: number | null; // % of decisions with matching outcomes
+  lessonGenerationRate: number | null; // % of outcomes with corresponding lessons
   corruptionCount: number;
   duplicateLessonCount: number;
   orphanMemoryCount: number;
-  overallIntegrityScore: number;
+  overallIntegrityScore: number | null;
 }
 
 export function validateMemoryIntegrity(): IntegrityMetrics {
   const db = getMemoryDB();
   const totalDecisions = db.decision_history.length;
-  
-  // 1. Capture Rates
+
+  // 1. Capture Rates — null bila tidak ada data yang bisa diukur.
   const decisionsWithOutcomes = db.decision_history.filter(d => !!d.outcomeId).length;
-  const outcomeCaptureRate = totalDecisions > 0 ? Math.round((decisionsWithOutcomes / totalDecisions) * 100) : 100;
+  const outcomeCaptureRate = totalDecisions > 0 ? Math.round((decisionsWithOutcomes / totalDecisions) * 100) : null;
 
   const connectedLessons = db.lessons_learned.filter(l => !!l.associatedOutcomeId).length;
   const totalOutcomes = db.decision_outcomes.length;
-  const lessonGenerationRate = totalOutcomes > 0 ? Math.round((connectedLessons / totalOutcomes) * 100) : 100;
+  const lessonGenerationRate = totalOutcomes > 0 ? Math.round((connectedLessons / totalOutcomes) * 100) : null;
 
-  // Let's assume a healthy base rate for total expected capture vs real logged activities
-  const decisionCaptureRate = 98; 
+  // HONESTY (Worker 7): decisionCaptureRate dulu hardcode 98 tanpa metode
+  // ukur apa pun (tidak ada sumber "total expected events"). Tidak terukur.
+  const decisionCaptureRate: number | null = null;
 
   // 2. Corruption Detector & Orphans
   let corruptionCount = 0;
@@ -69,9 +72,13 @@ export function validateMemoryIntegrity(): IntegrityMetrics {
   }
 
   // Calculate Overall Integrity Score (penalized by orphans, duplicates and missing captures)
+  // HONESTY (Worker 7): bila ada komponen yang belum terukur, skor
+  // keseluruhan juga belum terukur — bukan 100 dari DB kosong.
   const penalty = (corruptionCount * 5) + (orphanMemoryCount * 2) + (duplicateLessonCount * 3);
-  const rawScore = (outcomeCaptureRate * 0.4 + lessonGenerationRate * 0.4 + decisionCaptureRate * 0.2);
-  const overallIntegrityScore = Math.max(0, Math.min(100, Math.round(rawScore - penalty)));
+  const overallIntegrityScore =
+    outcomeCaptureRate !== null && lessonGenerationRate !== null && decisionCaptureRate !== null
+      ? Math.max(0, Math.min(100, Math.round((outcomeCaptureRate * 0.4 + lessonGenerationRate * 0.4 + decisionCaptureRate * 0.2) - penalty)))
+      : null;
 
   return {
     decisionCaptureRate,

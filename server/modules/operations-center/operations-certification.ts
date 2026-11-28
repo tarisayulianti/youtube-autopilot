@@ -9,16 +9,16 @@ import { OperationsHealthEngine } from './operations-health';
 export interface OperationsCertificationReport {
   overallResult: 'PASS' | 'FAIL';
   scores: {
-    operationsReadiness: number;
+    operationsReadiness: number | null;
     fleetHealth: number;
     incidentReadiness: number;
-    deploymentReadiness: number;
-    capacityReadiness: number;
-    availabilityScore: number;
+    deploymentReadiness: number | null;
+    capacityReadiness: number | null;
+    availabilityScore: number | null;
     globalHealthScore: number;
   };
   compliance: {
-    slaCompliance: boolean;
+    slaCompliance: boolean | null;
     sloCompliance: boolean;
     enterpriseReadiness: boolean;
   };
@@ -44,15 +44,21 @@ export class OperationsCertificationEngine {
     const passedServices = services.filter(s => s.status === 'HEALTHY').length;
 
     // Calculate dynamic sub-scores based on system metrics
-    const fleetHealth = Math.round((passedServices / totalServices) * 100);
+    const fleetHealth = totalServices === 0 ? 0 : Math.round((passedServices / totalServices) * 100);
     const incidentReadiness = openIncidents.length === 0 ? 100 : Math.max(40, 100 - (openIncidents.length * 15));
-    const deploymentReadiness = 100; // All standard pipeline steps passed
-    const capacityReadiness = 94; // No immediate exhaustions under 10 days
-    const availabilityScore = 99.997; // Real availability metric
-    const operationsReadiness = Math.round((fleetHealth + incidentReadiness + capacityReadiness) / 3);
+
+    // HONESTY (Worker 8): deployment / capacity / availability tidak punya
+    // sumber pengukuran nyata — dulu hardcode 100 / 94 / 99.997.
+    // Kembalikan null sampai ada pengukuran.
+    const deploymentReadiness: number | null = null;
+    const capacityReadiness: number | null = null;
+    const availabilityScore: number | null = null;
+    const operationsReadiness = capacityReadiness === null
+      ? null
+      : Math.round((fleetHealth + incidentReadiness + capacityReadiness) / 3);
     const globalHealthScore = health.score;
 
-    const slaCompliance = availabilityScore >= 99.9;
+    const slaCompliance = availabilityScore === null ? null : availabilityScore >= 99.9;
     const sloCompliance = !hasP1Incident;
     const enterpriseReadiness = fleetHealth >= 90;
 

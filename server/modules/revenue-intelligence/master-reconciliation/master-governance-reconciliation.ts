@@ -37,10 +37,22 @@ export function performMasterGovernanceReconciliation(): EcosystemAuditResult {
   const conflictScore = 100 - (conflicts.filter(c => c.severity !== 'NOT_DETECTED').length * 5);
   const hierarchyScore = isHierarchyConsistent ? 100 : 70;
   const topologyScore = 100 - (topology.totalDeadWatchdogs * 10);
-  const stabilityScore = stability.measuredLoops.reduce((acc, l) => acc + (1 - l.measuredGain) * 100, 0) / stability.measuredLoops.length;
+  // HONESTY (Worker 4b): stabilityScore hanya dihitung dari gain yang
+  // benar-benar terukur (number). DULU: (1 - null) * 100 diam-diam
+  // bernilai 100 — gain yang belum terukur ikut menyumbang skor
+  // sempurna. Sekarang: bila tidak ada satu pun gain terukur, komponen
+  // stabilitas dikeluarkan dari rata-rata (bukan diasumsikan 100).
+  const measuredGains = stability.measuredLoops
+    .map(l => l.measuredGain)
+    .filter((g): g is number => typeof g === 'number');
+  const stabilityScore = measuredGains.length > 0
+    ? measuredGains.reduce((acc, g) => acc + (1 - g) * 100, 0) / measuredGains.length
+    : null;
   const certificationScore = certification.categoryStatuses.reduce((acc, cat) => acc + cat.measuredScore, 0) / certification.categoryStatuses.length;
 
-  const overallScore = Math.round((conflictScore + hierarchyScore + topologyScore + stabilityScore + certificationScore) / 5);
+  const scoreParts = [conflictScore, hierarchyScore, topologyScore, certificationScore];
+  if (stabilityScore != null) scoreParts.push(stabilityScore);
+  const overallScore = Math.round(scoreParts.reduce((acc, s) => acc + s, 0) / scoreParts.length);
 
   return {
     timestamp: new Date().toISOString(),

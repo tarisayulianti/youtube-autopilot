@@ -60,7 +60,7 @@ interface ContentFactoryJob {
   };
   output: {
     trendResult?: {
-      trendingScore: number;
+      trendingScore: number | null;
       marketInterest: string;
       keywords: string[];
     };

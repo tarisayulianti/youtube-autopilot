@@ -33,9 +33,10 @@ interface ScoreNode {
   metricName: string;
   source: string;
   formula: string;
-  derivedValue: number;
-  expectedValue: number;
-  variance: number;
+  // K4 follow-up — null = tidak terukur (bukan 0).
+  derivedValue: number | null;
+  expectedValue: number | null;
+  variance: number | null;
   validationStatus: 'PASSED' | 'WARNING' | 'FAILED';
   verificationDetails: string;
 }
@@ -53,16 +54,20 @@ interface StressScenario {
   votesCount: number;
   decisionsCount: number;
   conflictsCount: number;
-  expectedLatencyMs: number;
-  expectedMemoryMb: number;
-  failureRatePct: number;
+  // K4 follow-up — null = belum pernah diukur (skenario simulasi).
+  expectedLatencyMs: number | null;
+  expectedMemoryMb: number | null;
+  failureRatePct: number | null;
+  scenarioKind?: string;
+  note?: string;
 }
 
 interface WatchdogLog {
   timestamp: string;
   action: string;
   subsystem: string;
-  rollbackHash: string;
+  // K4 follow-up — null = tidak ada hash rollback yang tercatat.
+  rollbackHash: string | null;
   status: 'ACTIVE' | 'ROLLBACK_SUPPORTED' | 'VERIFIED';
 }
 
@@ -174,6 +179,10 @@ export default function ExecutiveGovernanceAuditDashboard() {
   }
 
   const { isReadyForProduction, consensusAudit, conflictAudit, scoreAudit, certificationAudit, stressTestResults, watchdogAudit } = report!;
+  // K4 follow-up — "siap produksi" false karena skor belum terukur
+  // (WARNING tanpa failure) bukan degradasi: tampilkan Belum terukur.
+  const readinessUnmeasured = !isReadyForProduction && scoreAudit.overallValidationStatus === 'WARNING' && scoreAudit.failuresCount === 0;
+  const readinessLabel = isReadyForProduction ? "FULLY CERTIFIED" : readinessUnmeasured ? "BELUM TERUKUR" : "DEGRADED WARNING";
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto p-4 md:p-6" id="executive-governance-audit-dashboard bg-slate-950">
@@ -197,8 +206,8 @@ export default function ExecutiveGovernanceAuditDashboard() {
         <div className="flex items-center gap-4">
           <div className="bg-slate-950 border border-slate-800 p-2.5 rounded-lg text-right font-mono text-[11px] leading-snug">
             <span className="text-slate-500 block text-[9px] uppercase">Production Ready</span>
-            <span className={`font-bold uppercase tracking-wider text-xs ${isReadyForProduction ? "text-emerald-400" : "text-amber-500"}`}>
-              {isReadyForProduction ? "FULLY CERTIFIED" : "DEGRADED WARNING"}
+            <span className={`font-bold uppercase tracking-wider text-xs ${isReadyForProduction ? "text-emerald-400" : readinessUnmeasured ? "text-slate-400" : "text-amber-500"}`}>
+              {readinessLabel}
             </span>
           </div>
 
@@ -224,7 +233,7 @@ export default function ExecutiveGovernanceAuditDashboard() {
         </div>
         <div className="bg-slate-900 border border-slate-800/80 p-3.5 rounded-xl text-center">
           <span className="text-[9px] text-slate-500 uppercase block">Rollbacks Verified</span>
-          <span className="text-lg font-bold text-indigo-400 block mt-0.5">sha256/3-NODE</span>
+          <span className="text-lg font-bold text-indigo-400 block mt-0.5">{watchdogAudit.rollbackCapabilityVerified ? "TERVERIFIKASI" : "—"}</span>
         </div>
         <div className="bg-slate-900 border border-slate-800/80 p-3.5 rounded-xl text-center">
           <span className="text-[9px] text-slate-500 uppercase block">F-Positive Rate</span>
@@ -232,7 +241,7 @@ export default function ExecutiveGovernanceAuditDashboard() {
         </div>
         <div className="bg-slate-900 border border-slate-800/80 p-3.5 rounded-xl text-center">
           <span className="text-[9px] text-slate-500 uppercase block">Inflation Risk</span>
-          <span className="text-lg font-bold text-teal-400 block mt-0.5">0.05 (LOW)</span>
+          <span className="text-lg font-bold text-teal-400 block mt-0.5">{certificationAudit.scoreInflationRiskRatio}</span>
         </div>
       </div>
 
@@ -610,16 +619,16 @@ export default function ExecutiveGovernanceAuditDashboard() {
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-[11px]">
                       <div className="bg-slate-900/40 p-2.5 border border-slate-800/40 rounded-lg">
                         <span className="text-slate-500 uppercase block text-[9px]">Sensed DB Value</span>
-                        <span className="text-slate-200 block mt-0.5">{node.derivedValue}%</span>
+                        <span className="text-slate-200 block mt-0.5">{node.derivedValue != null ? `${node.derivedValue}%` : "—"}</span>
                       </div>
                       <div className="bg-slate-900/40 p-2.5 border border-slate-800/40 rounded-lg">
                         <span className="text-slate-500 uppercase block text-[9px]">Mathematical Expected Value</span>
-                        <span className="text-slate-200 block mt-0.5">{node.expectedValue}%</span>
+                        <span className="text-slate-200 block mt-0.5">{node.expectedValue != null ? `${node.expectedValue}%` : "—"}</span>
                       </div>
                       <div className="bg-slate-900/40 p-2.5 border border-slate-800/40 rounded-lg">
                         <span className="text-slate-500 uppercase block text-[9px]">Calculated Drift / Variance</span>
-                        <span className={`block mt-0.5 font-bold ${node.variance > 0 ? "text-amber-400" : "text-emerald-400"}`}>
-                          +{node.variance}%
+                        <span className={`block mt-0.5 font-bold ${node.variance != null && node.variance > 0 ? "text-amber-400" : "text-emerald-400"}`}>
+                          {node.variance != null ? `+${node.variance}%` : "—"}
                         </span>
                       </div>
                     </div>
@@ -641,7 +650,9 @@ export default function ExecutiveGovernanceAuditDashboard() {
               {/* TIMING CHART (2 cols) */}
               <div className="lg:col-span-2 bg-slate-900 border border-slate-800 p-5 rounded-xl space-y-4">
                 <span className="text-[10px] uppercase text-slate-500 tracking-wider block font-bold">Simulated Load timing projections</span>
-                
+                <p className="text-[11px] text-slate-400 font-sans leading-relaxed">
+                  Skenario simulasi — belum pernah dijalankan sebagai benchmark; latensi, memori, dan failure-rate belum diukur.
+                </p>
                 <div className="bg-slate-950 border border-slate-850 p-3 rounded-lg overflow-hidden">
                   <MeasurableChartContainer height={256}>
                     <ResponsiveContainer width="100%" height="100%">
@@ -678,8 +689,8 @@ export default function ExecutiveGovernanceAuditDashboard() {
                         <span className="text-[9px] text-slate-500">Yielding {scenario.votesCount / 1000}k votes</span>
                       </div>
                       <div className="text-right">
-                        <span className="text-indigo-400 block font-bold">{scenario.expectedMemoryMb} MB</span>
-                        <span className="text-[9px] text-emerald-400">GC Cleared: 100%</span>
+                        <span className="text-indigo-400 block font-bold">{scenario.expectedMemoryMb != null ? `${scenario.expectedMemoryMb} MB` : "—"}</span>
+                        <span className="text-[9px] text-slate-400">{scenario.expectedMemoryMb != null ? "GC Cleared: 100%" : "Belum diukur"}</span>
                       </div>
                     </div>
                   ))}
@@ -712,9 +723,9 @@ export default function ExecutiveGovernanceAuditDashboard() {
                         <td className="py-2.5 px-3.5 text-center">{scene.decisionsCount.toLocaleString()}</td>
                         <td className="py-2.5 px-3.5 text-center">{scene.votesCount.toLocaleString()}</td>
                         <td className="py-2.5 px-3.5 text-center">{scene.conflictsCount.toLocaleString()}</td>
-                        <td className="py-2.5 px-3.5 text-center text-emerald-400 font-bold">{scene.expectedLatencyMs} ms</td>
-                        <td className="py-2.5 px-3.5 text-center text-indigo-400">{scene.expectedMemoryMb} MB</td>
-                        <td className="py-2.5 px-3.5 text-center text-slate-400">{scene.failureRatePct}%</td>
+                        <td className="py-2.5 px-3.5 text-center text-emerald-400 font-bold">{scene.expectedLatencyMs != null ? `${scene.expectedLatencyMs} ms` : "—"}</td>
+                        <td className="py-2.5 px-3.5 text-center text-indigo-400">{scene.expectedMemoryMb != null ? `${scene.expectedMemoryMb} MB` : "—"}</td>
+                        <td className="py-2.5 px-3.5 text-center text-slate-400">{scene.failureRatePct != null ? `${scene.failureRatePct}%` : "—"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -735,10 +746,16 @@ export default function ExecutiveGovernanceAuditDashboard() {
                 <div className="p-4 bg-slate-950 border border-slate-805 text-center rounded-xl space-y-2">
                   <span className="text-[9px] text-slate-500 uppercase block">Traceable Modifications</span>
                   <span className="text-3xl font-extrabold text-indigo-400 block">{watchdogAudit.traceableModificationsCount} tracked</span>
-                  <span className="text-[10px] text-emerald-450 uppercase block font-semibold text-emerald-400 flex items-center justify-center gap-1">
-                    <CheckCircle className="h-3 w-3 text-emerald-420" />
-                    Rollback Capability Validated
-                  </span>
+                  {watchdogAudit.rollbackCapabilityVerified ? (
+                    <span className="text-[10px] text-emerald-450 uppercase block font-semibold text-emerald-400 flex items-center justify-center gap-1">
+                      <CheckCircle className="h-3 w-3 text-emerald-420" />
+                      Rollback Capability Validated
+                    </span>
+                  ) : (
+                    <span className="text-[10px] uppercase block font-semibold text-slate-400">
+                      Rollback belum terverifikasi
+                    </span>
+                  )}
                 </div>
 
                 <div className="space-y-3.5 text-xs">
@@ -748,11 +765,11 @@ export default function ExecutiveGovernanceAuditDashboard() {
                   </div>
                   <div className="flex justify-between">
                     <span>Anti-drift lock status:</span>
-                    <span className="text-emerald-400 font-semibold">SECURE PROTECTED</span>
+                    <span className="text-slate-400 font-semibold">Belum terverifikasi</span>
                   </div>
                   <div className="flex justify-between">
                     <span>State checkpoint level:</span>
-                    <span className="text-sky-400 font-bold">12-Level Ledger</span>
+                    <span className="text-sky-400 font-bold">—</span>
                   </div>
                 </div>
 
@@ -766,8 +783,11 @@ export default function ExecutiveGovernanceAuditDashboard() {
                 <span className="text-[10px] uppercase text-slate-500 tracking-wider block font-bold">Traceable Modifications Ledger</span>
                 
                 <div className="space-y-3.5">
+                  {watchdogAudit.watchdogActionLogs.length === 0 && (
+                    <p className="text-[11px] text-slate-400 font-sans">Belum ada data: tidak ada log aksi watchdog yang tercatat.</p>
+                  )}
                   {watchdogAudit.watchdogActionLogs.map(log => (
-                    <div key={log.rollbackHash} className="p-3.5 bg-slate-950 border border-slate-800/80 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div key={`${log.action}-${log.timestamp}`} className="p-3.5 bg-slate-950 border border-slate-800/80 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-white tracking-wider text-[11px] uppercase">{log.action}</span>
@@ -778,23 +798,23 @@ export default function ExecutiveGovernanceAuditDashboard() {
                           </span>
                         </div>
                         <p className="text-slate-400 text-[10px]">Impact area: {log.subsystem}</p>
-                        <span className="text-[9px] text-slate-500 text-mono block">SHA: {log.rollbackHash}</span>
+                        <span className="text-[9px] text-slate-500 text-mono block">SHA: {log.rollbackHash ?? "— (tidak ada hash tercatat)"}</span>
                       </div>
 
                       <div>
-                        {rollbackStatus[log.rollbackHash] === 'success' ? (
+                        {log.rollbackHash != null && rollbackStatus[log.rollbackHash] === 'success' ? (
                           <span className="px-3 py-1 bg-emerald-900/10 text-emerald-400 text-xs rounded border border-emerald-900/30 font-bold flex items-center gap-1 font-mono uppercase">
                             <CheckCircle className="h-3.5 w-3.5" />
                             ROLLBACK DONE
                           </span>
                         ) : (
                           <button
-                            onClick={() => executeRollback(log.rollbackHash)}
-                            disabled={rollbackStatus[log.rollbackHash] === 'rolling'}
+                            onClick={() => log.rollbackHash != null && executeRollback(log.rollbackHash)}
+                            disabled={log.rollbackHash == null || (log.rollbackHash != null && rollbackStatus[log.rollbackHash] === 'rolling')}
                             className="px-3 py-1.5 bg-slate-900 border border-slate-800 hover:bg-slate-800 disabled:opacity-50 text-slate-200 hover:text-white rounded text-xs tracking-tight transition flex items-center gap-1 text-mono"
                           >
-                            <RotateCcw className={`h-3 w-3 ${rollbackStatus[log.rollbackHash] === 'rolling' ? 'animate-spin' : ''}`} />
-                            {rollbackStatus[log.rollbackHash] === 'rolling' ? 'ROLLING...' : 'TRIGGER ROLLBACK'}
+                            <RotateCcw className={`h-3 w-3 ${log.rollbackHash != null && rollbackStatus[log.rollbackHash] === 'rolling' ? 'animate-spin' : ''}`} />
+                            {log.rollbackHash == null ? 'TIDAK ADA ROLLBACK' : rollbackStatus[log.rollbackHash] === 'rolling' ? 'ROLLING...' : 'TRIGGER ROLLBACK'}
                           </button>
                         )}
                       </div>

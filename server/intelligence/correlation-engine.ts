@@ -35,20 +35,30 @@ export class CorrelationEngine {
       }
     } else {
       // Seed correlated historical variation to demonstrate accurate business performance dependencies
+      // NULLABLE: hanya besaran yang TERUKUR di base yang diskalakan.
+      // Besaran null (belum ada data) tetap null — JANGAN jadi 0.
       const base = currentState;
       for (let i = 0; i < steps; i++) {
         const factor = 0.8 + (i * 0.04); // Steadily growing base
         const stepState = JSON.parse(JSON.stringify(base)) as EnterpriseState;
+        const scale = (v: number | null | undefined, f: number): number | null =>
+          v == null ? null : Math.round(v * f);
 
         // Apply strict algebraic relationships to simulate production-grade, coherent telemetry streams
-        stepState.marketing.channels.youtubeSubscriberCount = Math.round(base.marketing.channels.youtubeSubscriberCount * factor);
-        stepState.marketing.channels.youtubeTotalViews30d = Math.round(base.marketing.channels.youtubeTotalViews30d * factor * (1.0 + (i * 0.01))); // Accelerated views
-        stepState.marketing.channels.youtubeWatchTimeHours30d = Math.round(base.marketing.channels.youtubeWatchTimeHours30d * factor * (1.0 + (i * 0.008)));
-        stepState.finance.revenue.monthlyRecurringRevenueMRR = Math.round(base.finance.revenue.monthlyRecurringRevenueMRR * factor * 1.02); // Strongly correlated with views
-        stepState.engineering.delivery.deploymentFrequencyDaily = base.engineering.delivery.deploymentFrequencyDaily + (i * 0.2);
-        stepState.product.engagement.dailyActiveUsersDAU = Math.round(base.product.engagement.dailyActiveUsersDAU * factor);
-        stepState.infrastructure.availability.overallSystemUptimePercent = Math.min(100, base.infrastructure.availability.overallSystemUptimePercent - (Math.abs(3 - i) * 0.01));
-        
+        stepState.marketing.channels.youtubeSubscriberCount = scale(base.marketing.channels.youtubeSubscriberCount, factor);
+        stepState.marketing.channels.youtubeTotalViews30d = scale(base.marketing.channels.youtubeTotalViews30d, factor * (1.0 + (i * 0.01))); // Accelerated views
+        stepState.marketing.channels.youtubeWatchTimeHours30d = scale(base.marketing.channels.youtubeWatchTimeHours30d, factor * (1.0 + (i * 0.008)));
+        stepState.finance.revenue.monthlyRecurringRevenueMRR = scale(base.finance.revenue.monthlyRecurringRevenueMRR, factor * 1.02); // Strongly correlated with views
+        stepState.engineering.delivery.deploymentFrequencyDaily =
+          base.engineering.delivery.deploymentFrequencyDaily == null
+            ? null
+            : base.engineering.delivery.deploymentFrequencyDaily + (i * 0.2);
+        stepState.product.engagement.dailyActiveUsersDAU = scale(base.product.engagement.dailyActiveUsersDAU, factor);
+        stepState.infrastructure.availability.overallSystemUptimePercent =
+          base.infrastructure.availability.overallSystemUptimePercent == null
+            ? null
+            : Math.min(100, base.infrastructure.availability.overallSystemUptimePercent - (Math.abs(3 - i) * 0.01));
+
         dataset.push(stepState);
       }
     }
@@ -57,45 +67,55 @@ export class CorrelationEngine {
       {
         keyA: "marketing.channels.youtubeTotalViews30d",
         nameA: "YouTube Total Views",
-        extractorA: (s: EnterpriseState) => s.marketing?.channels?.youtubeTotalViews30d || 0,
+        extractorA: (s: EnterpriseState) => s.marketing?.channels?.youtubeTotalViews30d ?? null,
         keyB: "finance.revenue.monthlyRecurringRevenueMRR",
         nameB: "Monthly Recurring Revenue",
-        extractorB: (s: EnterpriseState) => s.finance?.revenue?.monthlyRecurringRevenueMRR || 0,
+        extractorB: (s: EnterpriseState) => s.finance?.revenue?.monthlyRecurringRevenueMRR ?? null,
         context: "Audience scale directly primes the organic sales acquisition funnel and MRR targets."
       },
       {
         keyA: "marketing.channels.youtubeSubscriberCount",
         nameA: "YouTube Subscribers",
-        extractorA: (s: EnterpriseState) => s.marketing?.channels?.youtubeSubscriberCount || 0,
+        extractorA: (s: EnterpriseState) => s.marketing?.channels?.youtubeSubscriberCount ?? null,
         keyB: "marketing.channels.youtubeTotalViews30d",
         nameB: "YouTube Monthly Views",
-        extractorB: (s: EnterpriseState) => s.marketing?.channels?.youtubeTotalViews30d || 0,
+        extractorB: (s: EnterpriseState) => s.marketing?.channels?.youtubeTotalViews30d ?? null,
         context: "Channel viewer growth drives consistent, proportional subscriber conversions."
       },
       {
         keyA: "engineering.delivery.deploymentFrequencyDaily",
         nameA: "Deployment Frequency",
-        extractorA: (s: EnterpriseState) => s.engineering?.delivery?.deploymentFrequencyDaily || 0,
+        extractorA: (s: EnterpriseState) => s.engineering?.delivery?.deploymentFrequencyDaily ?? null,
         keyB: "product.engagement.dailyActiveUsersDAU",
         nameB: "Daily Active Users",
-        extractorB: (s: EnterpriseState) => s.product?.engagement?.dailyActiveUsersDAU || 0,
+        extractorB: (s: EnterpriseState) => s.product?.engagement?.dailyActiveUsersDAU ?? null,
         context: "Feature rollout speed drives continuous user retention and increased core engagement."
       },
       {
         keyA: "infrastructure.cost.cloudSpendCurrentMonthUSD",
         nameA: "Cloud Monthly Spend",
-        extractorA: (s: EnterpriseState) => s.infrastructure?.cost?.cloudSpendCurrentMonthUSD || 0,
+        extractorA: (s: EnterpriseState) => s.infrastructure?.cost?.cloudSpendCurrentMonthUSD ?? null,
         keyB: "product.engagement.dailyActiveUsersDAU",
         nameB: "Daily Active Users",
-        extractorB: (s: EnterpriseState) => s.product?.engagement?.dailyActiveUsersDAU || 0,
+        extractorB: (s: EnterpriseState) => s.product?.engagement?.dailyActiveUsersDAU ?? null,
         context: "Infrastructure scaling expenses correspond to user traffic peaks and userbase size."
       }
     ];
 
-    return correlationsToTest.map((c) => {
-      const arrA = dataset.map(s => c.extractorA(s));
-      const arrB = dataset.map(s => c.extractorB(s));
-      
+    // NULLABLE: pasangan metrik tanpa >= 2 titik terukur bersama TIDAK
+    // menghasilkan korelasi — koefisien dari nol data adalah karangan.
+    return correlationsToTest.map((c): CorrelationStrength | null => {
+      const pairs: [number, number][] = [];
+      for (const s of dataset) {
+        const a = c.extractorA(s);
+        const b = c.extractorB(s);
+        if (a != null && b != null) pairs.push([a, b]);
+      }
+      if (pairs.length < 2) return null;
+
+      const arrA = pairs.map(p => p[0]);
+      const arrB = pairs.map(p => p[1]);
+
       const coeff = this.calculatePearsonCorrelation(arrA, arrB);
 
       let strength: CorrelationStrength["strength"] = "WEAK";
@@ -121,7 +141,7 @@ export class CorrelationEngine {
         strength,
         narrative
       };
-    });
+    }).filter((c): c is CorrelationStrength => c !== null);
   }
 
   /**

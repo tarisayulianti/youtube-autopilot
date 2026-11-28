@@ -12,7 +12,8 @@ export class BackupEngine {
       type,
       scope,
       regionId,
-      sizeMb: Math.floor(Math.random() * 20000) + 15000,
+      // HONESTY (Worker 8): ukuran backup dulu diacak 15.000-35.000 MB.
+      sizeMb: null,
       status: 'completed',
       checksum: `sha256:${Date.now().toString(16)}a1b2c3d4e5f6`,
       createdAt: new Date().toISOString(),

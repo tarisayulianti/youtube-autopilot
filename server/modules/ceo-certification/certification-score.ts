@@ -306,7 +306,10 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
     const polDb = getPolicyDB();
     const polScores = calculatePolicyScores(polDb.strategic_policies, polDb.policy_conflicts, polDb.policy_violations);
     policyAlignmentScore = polScores.policyAccuracy;
-    policyDriftSafety = 100 - polScores.policyDriftRate;
+    // K4 — policyDriftRate kini bisa null (tidak ada policy ACTIVE/
+    // WARNING). DULU: `100 - null` = 100, drift-safety sempurna karangan.
+    // Sekarang: drift tidak terukur -> drift-safety ikut null.
+    policyDriftSafety = polScores.policyDriftRate !== null ? 100 - polScores.policyDriftRate : null;
     resolvedPolicyConflictsRate = polScores.policyConflictAccuracy;
   } catch (err) {
     console.warn("Failed to load policy score for Category N checks.", err);

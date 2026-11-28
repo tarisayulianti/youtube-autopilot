@@ -274,19 +274,24 @@ describe('Phase 25: Zero-Trust Directory & SCIM Enterprise Federation', () => {
   });
 
   describe('WebAuthn / FIDO2 Passwordless authentication ceremonies', () => {
-    it('should handle registration ceremony including origin and secure replay checks', () => {
+    // SECURITY (W5, butir 9): this server has no real WebAuthn attestation /
+    // signature verification, so mock/unverified credentials must be REFUSED,
+    // not stored as real credentials. These tests assert the honest
+    // rejection: registration stores nothing, assertion verifies nothing,
+    // and no MFA state or counter is flipped by unverified material.
+    it('should REFUSE registration of unverifiable (mock) credentials instead of storing them as real', () => {
       const userId = 'usr-admin-ceo-01';
-      
+
       // 1. Generate challenge
       const { challenge, rpId, user } = identityPasswordlessEngine.generatePasskeyChallenge(userId, tenantA);
       expect(challenge).toBeDefined();
       expect(rpId).toBe('autonomousceo.ai');
       expect(user.id).toBe(userId);
 
-      // 2. Validate Registration with a valid challenge
+      // 2. Registration with mock public-key material must be refused
       const credId = 'cred-fido2-hardwarekey-xyz-123';
       const pubKey = 'mock-public-key-material-hex';
-      
+
       const regRes = identityPasswordlessEngine.verifyRegistration(
         tenantA,
         userId,
@@ -296,16 +301,13 @@ describe('Phase 25: Zero-Trust Directory & SCIM Enterprise Federation', () => {
         'https://autonomousceo.ai'
       );
 
-      expect(regRes.success).toBe(true);
-      expect(regRes.credential).toBeDefined();
-      expect(regRes.credential?.id).toBe(credId);
-      expect(regRes.credential?.publicKey).toBe(pubKey);
+      expect(regRes.success).toBe(false);
+      expect(regRes.error).toMatch(/cannot be verified|attestation/i);
+      expect(regRes.credential).toBeUndefined();
 
-      // MFA should now be activated
-      const dbUser = identityDb.getUser(userId);
-      console.log('--- TEST LOGS ---', { userId, dbUser, allUsers: identityDb.getUsers() });
-      expect(dbUser?.mfaEnabled).toBe(true);
-      expect(dbUser?.mfaType).toBe('hardware_key');
+      // Nothing must be stored as a real credential
+      const stored = identityPasswordlessEngine.getCredentials(tenantA, userId);
+      expect(stored.length).toBe(0);
 
       // 3. Replay Protection: challenge must be single-use only
       const replayRes = identityPasswordlessEngine.verifyRegistration(
@@ -320,26 +322,29 @@ describe('Phase 25: Zero-Trust Directory & SCIM Enterprise Federation', () => {
       expect(replayRes.error).toContain('challenge');
     });
 
-    it('should complete assertion login ceremony, validating counters to prevent signal hijacking', () => {
+    it('should REFUSE assertion verification when no real signature verification exists', () => {
       const userId = 'usr-admin-ceo-01';
       const credId = 'cred-assertion-key-999';
-      const pubKey = 'assert-public-key-material';
 
-      // Setup pre-registered key
+      // Setup attempt: registration of mock material is refused, so no
+      // credential exists to assert against
       const firstChal = identityPasswordlessEngine.generatePasskeyChallenge(userId, tenantA);
-      identityPasswordlessEngine.verifyRegistration(
+      const setupRes = identityPasswordlessEngine.verifyRegistration(
         tenantA,
         userId,
         firstChal.challenge,
         credId,
-        pubKey,
+        'assert-public-key-material',
         'https://autonomousceo.ai'
       );
+      expect(setupRes.success).toBe(false);
+      expect(identityPasswordlessEngine.getCredentials(tenantA, userId).length).toBe(0);
 
       // 1. Generate challenge for Assertion (login)
       const loginChal = identityPasswordlessEngine.generatePasskeyChallenge(userId, tenantA);
 
-      // 2. Complete assertion verification
+      // 2. Assertion must be refused (unknown credential, and no signature
+      // verification exists even for known ones)
       const verifyRes = identityPasswordlessEngine.verifyAssertion(
         tenantA,
         userId,
@@ -350,19 +355,19 @@ describe('Phase 25: Zero-Trust Directory & SCIM Enterprise Federation', () => {
         'https://autonomousceo.ai'
       );
 
-      expect(verifyRes.success).toBe(true);
+      expect(verifyRes.success).toBe(false);
 
-      // Check counter incremented for replay-attack detection
+      // No counter increment / login side effect: still no credentials
       const credentials = identityPasswordlessEngine.getCredentials(tenantA, userId);
-      expect(credentials[0].counter).toBe(1);
+      expect(credentials.length).toBe(0);
     });
 
-    it('should support credential revocation and clean up user MFA options if no hardware keys left', () => {
+    it('should store nothing on refused registration, so there is nothing to revoke', () => {
       const userId = 'usr-admin-ceo-01';
       const credId = 'cred-cleanup-77';
 
       const chal = identityPasswordlessEngine.generatePasskeyChallenge(userId, tenantA);
-      identityPasswordlessEngine.verifyRegistration(
+      const regRes = identityPasswordlessEngine.verifyRegistration(
         tenantA,
         userId,
         chal.challenge,
@@ -370,21 +375,17 @@ describe('Phase 25: Zero-Trust Directory & SCIM Enterprise Federation', () => {
         'key-payload',
         'https://autonomousceo.ai'
       );
+      expect(regRes.success).toBe(false);
 
       let credentials = identityPasswordlessEngine.getCredentials(tenantA, userId);
-      expect(credentials.length).toBe(1);
+      expect(credentials.length).toBe(0);
 
-      // Revoke the key
+      // Revoking a credential that was never stored returns false
       const success = identityPasswordlessEngine.revokeCredential(tenantA, userId, credId);
-      expect(success).toBe(true);
+      expect(success).toBe(false);
 
       credentials = identityPasswordlessEngine.getCredentials(tenantA, userId);
       expect(credentials.length).toBe(0);
-
-      // MFA should auto-deactivate
-      const dbUser = identityDb.getUser(userId);
-      console.log('--- TEST LOGS REVOKE ---', { userId, dbUser });
-      expect(dbUser?.mfaEnabled).toBe(false);
     });
   });
 

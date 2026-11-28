@@ -17,7 +17,9 @@ export interface ForecastResult {
   methodUsed: "MOVING_AVERAGE" | "LINEAR_REGRESSION" | "EXPONENTIAL_SMOOTHING";
   historicalPoints: { timestamp: string; value: number }[];
   forecastPoints: ForecastPoint[];
-  confidenceScore: number; // 0-100 scale based on model fit / error
+  // null = belum terukur: tidak cukup data historis untuk menilai
+  // kecocokan model. DULU: 30 karangan saat data kurang.
+  confidenceScore: number | null; // 0-100 scale based on model fit / error
   explanation: string;
   rSquared?: number;
   mape?: number; // Mean Absolute Percentage Error
@@ -39,23 +41,31 @@ export class ForecastEngine {
     const chronologicalSnapshots = [...snapshots].reverse();
     
     // Extract history
+    // NULLABLE: titik dengan nilai null (belum terukur) DISARING — dulu
+    // getNestedValue mengembalikan 0 untuk null sehingga forecast
+    // menghitung regresi dari deret 0 dan mengklaim confidence tinggi
+    // dari nol data. Tanpa >= 3 titik terukur, jalur "Belum terukur"
+    // di bawah yang jalan.
     const historicalPoints = chronologicalSnapshots.map(snap => {
       return {
         timestamp: snap.versionMetadata.timestamp,
         value: ForecastEngine.getNestedValue(snap.state, metricKey)
       };
-    }).filter(pt => pt.value !== undefined && !isNaN(pt.value));
+    }).filter((pt): pt is { timestamp: string; value: number } => pt.value != null && !isNaN(pt.value));
 
     if (historicalPoints.length < 3) {
-      // Not enough data, return flat baseline
+      // Not enough data, return flat baseline.
+      // HONESTY: confidence TIDAK bisa dinilai dari < 3 titik — null =
+      // belum terukur, bukan 30 karangan. Tanpa forecastPoints, tidak ada
+      // prediksi yang bisa diklaim.
       return {
         metricKey,
         displayName,
         methodUsed: method,
         historicalPoints,
         forecastPoints: [],
-        confidenceScore: 30,
-        explanation: "Insufficient snapshot volume to compile forecasts. Minimum 3 snapshots required."
+        confidenceScore: null,
+        explanation: "Belum terukur: tidak cukup data historis untuk menilai kecocokan model. Minimum 3 snapshot diperlukan; saat ini hanya tersedia " + historicalPoints.length + "."
       };
     }
 
@@ -194,16 +204,20 @@ export class ForecastEngine {
 
   /**
    * Helper utility to safely retrieve nested property values from an object via dotted path string.
+   * Returns null when the path is missing, null, or not numeric — null means
+   * "unmeasured", never 0 (0 would fabricate a historical data point).
    */
-  public static getNestedValue(obj: any, path: string): number {
-    if (!obj || !path) return 0;
+  public static getNestedValue(obj: any, path: string): number | null {
+    if (!obj || !path) return null;
     const parts = path.split(".");
     let current = obj;
     for (const part of parts) {
-      if (current === null || current === undefined) return 0;
+      if (current === null || current === undefined) return null;
       current = current[part];
     }
-    return typeof current === "number" ? current : parseFloat(String(current)) || 0;
+    if (typeof current === "number") return current;
+    const parsed = parseFloat(String(current));
+    return isNaN(parsed) ? null : parsed;
   }
 }
 export default ForecastEngine;

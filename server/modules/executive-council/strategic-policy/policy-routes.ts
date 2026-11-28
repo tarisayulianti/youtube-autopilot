@@ -216,7 +216,11 @@ router.get('/scores', (req: Request, res: Response) => {
       ...current,
       overallPolicyHealth: current.policyEnforcementReliability,
       overallPolicyAlignment: current.policyAccuracy,
-      policyDriftSafety: Math.max(0, Math.round((100 - current.policyDriftRate) * 10) / 10),
+      // NULL-GUARD (K4 follow-up): `100 - null` = 100 karangan.
+      // Drift null = belum terukur -> safety ikut null, bukan 100.
+      policyDriftSafety: current.policyDriftRate === null
+        ? null
+        : Math.max(0, Math.round((100 - current.policyDriftRate) * 10) / 10),
       resolvedPolicyConflictsRate: current.policyConflictAccuracy,
     });
   } catch (e: any) {

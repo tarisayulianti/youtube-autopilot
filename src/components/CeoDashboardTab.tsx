@@ -83,10 +83,15 @@ export default function CeoDashboardTab({
   const ctrValue = channel?.ctr ?? null;
   
   // HONESTY (K4): CTR tanpa sumber -> skor kesehatan null (dulu fallback 6.8 karangan).
-  const healthScore: number | null = ctrValue == null ? null : Math.min(100, Math.max(10, Math.round(
-    (ctrValue / 10 * 50) +
-    // K4: retensi null = belum ada data → pakai fallback netral 40 (bukan angka karangan).
-    (videos.length > 0 && videos[0].averagePercentageViewed != null ? (videos[0].averagePercentageViewed / 100 * 50) : 40)
+  // Retensi tanpa data -> null JUGA (dulu fallback netral 40 karangan).
+  // Health score adalah komposit CTR + retensi; bila salah satu komponen
+  // tidak ada datanya, skornya tidak bisa dihitung -> null ("Belum ada data"),
+  // bukan diisi angka pengganti.
+  const retentionPart: number | null = videos.length > 0 && videos[0].averagePercentageViewed != null
+    ? (videos[0].averagePercentageViewed / 100 * 50)
+    : null;
+  const healthScore: number | null = ctrValue == null || retentionPart == null ? null : Math.min(100, Math.max(10, Math.round(
+    (ctrValue / 10 * 50) + retentionPart
   )));
 
   // Growth dihitung HANYA dari field channel yang benar-benar ada (tanpa

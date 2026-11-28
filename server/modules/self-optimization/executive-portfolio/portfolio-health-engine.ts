@@ -1,25 +1,27 @@
 import { StrategicInitiative } from './portfolio-registry-engine.js';
 
 export interface PortfolioHealthReport {
-  overallHealthScore: number; // 0 - 100
-  diversificationScore: number;
-  governanceScore: number;
-  executionReadinessScore: number;
+  overallHealthScore: number | null; // 0 - 100, null bila tidak ada inisiatif
+  diversificationScore: number | null;
+  governanceScore: number | null;
+  executionReadinessScore: number | null;
   categoryDistribution: { category: string; count: number; percentage: number }[];
   complexityDistribution: { complexity: string; count: number }[];
-  riskRating: 'LOW' | 'MEDIUM' | 'HIGH';
+  riskRating: 'LOW' | 'MEDIUM' | 'HIGH' | null; // null bila tidak ada inisiatif
 }
 
 export function calculatePortfolioHealth(initiatives: StrategicInitiative[]): PortfolioHealthReport {
   if (initiatives.length === 0) {
+    // HONESTY: dulu portofolio kosong diberi skor 0 semua + riskRating 'LOW'
+    // ("kosong = aman"). Tanpa inisiatif, tidak ada yang bisa diukur — null.
     return {
-      overallHealthScore: 0,
-      diversificationScore: 0,
-      governanceScore: 0,
-      executionReadinessScore: 0,
+      overallHealthScore: null,
+      diversificationScore: null,
+      governanceScore: null,
+      executionReadinessScore: null,
       categoryDistribution: [],
       complexityDistribution: [],
-      riskRating: 'LOW'
+      riskRating: null
     };
   }
 

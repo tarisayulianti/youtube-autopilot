@@ -96,11 +96,9 @@ export async function executeQueuedAction(actionId: string): Promise<{ success: 
         notes = `Completed simulation of generic execution block for type: ${action.actionType}.`;
     }
 
-    // Risk simulation fault injection
-    // If risk is extremely high and some luck bounds are exceeded, inject a simulated failure flag
-    if (action.risk > 40 && Math.random() < 0.25) {
-      throw new Error(`Simulated high-risk pipeline failure. Blocked transaction loop (Risk Index: ${action.risk}).`);
-    }
+    // HONESTY (Worker 8): dulu aksi berisiko >40 punya 25% peluang gagal
+    // acak (Math.random) — kegagalan karangan. Kegagalan hanya dari error
+    // nyata; injeksi acak dihapus.
 
   } catch (err: any) {
     runSuccess = false;
@@ -120,9 +118,9 @@ export async function executeQueuedAction(actionId: string): Promise<{ success: 
     if (!runSuccess) {
       freshAction.errorMessage = errorMsg;
     } else {
-      // Simulate close correlation of actual lift around predictions (+/- 2% random drift)
-      const drift = (Math.random() * 4) - 2; 
-      freshAction.actualLift = parseFloat(Math.max(0, freshAction.expectedLift + drift).toFixed(2));
+      // HONESTY (Worker 8): actualLift dulu = expectedLift +/- drift acak
+      // (Math.random * 4 - 2) — "aktual" karangan. Tanpa pengukuran lift
+      // nyata, actualLift dibiarkan kosong (undefined).
     }
 
     // Append run audit record

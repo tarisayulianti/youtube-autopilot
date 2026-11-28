@@ -27,12 +27,10 @@ export class DeploymentRuntime {
 
   private static tick(): void {
     try {
-      // Simulate non-blocking region latency updates
-      const regions = cloudDb.getRegions();
-      regions.forEach((r) => {
-        r.latencyMs = Math.max(10, r.latencyMs + (Math.floor(Math.random() * 5) - 2));
-        cloudDb.saveRegion(r);
-      });
+      // HONESTY (Worker 8): tick dulu mengacak-acak latensi region
+      // (random walk +/-2ms) tanpa pengukuran nyata — dihapus; latensi
+      // dibiarkan apa adanya sampai ada probe nyata.
+      void cloudDb;
     } catch (err) {
       console.error("[DEPLOYMENT RUNTIME] Error in runtime tick:", err);
     }

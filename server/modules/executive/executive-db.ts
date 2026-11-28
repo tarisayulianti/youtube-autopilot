@@ -104,19 +104,21 @@ export interface GovernanceLog {
 }
 
 export interface BusinessHealthScore {
-  overallScore: number; // 0-100
+  // HONESTY (Worker 7): semua komponen null — tidak ada pengukuran nyata
+  // per komponen; dulu hardcode 94/92/90/88/96/86/91/89/95/93.
+  overallScore: number | null; // 0-100, null bila belum terukur
   updatedAt: string;
   components: {
-    growth: number;
-    revenue: number;
-    audience: number;
-    execution: number;
-    reliability: number;
-    risk: number;
-    innovation: number;
-    efficiency: number;
-    roi: number;
-    learning: number;
+    growth: number | null;
+    revenue: number | null;
+    audience: number | null;
+    execution: number | null;
+    reliability: number | null;
+    risk: number | null;
+    innovation: number | null;
+    efficiency: number | null;
+    roi: number | null;
+    learning: number | null;
   };
 }
 

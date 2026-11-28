@@ -39,6 +39,7 @@ export interface FeatureStoreSnapshot {
 export interface FeatureEngineeringReport {
   snapshot: FeatureStoreSnapshot;
   topAnomalies: FeatureDescriptor[];
-  featureHealthScore: number;
+  // null = tidak ada deskriptor terukur (dulu: 100/100 dari 0 data).
+  featureHealthScore: number | null;
   summary: string;
 }

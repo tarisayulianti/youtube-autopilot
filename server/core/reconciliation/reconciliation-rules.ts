@@ -111,35 +111,12 @@ export class RuleEngine {
       return null; // Cannot evaluate if data is missing
     }
 
-    // Simulate rule validation based on mock mapping
-    // We generate realistic variations for demonstration
-    const isMockDeviation = Math.random() > 0.7; 
-    const deviationBase = isMockDeviation ? (rule.tolerancePercent + Math.random() * 10) : (rule.tolerancePercent * Math.random());
-    
-    // Simulate expected vs actual base values
-    const expected = 10000;
-    const actual = isMockDeviation ? expected * (1 - deviationBase / 100) : expected * (1 - deviationBase / 100);
-    const delta = Math.abs(expected - actual);
-    const deltaPercent = (delta / expected) * 100;
-    
-    const isConsistent = deltaPercent <= rule.tolerancePercent;
-    
-    let severity: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL" = "LOW";
-    if (!isConsistent) {
-      if (deltaPercent > rule.tolerancePercent * 3) severity = "CRITICAL";
-      else if (deltaPercent > rule.tolerancePercent * 2) severity = "HIGH";
-      else severity = "MEDIUM";
-    }
-
-    return {
-      isConsistent,
-      expected,
-      actual,
-      delta,
-      confidence: 0.95 - (deltaPercent / 100) * 0.2, // confidence drops as delta increases
-      severity,
-      rootCauses: !isConsistent ? this.inferRootCauses(rule, deltaPercent) : [],
-    };
+    // HONESTY (Worker 8): evaluasi dulu disimulasi — expected hardcode
+    // 10000 dan deviasi acak (Math.random) sehingga "temuan" rekonsiliasi
+    // adalah karangan. Tanpa metrik nyata dari kedua konektor, evaluasi
+    // tidak bisa dilakukan: kembalikan null (pemanggil sudah menanganinya
+    // sebagai "tidak ada temuan").
+    return null;
   }
   
   private static inferRootCauses(rule: ReconciliationRule, deltaPercent: number): string[] {

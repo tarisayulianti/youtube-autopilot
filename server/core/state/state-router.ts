@@ -69,7 +69,7 @@ router.get("/diff", (req, res) => {
     // Default: compare the current state with the most recent baseline/historical state
     const history = EnterpriseStateManager.getHistory();
     if (history.length < 2) {
-      return res.json({ message: "Not enough historical snapshots to calculate delta.", added: [], updated: [], removed: [], deltaMetrics: [], globalHealthChange: 0 });
+      return res.json({ message: "Not enough historical snapshots to calculate delta.", added: [], updated: [], removed: [], deltaMetrics: [], globalHealthChange: null });
     }
     const diff = EnterpriseStateManager.calculateDiff(history[1].state, history[0].state);
     res.json(diff);

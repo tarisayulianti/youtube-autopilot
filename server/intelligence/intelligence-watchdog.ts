@@ -30,11 +30,16 @@ export class IntelligenceWatchdog {
     const anomalies: string[] = [];
     let deductionPoints = 0;
 
-    const uptime = state.infrastructure?.availability?.overallSystemUptimePercent || 0;
-    const runRate = state.finance?.revenue?.monthlyRecurringRevenueMRR || 0;
+    // NULLABLE: uptime null = belum terukur, BUKAN 0%. Cek kontradiksi
+    // stabilitas & degradasi hanya jalan bila uptime terukur — kalau
+    // tidak, keduanya menuduh sistem "degraded" dari nol data.
+    const uptime = state.infrastructure?.availability?.overallSystemUptimePercent ?? null;
+    const runRate = state.finance?.revenue?.monthlyRecurringRevenueMRR ?? 0;
 
     // 1. Check Contradiction: High Stability Score but Low System Uptime
-    if (scores.stabilityScore > 85 && uptime < 99.5) {
+    // NULLABLE: stabilityScore null = skor tak dapat dihitung, bukan skor
+    // rendah — cek kontradiksi hanya jalan bila skornya ada.
+    if (uptime != null && scores.stabilityScore != null && scores.stabilityScore > 85 && uptime < 99.5) {
       contradictions.push(`Stability score is highly rated (${scores.stabilityScore}/100) but core uptime is beneath safety targets (${uptime}%).`);
       deductionPoints += 15;
     }
@@ -54,7 +59,7 @@ export class IntelligenceWatchdog {
     }
 
     // 4. Check Anomaly: Zero active risks in a degraded system
-    if (uptime < 98.0 && !risks.some(r => r.category === "STABILITY" && r.severity === "CRITICAL")) {
+    if (uptime != null && uptime < 98.0 && !risks.some(r => r.category === "STABILITY" && r.severity === "CRITICAL")) {
       anomalies.push("System availability is degraded, but no critical stability risks were registered.");
       deductionPoints += 15;
     }

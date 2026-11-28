@@ -5,11 +5,9 @@
 
 export class ReconciliationHistory {
   public static getHistory(): any[] {
-    // Generate simulated 14-day history
-    return Array.from({ length: 14 }).map((_, i) => ({
-      date: new Date(Date.now() - (13 - i) * 86400000).toISOString().split("T")[0],
-      score: 0.85 + Math.random() * 0.15,
-      anomalies: Math.floor(Math.random() * 3),
-    }));
+    // HONESTY (Worker 8): riwayat 14 hari dulu disimulasi (skor acak
+    // 0.85-1.0, anomali acak 0-2) tanpa sumber data nyata. Kembalikan []
+    // ("Belum ada data") sampai ada riwayat rekonsiliasi nyata.
+    return [];
   }
 }

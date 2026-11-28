@@ -62,40 +62,47 @@ export class FeatureExtractor {
     const computeStats = FeatureExtractor.computeStats;
 
     // 1. Financial Features
-    const mrrSeries = states.map((s) => s.finance?.revenue?.monthlyRecurringRevenueMRR || 0);
+    // NULLABLE: seri hanya dari titik terukur; besaran null dilewati
+    // (tidak masuk vector/deskriptor) — JANGAN jadi 0 atau angka lain.
+    const mrrSeries = states
+      .map((s) => s.finance?.revenue?.monthlyRecurringRevenueMRR ?? null)
+      .filter((v): v is number => v != null);
     const mrrStats = computeStats(mrrSeries);
-    const currentMRR = currentState.finance?.revenue?.monthlyRecurringRevenueMRR || 0;
+    const currentMRR = currentState.finance?.revenue?.monthlyRecurringRevenueMRR ?? null;
     // K4 (28 Nov 2026): DULU `runwayMonths || 12` — begitu state di-nol-kan,
     // 0 || 12 = 12 bulan runway karangan. Sekarang: runway hanya dipakai bila
     // > 0 (data nyata); bila tidak ada, kunci + deskriptornya dilewati.
-    const runway = currentState.finance?.profitability?.runwayMonths || 0;
-    const burn = currentState.finance?.profitability?.burnRateMonthlyUSD || 0;
+    const runway = currentState.finance?.profitability?.runwayMonths ?? null;
+    const burn = currentState.finance?.profitability?.burnRateMonthlyUSD ?? null;
 
-    vector.financial["monthlyRecurringRevenueMRR"] = currentMRR;
-    vector.financial["mrrGrowthRatePct"] = mrrSeries.length >= 2 && mrrSeries[0] > 0
-      ? ((currentMRR - mrrSeries[0]) / mrrSeries[0]) * 100
-      : 0;
-    if (runway > 0) {
+    if (currentMRR != null) {
+      vector.financial["monthlyRecurringRevenueMRR"] = currentMRR;
+      vector.financial["mrrGrowthRatePct"] = mrrSeries.length >= 2 && mrrSeries[0] > 0
+        ? ((currentMRR - mrrSeries[0]) / mrrSeries[0]) * 100
+        : 0;
+      descriptors.push(
+        {
+          key: "fin_mrr",
+          name: "Monthly Recurring Revenue (MRR)",
+          category: "FINANCIAL",
+          value: currentMRR,
+          unit: "USD",
+          baseline: mrrStats.mean,
+          zScore: mrrStats.zScore,
+          volatility: mrrStats.volatility,
+          trendDirection: mrrStats.trend,
+          description: "Core recurring financial yield baseline.",
+          calculatedAt: timestamp
+        }
+      );
+    }
+    if (burn != null) {
+      vector.financial["burnRateMonthlyUSD"] = burn;
+    }
+    if (runway != null && runway > 0) {
       vector.financial["runwayMonths"] = runway;
     }
-    vector.financial["burnRateMonthlyUSD"] = burn;
-
-    descriptors.push(
-      {
-        key: "fin_mrr",
-        name: "Monthly Recurring Revenue (MRR)",
-        category: "FINANCIAL",
-        value: currentMRR,
-        unit: "USD",
-        baseline: mrrStats.mean,
-        zScore: mrrStats.zScore,
-        volatility: mrrStats.volatility,
-        trendDirection: mrrStats.trend,
-        description: "Core recurring financial yield baseline.",
-        calculatedAt: timestamp
-      }
-    );
-    if (runway > 0) {
+    if (runway != null && runway > 0) {
       descriptors.push(
         {
           key: "fin_runway",
@@ -114,126 +121,168 @@ export class FeatureExtractor {
     }
 
     // 2. Marketing / Channel Features
-    const viewsSeries = states.map((s) => s.marketing?.channels?.youtubeTotalViews30d || 0);
+    // NULLABLE: hanya besaran terukur yang masuk vector/deskriptor.
+    const viewsSeries = states
+      .map((s) => s.marketing?.channels?.youtubeTotalViews30d ?? null)
+      .filter((v): v is number => v != null);
     const viewsStats = computeStats(viewsSeries);
-    const currentViews = currentState.marketing?.channels?.youtubeTotalViews30d || 0;
+    const currentViews = currentState.marketing?.channels?.youtubeTotalViews30d ?? null;
+    const currentSubs = currentState.marketing?.channels?.youtubeSubscriberCount ?? null;
+    const currentWatchTime = currentState.marketing?.channels?.youtubeWatchTimeHours30d ?? null;
 
-    vector.marketing["youtubeTotalViews30d"] = currentViews;
-    vector.marketing["youtubeSubscriberCount"] = currentState.marketing?.channels?.youtubeSubscriberCount || 0;
-    vector.marketing["youtubeWatchTimeHours30d"] = currentState.marketing?.channels?.youtubeWatchTimeHours30d || 0;
-
-    descriptors.push(
-      {
-        key: "mkt_views_30d",
-        name: "YouTube 30-Day Total Views",
-        category: "MARKETING",
-        value: currentViews,
-        unit: "Views",
-        baseline: viewsStats.mean,
-        zScore: viewsStats.zScore,
-        volatility: viewsStats.volatility,
-        trendDirection: viewsStats.trend,
-        description: "30-day top-of-funnel audience reach volume.",
-        calculatedAt: timestamp
-      },
-      {
-        key: "mkt_subscribers",
-        name: "YouTube Subscribers",
-        category: "MARKETING",
-        value: currentState.marketing?.channels?.youtubeSubscriberCount || 0,
-        unit: "Subscribers",
-        baseline: currentState.marketing?.channels?.youtubeSubscriberCount || 0,
-        zScore: 0,
-        volatility: 0.05,
-        trendDirection: "RISING",
-        description: "Total audience size across owned primary channel.",
-        calculatedAt: timestamp
-      }
-    );
+    if (currentViews != null) {
+      vector.marketing["youtubeTotalViews30d"] = currentViews;
+      descriptors.push(
+        {
+          key: "mkt_views_30d",
+          name: "YouTube 30-Day Total Views",
+          category: "MARKETING",
+          value: currentViews,
+          unit: "Views",
+          baseline: viewsStats.mean,
+          zScore: viewsStats.zScore,
+          volatility: viewsStats.volatility,
+          trendDirection: viewsStats.trend,
+          description: "30-day top-of-funnel audience reach volume.",
+          calculatedAt: timestamp
+        }
+      );
+    }
+    if (currentSubs != null) {
+      vector.marketing["youtubeSubscriberCount"] = currentSubs;
+      descriptors.push(
+        {
+          key: "mkt_subscribers",
+          name: "YouTube Subscribers",
+          category: "MARKETING",
+          value: currentSubs,
+          unit: "Subscribers",
+          baseline: currentSubs,
+          zScore: 0,
+          volatility: 0.05,
+          trendDirection: "RISING",
+          description: "Total audience size across owned primary channel.",
+          calculatedAt: timestamp
+        }
+      );
+    }
+    if (currentWatchTime != null) {
+      vector.marketing["youtubeWatchTimeHours30d"] = currentWatchTime;
+    }
 
     // 3. Infrastructure Features
-    const uptimeSeries = states.map((s) => s.infrastructure?.availability?.overallSystemUptimePercent || 99.9);
+    // NULLABLE: DULU fallback karangan `|| 99.9` (uptime), `|| 120`
+    // (latensi), `|| 0.05` (error rate) — angka-angka itu tampil sebagai
+    // hasil ukur padahal tidak ada sumbernya. Sekarang: besaran null
+    // dilewati (tidak masuk vector/deskriptor).
+    const uptimeSeries = states
+      .map((s) => s.infrastructure?.availability?.overallSystemUptimePercent ?? null)
+      .filter((v): v is number => v != null);
     const uptimeStats = computeStats(uptimeSeries);
-    const currentUptime = currentState.infrastructure?.availability?.overallSystemUptimePercent || 99.9;
-    const avgLatency = currentState.infrastructure?.availability?.apiResponseTimeAvgMs || 120;
-    const errorRate = currentState.infrastructure?.availability?.errorRate4xxAnd5xxPercent || 0.05;
+    const currentUptime = currentState.infrastructure?.availability?.overallSystemUptimePercent ?? null;
+    const avgLatency = currentState.infrastructure?.availability?.apiResponseTimeAvgMs ?? null;
+    const errorRate = currentState.infrastructure?.availability?.errorRate4xxAnd5xxPercent ?? null;
 
-    vector.infrastructure["overallSystemUptimePercent"] = currentUptime;
-    vector.infrastructure["apiResponseTimeAvgMs"] = avgLatency;
-    vector.infrastructure["errorRatePercent"] = errorRate;
-
-    descriptors.push(
-      {
-        key: "inf_uptime",
-        name: "System Availability (Uptime)",
-        category: "INFRASTRUCTURE",
-        value: currentUptime,
-        unit: "%",
-        baseline: uptimeStats.mean,
-        zScore: uptimeStats.zScore,
-        volatility: uptimeStats.volatility,
-        trendDirection: currentUptime < 99.5 ? "FALLING" : "STABLE",
-        description: "Platform system availability percentage.",
-        calculatedAt: timestamp
-      },
-      {
-        key: "inf_latency_avg",
-        name: "Average API Response Latency",
-        category: "INFRASTRUCTURE",
-        value: avgLatency,
-        unit: "ms",
-        baseline: 120,
-        zScore: avgLatency > 200 ? 2.2 : 0,
-        volatility: 0.08,
-        trendDirection: avgLatency > 200 ? "RISING" : "STABLE",
-        description: "Average API response latency threshold.",
-        calculatedAt: timestamp
-      }
-    );
+    if (currentUptime != null) {
+      vector.infrastructure["overallSystemUptimePercent"] = currentUptime;
+      descriptors.push(
+        {
+          key: "inf_uptime",
+          name: "System Availability (Uptime)",
+          category: "INFRASTRUCTURE",
+          value: currentUptime,
+          unit: "%",
+          baseline: uptimeStats.mean,
+          zScore: uptimeStats.zScore,
+          volatility: uptimeStats.volatility,
+          trendDirection: currentUptime < 99.5 ? "FALLING" : "STABLE",
+          description: "Platform system availability percentage.",
+          calculatedAt: timestamp
+        }
+      );
+    }
+    if (avgLatency != null) {
+      vector.infrastructure["apiResponseTimeAvgMs"] = avgLatency;
+      descriptors.push(
+        {
+          key: "inf_latency_avg",
+          name: "Average API Response Latency",
+          category: "INFRASTRUCTURE",
+          value: avgLatency,
+          unit: "ms",
+          baseline: 120,
+          zScore: avgLatency > 200 ? 2.2 : 0,
+          volatility: 0.08,
+          trendDirection: avgLatency > 200 ? "RISING" : "STABLE",
+          description: "Average API response latency threshold.",
+          calculatedAt: timestamp
+        }
+      );
+    }
+    if (errorRate != null) {
+      vector.infrastructure["errorRatePercent"] = errorRate;
+    }
 
     // 4. Security Features
+    // NULLABLE: DULU `codeTestCoveragePercent || 90` — 90% karangan saat
+    // belum terukur. Jumlah vuln hanya dihitung bila minimal satu
+    // tingkat terukur; bila semuanya null, deskriptor dilewati (0 vuln
+    // tanpa sumber = klaim "aman" yang tak berdasar).
     const vulnObj = currentState.engineering?.health?.securityVulnerabilitiesCount;
-    const vulns = (vulnObj?.critical || 0) + (vulnObj?.high || 0);
+    const vulnMeasured =
+      vulnObj?.critical ?? vulnObj?.high ?? vulnObj?.medium ?? vulnObj?.low;
+    const vulns = vulnMeasured == null
+      ? null
+      : (vulnObj?.critical ?? 0) + (vulnObj?.high ?? 0);
+    const coverage = currentState.engineering?.health?.codeTestCoveragePercent ?? null;
 
-    vector.security["unresolvedVulnerabilitiesCount"] = vulns;
-    vector.security["codeTestCoveragePercent"] = currentState.engineering?.health?.codeTestCoveragePercent || 90;
-
-    descriptors.push(
-      {
-        key: "sec_vulnerabilities",
-        name: "Critical & High Security Vulnerabilities",
-        category: "SECURITY",
-        value: vulns,
-        unit: "Vulnerabilities",
-        baseline: 0,
-        zScore: vulns > 0 ? 2.5 : 0,
-        volatility: 0.2,
-        trendDirection: vulns > 0 ? "RISING" : "STABLE",
-        description: "Count of unresolved critical/high security vulnerabilities.",
-        calculatedAt: timestamp
-      }
-    );
+    if (vulns != null) {
+      vector.security["unresolvedVulnerabilitiesCount"] = vulns;
+      descriptors.push(
+        {
+          key: "sec_vulnerabilities",
+          name: "Critical & High Security Vulnerabilities",
+          category: "SECURITY",
+          value: vulns,
+          unit: "Vulnerabilities",
+          baseline: 0,
+          zScore: vulns > 0 ? 2.5 : 0,
+          volatility: 0.2,
+          trendDirection: vulns > 0 ? "RISING" : "STABLE",
+          description: "Count of unresolved critical/high security vulnerabilities.",
+          calculatedAt: timestamp
+        }
+      );
+    }
+    if (coverage != null) {
+      vector.security["codeTestCoveragePercent"] = coverage;
+    }
 
     // 5. Product Features
-    const dau = currentState.product?.engagement?.dailyActiveUsersDAU || 0;
-    vector.product["dailyActiveUsersDAU"] = dau;
-    vector.product["monthlyActiveUsersMAU"] = currentState.product?.engagement?.monthlyActiveUsersMAU || 0;
-
-    descriptors.push(
-      {
-        key: "prd_dau",
-        name: "Daily Active Users (DAU)",
-        category: "PRODUCT",
-        value: dau,
-        unit: "Users",
-        baseline: dau,
-        zScore: 0,
-        volatility: 0.05,
-        trendDirection: "RISING",
-        description: "Daily unique active platform users.",
-        calculatedAt: timestamp
-      }
-    );
+    // NULLABLE: hanya besaran terukur yang masuk vector/deskriptor.
+    const dau = currentState.product?.engagement?.dailyActiveUsersDAU ?? null;
+    const mau = currentState.product?.engagement?.monthlyActiveUsersMAU ?? null;
+    if (dau != null) {
+      vector.product["dailyActiveUsersDAU"] = dau;
+      descriptors.push(
+        {
+          key: "prd_dau",
+          name: "Daily Active Users (DAU)",
+          category: "PRODUCT",
+          value: dau,
+          unit: "Users",
+          baseline: dau,
+          zScore: 0,
+          volatility: 0.05,
+          trendDirection: "RISING",
+          description: "Daily unique active platform users.",
+          calculatedAt: timestamp
+        }
+      );
+    }
+    if (mau != null) {
+      vector.product["monthlyActiveUsersMAU"] = mau;
+    }
 
     return { descriptors, vector };
   }

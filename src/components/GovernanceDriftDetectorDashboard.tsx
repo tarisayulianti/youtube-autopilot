@@ -81,12 +81,9 @@ export default function GovernanceDriftDetectorDashboard() {
       <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-900 pb-5">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="px-2.5 py-0.5 text-xs text-indigo-400 bg-indigo-950/60 border border-indigo-900 rounded font-mono font-bold uppercase tracking-widest animate-pulse">
-              Phase M.2 Active
-            </span>
-            <span className="px-2.5 py-0.5 text-xs text-emerald-400 bg-emerald-950/60 border border-emerald-900 rounded font-mono font-bold uppercase tracking-widest">
-              Stability Lock: ON
-            </span>
+            {/* HONESTY (Worker 7): badge "Phase M.2 Active" /
+              "Stability Lock: ON" dihapus — tidak ada sumber terukur
+              yang membuktikan fase maupun stability lock aktif. */}
             <span className="h-2.5 w-2.5 rounded-full bg-indigo-400 shadow-[0_0_8px_#818cf8]" />
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight text-white flex items-center gap-3">
@@ -162,8 +159,12 @@ export default function GovernanceDriftDetectorDashboard() {
             <span className="text-[10px] font-bold font-mono tracking-wider text-slate-400 uppercase">
               Coverage Density
             </span>
+            {/* HONESTY (butir 10): badge "EXCELLENT" DULU selalu tampil
+                tanpa melihat data. Sekarang hanya bila cakupan benar-benar
+                terukur (coveragePercentRaw != null) DAN >= 90% (batas
+                konvensi yang dinyatakan di sini). Tanpa pengukuran → "—". */}
             <span className="text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-900 px-1.5 py-0.5 rounded font-mono font-bold">
-              EXCELLENT
+              {coveragePercentRaw != null && coveragePercentRaw >= 90 ? 'EXCELLENT' : '—'}
             </span>
           </div>
           <div className="mt-4 flex items-end justify-between">
@@ -181,14 +182,17 @@ export default function GovernanceDriftDetectorDashboard() {
             <span className="text-[10px] font-bold font-mono tracking-wider text-slate-400 uppercase">
               Sandbox Quarantine
             </span>
+            {/* HONESTY (Worker 4b): badge "100% Safe" DULU hardcode —
+                laporan drift tidak membawa pengukuran keamanan/isolasi
+                sandbox apa pun. Tanpa sumber data → "—". */}
             <span className="text-[10px] bg-emerald-990 border border-emerald-900 px-1.5 py-0.5 rounded font-mono font-bold text-emerald-400 uppercase">
-              100% Safe
+              —
             </span>
           </div>
           <div className="mt-4 flex items-end justify-between">
             <div>
-              <span className="text-2xl font-black text-white tracking-tight">READ-ONLY</span>
-              <p className="text-[11px] text-slate-450 mt-1">Direct system triggers are isolated</p>
+              <span className="text-2xl font-black text-white tracking-tight">Belum terukur</span>
+              <p className="text-[11px] text-slate-450 mt-1">Status karantina sandbox tidak diukur dari data</p>
             </div>
             <ShieldCheck className="h-9 w-9 text-slate-705" />
           </div>

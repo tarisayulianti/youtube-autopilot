@@ -12,14 +12,58 @@ export interface SimulationParameters {
 export interface SimulationResult {
   parameters: SimulationParameters;
   simulatedState: EnterpriseSectorState;
-  netMarginChangeUSD: number;
-  unmetCapacityFTE: number;
-  governanceImpactScore: number; // 0 - 100
-  infrastructureHealthScore: number; // 0 - 100
+  // null = baseline belum terukur, simulasi tidak dapat dihitung.
+  netMarginChangeUSD: number | null;
+  unmetCapacityFTE: number | null;
+  governanceImpactScore: number | null; // 0 - 100
+  infrastructureHealthScore: number | null; // 0 - 100
 }
 
 export function runSimulation(params: SimulationParameters): SimulationResult {
   const current = getEnterpriseState();
+
+  // NULL-GUARD: tanpa baseline terukur, tidak ada simulasi yang bisa
+  // dihitung — kembalikan semua null (bukan NaN dari aritmetika null,
+  // bukan 0). Semua field baseline harus terukur; baseline datang dari
+  // satu sumber, jadi satu field null = seluruh baseline belum terukur.
+  const baselineMeasured =
+    current.revenueMonthlyUSD !== null &&
+    current.costsMonthlyUSD !== null &&
+    current.operationalFTEAllocated !== null &&
+    current.operationalFTEMax !== null &&
+    current.engineeringFTEAllocated !== null &&
+    current.engineeringFTEMax !== null &&
+    current.marketingFTEAllocated !== null &&
+    current.marketingFTEMax !== null &&
+    current.financeFTEAllocated !== null &&
+    current.financeFTEMax !== null &&
+    current.governanceScore !== null &&
+    current.infrastructureLatencyMS !== null &&
+    current.conversionRatePercent !== null;
+  if (!baselineMeasured) {
+    return {
+      parameters: params,
+      simulatedState: {
+        revenueMonthlyUSD: null,
+        costsMonthlyUSD: null,
+        operationalFTEAllocated: null,
+        operationalFTEMax: null,
+        engineeringFTEAllocated: null,
+        engineeringFTEMax: null,
+        marketingFTEAllocated: null,
+        marketingFTEMax: null,
+        financeFTEAllocated: null,
+        financeFTEMax: null,
+        governanceScore: null,
+        infrastructureLatencyMS: null,
+        conversionRatePercent: null
+      },
+      netMarginChangeUSD: null,
+      unmetCapacityFTE: null,
+      governanceImpactScore: null,
+      infrastructureHealthScore: null
+    };
+  }
 
   // Apply shocks and parameters
   const budgetMultiplier = 1 + (params.budgetAdjustmentPercent / 100);

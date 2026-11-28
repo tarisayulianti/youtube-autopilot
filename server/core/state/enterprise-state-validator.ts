@@ -125,54 +125,47 @@ export class EnterpriseStateValidator {
 
   /**
    * Asserts logical numerical boundaries on fields that are mathematically non-negative.
+   * Null = belum terukur, bukan pelanggaran — hanya nilai nyata yang diperiksa.
    */
   private static verifyNonNegativeFields(state: EnterpriseState, errors: string[]): void {
+    const check = (value: number | null | undefined, message: string) => {
+      if (value != null && value < 0) errors.push(message);
+    };
     // Finance bounds
-    if (state.finance?.revenue?.monthlyRecurringRevenueMRR < 0) {
-      errors.push("Finance integrity violation: MRR cannot be negative.");
-    }
-    if (state.finance?.cost?.customerAcquisitionCostCAC < 0) {
-      errors.push("Finance integrity violation: CAC cannot be negative.");
-    }
+    check(state.finance?.revenue?.monthlyRecurringRevenueMRR, "Finance integrity violation: MRR cannot be negative.");
+    check(state.finance?.cost?.customerAcquisitionCostCAC, "Finance integrity violation: CAC cannot be negative.");
 
     // Marketing channel counts
-    if (state.marketing?.channels?.youtubeSubscriberCount < 0) {
-      errors.push("Marketing integrity violation: YouTube subscriber count cannot be negative.");
-    }
-    if (state.marketing?.channels?.youtubeTotalViews30d < 0) {
-      errors.push("Marketing integrity violation: YouTube Views cannot be negative.");
-    }
+    check(state.marketing?.channels?.youtubeSubscriberCount, "Marketing integrity violation: YouTube subscriber count cannot be negative.");
+    check(state.marketing?.channels?.youtubeTotalViews30d, "Marketing integrity violation: YouTube Views cannot be negative.");
 
     // Infrastructure metrics
-    if (state.infrastructure?.availability?.apiResponseTimeAvgMs < 0) {
-      errors.push("Infrastructure integrity violation: API response latency cannot be negative.");
-    }
+    check(state.infrastructure?.availability?.apiResponseTimeAvgMs, "Infrastructure integrity violation: API response latency cannot be negative.");
 
     // Customer support counters
-    if (state.customers?.support?.openTicketsCount < 0) {
-      errors.push("Customer Support integrity violation: Open tickets count cannot be negative.");
-    }
+    check(state.customers?.support?.openTicketsCount, "Customer Support integrity violation: Open tickets count cannot be negative.");
   }
 
   /**
    * Verifies percentage domains remain inside [0, 100].
+   * Null = belum terukur, bukan pelanggaran.
    */
   private static verifyPercentageRanges(state: EnterpriseState, errors: string[]): void {
     // System uptime bound [0, 100]
     const uptime = state.infrastructure?.availability?.overallSystemUptimePercent;
-    if (uptime !== undefined && (uptime < 0 || uptime > 100)) {
+    if (uptime != null && (uptime < 0 || uptime > 100)) {
       errors.push(`Infrastructure value exception: Overall System Uptime (${uptime}%) is outside bounds [0-100].`);
     }
 
     // Bounce rate bound [0, 100]
     const bounce = state.marketing?.traffic?.averageBounceRatePercent;
-    if (bounce !== undefined && (bounce < 0 || bounce > 100)) {
+    if (bounce != null && (bounce < 0 || bounce > 100)) {
       errors.push(`Marketing value exception: Traffic Bounce Rate (${bounce}%) is outside bounds [0-100].`);
     }
 
     // Churn rate bounds
     const churn = state.customers?.retention?.customerChurnRateMonthlyPercent;
-    if (churn !== undefined && (churn < 0 || churn > 100)) {
+    if (churn != null && (churn < 0 || churn > 100)) {
       errors.push(`Customer Retention exception: Churn rate (${churn}%) is outside bounds [0-100].`);
     }
   }

@@ -6,9 +6,14 @@
 export interface SystemService {
   name: string;
   status: 'HEALTHY' | 'DEGRADED' | 'UNHEALTHY';
-  uptime: number; // Percentage, e.g., 99.99
-  latency: number; // ms
-  errorRate: number; // Percentage
+  // HONESTY (Worker 7): uptime tidak terukur dari probe nyata mana
+  // pun — dulu seed 99.85–100.0 karangan. null = belum terukur.
+  uptime: number | null; // Percentage, e.g., 99.99; null bila belum terukur
+  // HONESTY (Worker 4b): tidak ada probe live per-service — latency &
+  // errorRate tidak terukur dari sumber nyata, jadi null (bukan angka
+  // seed karangan). Konsumen wajib null-safe dan menampilkan "—".
+  latency: number | null; // ms, null bila belum terukur
+  errorRate: number | null; // Percentage, null bila belum terukur
   type: 'core' | 'ai' | 'data' | 'platform';
 }
 
@@ -48,10 +53,15 @@ export interface MaintenanceRecord {
 
 export interface CapacityMetric {
   resource: string;
-  currentUsage: number;
-  capacityLimit: number;
+  // HONESTY (Worker 4b): tidak ada deret waktu pemakaian nyata —
+  // currentUsage & forecastedExhaustionDays tidak terukur, jadi null.
+  // Konsumen wajib null-safe dan menampilkan "—".
+  currentUsage: number | null;
+  // HONESTY (Worker 7): kapasitas terdeklarasi tidak terverifikasi
+  // dari sumber nyata — dulu seed 120/512/50/50.0 karangan.
+  capacityLimit: number | null;
   unit: string;
-  forecastedExhaustionDays: number;
+  forecastedExhaustionDays: number | null;
 }
 
 export interface GlobalOpsAudit {
@@ -75,21 +85,24 @@ export class OperationsDatabase {
   }
 
   private seedDefaults() {
-    // Core Services Seed
+    // Core Services Seed — HONESTY (Worker 7): latency & errorRate
+    // sudah null (Worker 4b); uptime DULU seed karangan 99.85–100.0
+    // tanpa probe — kini null juga. Status dipertahankan apa adanya
+    // (di luar mandat butir ini).
     const coreServices: SystemService[] = [
-      { name: "API Platform", status: "HEALTHY", uptime: 99.998, latency: 12, errorRate: 0.01, type: "core" },
-      { name: "Cloud Platform", status: "HEALTHY", uptime: 99.995, latency: 45, errorRate: 0.02, type: "core" },
-      { name: "Identity Platform", status: "HEALTHY", uptime: 100.0, latency: 8, errorRate: 0.00, type: "platform" },
-      { name: "Billing Platform", status: "HEALTHY", uptime: 99.990, latency: 68, errorRate: 0.05, type: "platform" },
-      { name: "Customer Portal", status: "HEALTHY", uptime: 99.950, latency: 120, errorRate: 0.08, type: "platform" },
-      { name: "Admin Platform", status: "HEALTHY", uptime: 99.990, latency: 140, errorRate: 0.05, type: "platform" },
-      { name: "Developer Platform", status: "HEALTHY", uptime: 99.970, latency: 85, errorRate: 0.06, type: "platform" },
-      { name: "Company Brain", status: "HEALTHY", uptime: 99.950, latency: 850, errorRate: 0.12, type: "ai" },
-      { name: "Knowledge Graph", status: "HEALTHY", uptime: 99.980, latency: 210, errorRate: 0.04, type: "ai" },
-      { name: "Research Engine", status: "HEALTHY", uptime: 99.850, latency: 1420, errorRate: 0.35, type: "ai" },
-      { name: "Workflow Engine", status: "HEALTHY", uptime: 99.992, latency: 18, errorRate: 0.03, type: "core" },
-      { name: "Execution Engine", status: "HEALTHY", uptime: 99.994, latency: 24, errorRate: 0.02, type: "core" },
-      { name: "Planning Engine", status: "HEALTHY", uptime: 99.980, latency: 450, errorRate: 0.07, type: "ai" }
+      { name: "API Platform", status: "HEALTHY", uptime: null, latency: null, errorRate: null, type: "core" },
+      { name: "Cloud Platform", status: "HEALTHY", uptime: null, latency: null, errorRate: null, type: "core" },
+      { name: "Identity Platform", status: "HEALTHY", uptime: null, latency: null, errorRate: null, type: "platform" },
+      { name: "Billing Platform", status: "HEALTHY", uptime: null, latency: null, errorRate: null, type: "platform" },
+      { name: "Customer Portal", status: "HEALTHY", uptime: null, latency: null, errorRate: null, type: "platform" },
+      { name: "Admin Platform", status: "HEALTHY", uptime: null, latency: null, errorRate: null, type: "platform" },
+      { name: "Developer Platform", status: "HEALTHY", uptime: null, latency: null, errorRate: null, type: "platform" },
+      { name: "Company Brain", status: "HEALTHY", uptime: null, latency: null, errorRate: null, type: "ai" },
+      { name: "Knowledge Graph", status: "HEALTHY", uptime: null, latency: null, errorRate: null, type: "ai" },
+      { name: "Research Engine", status: "HEALTHY", uptime: null, latency: null, errorRate: null, type: "ai" },
+      { name: "Workflow Engine", status: "HEALTHY", uptime: null, latency: null, errorRate: null, type: "core" },
+      { name: "Execution Engine", status: "HEALTHY", uptime: null, latency: null, errorRate: null, type: "core" },
+      { name: "Planning Engine", status: "HEALTHY", uptime: null, latency: null, errorRate: null, type: "ai" }
     ];
 
     coreServices.forEach(s => this.services.set(s.name, s));
@@ -150,12 +163,14 @@ export class OperationsDatabase {
       }
     ];
 
-    // Seed Capacity Metrics
+    // Seed Capacity Metrics — HONESTY (Worker 7): capacityLimit DULU
+    // angka karangan (120/512/50/50.0) tanpa sumber verifikasi — kini
+    // null. currentUsage & forecastedExhaustionDays sudah null (Worker 4b).
     this.capacityMetrics = [
-      { resource: "SaaS Compute CPU Core Pool", currentUsage: 48, capacityLimit: 120, unit: "Cores", forecastedExhaustionDays: 142 },
-      { resource: "Multi-Region Memory Store", currentUsage: 210, capacityLimit: 512, unit: "GB", forecastedExhaustionDays: 180 },
-      { resource: "Enterprise Persistent Volume Store", currentUsage: 14.2, capacityLimit: 50, unit: "TB", forecastedExhaustionDays: 95 },
-      { resource: "Gemini Model Token Daily Quota", currentUsage: 18.4, capacityLimit: 50.0, unit: "M Tokens", forecastedExhaustionDays: 42 }
+      { resource: "SaaS Compute CPU Core Pool", currentUsage: null, capacityLimit: null, unit: "Cores", forecastedExhaustionDays: null },
+      { resource: "Multi-Region Memory Store", currentUsage: null, capacityLimit: null, unit: "GB", forecastedExhaustionDays: null },
+      { resource: "Enterprise Persistent Volume Store", currentUsage: null, capacityLimit: null, unit: "TB", forecastedExhaustionDays: null },
+      { resource: "Gemini Model Token Daily Quota", currentUsage: null, capacityLimit: null, unit: "M Tokens", forecastedExhaustionDays: null }
     ];
 
     // Audit logs

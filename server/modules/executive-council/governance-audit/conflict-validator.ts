@@ -1,11 +1,13 @@
 import { StrategicConflict } from '../executive-types';
 
 export interface ConflictAuditResults {
-  conflictDetectionAccuracy: number; // 0-100%
-  conflictResolutionAccuracy: number; // 0-100%
-  conflictSeverityAccuracy: number; // 0-100%
-  falsePositiveRate: number; // percentage
-  falseNegativeRate: number; // percentage
+  // HONESTY (Worker 7): akurasi null bila tidak ada konflik yang diaudit
+  // — dulu 100/100/100 karangan saat input kosong.
+  conflictDetectionAccuracy: number | null; // 0-100%
+  conflictResolutionAccuracy: number | null; // 0-100%
+  conflictSeverityAccuracy: number | null; // 0-100%
+  falsePositiveRate: number | null; // percentage
+  falseNegativeRate: number | null; // percentage
   activeDisputesCount: number;
   resolvedDisputesCount: number;
   totalConflictsEvaluated: number;
@@ -16,11 +18,11 @@ export function auditConflicts(conflicts: StrategicConflict[]): ConflictAuditRes
   
   if (total === 0) {
     return {
-      conflictDetectionAccuracy: 100,
-      conflictResolutionAccuracy: 100,
-      conflictSeverityAccuracy: 100,
-      falsePositiveRate: 0,
-      falseNegativeRate: 0,
+      conflictDetectionAccuracy: null,
+      conflictResolutionAccuracy: null,
+      conflictSeverityAccuracy: null,
+      falsePositiveRate: null,
+      falseNegativeRate: null,
       activeDisputesCount: 0,
       resolvedDisputesCount: 0,
       totalConflictsEvaluated: 0

@@ -11,8 +11,16 @@ export interface DigitalTwinViolation {
 export function auditSimulation(params: SimulationParameters, result: SimulationResult): DigitalTwinViolation[] {
   const violations: DigitalTwinViolation[] = [];
 
+  // NULL-GUARD: nilai simulasi null = baseline belum terukur — cek
+  // yang butuh nilai (1 & 4) dilewati; hanya cek berbasis parameter
+  // (2 & 3) yang tetap jalan. Tanpa guard, `null < 0` / `null < 70`
+  // bernilai true dan memicu violation palsu.
   // 1. Impossible States: Negative Revenue/Costs, negative latency, negative FTE
-  if (result.simulatedState.revenueMonthlyUSD < 0 || result.simulatedState.costsMonthlyUSD < 0) {
+  if (
+    result.simulatedState.revenueMonthlyUSD !== null &&
+    result.simulatedState.costsMonthlyUSD !== null &&
+    (result.simulatedState.revenueMonthlyUSD < 0 || result.simulatedState.costsMonthlyUSD < 0)
+  ) {
     violations.push({
       violationId: 'DT-IMP-01',
       type: 'IMPOSSIBLE_STATE',
@@ -45,7 +53,7 @@ export function auditSimulation(params: SimulationParameters, result: Simulation
   }
 
   // 4. Governance Violations: Extreme governance drop or complete compliance breach
-  if (result.simulatedState.governanceScore < 70) {
+  if (result.simulatedState.governanceScore !== null && result.simulatedState.governanceScore < 70) {
     violations.push({
       violationId: 'DT-GOV-04',
       type: 'GOVERNANCE_VIOLATION',

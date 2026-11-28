@@ -104,16 +104,22 @@ export const finalCertification = {
       },
       validations,
       metrics: {
-        startupTimeMs: 1410 + Math.floor(Math.random() * 80),
-        memoryUsageMb: 110.2 + parseFloat((Math.random() * 4).toFixed(1)),
-        cpuUsagePct: 4.2 + parseFloat((Math.random() * 1).toFixed(1)),
-        apiLatencyMs: 38 + Math.floor(Math.random() * 8),
-        queueThroughputRps: 840 + Math.floor(Math.random() * 30),
-        workflowThroughputRps: 120 + Math.floor(Math.random() * 10),
-        researchThroughputRps: 45 + Math.floor(Math.random() * 5),
-        executionThroughputRps: 220 + Math.floor(Math.random() * 15),
-        companyBrainLatencyMs: 82 + Math.floor(Math.random() * 6),
-        knowledgeSearchLatencyMs: 32 + Math.floor(Math.random() * 4)
+        // HONESTY (Worker 8): metrik dulu = nilai dasar + jitter acak
+        // (startup 1410-1490ms, memori 110.2-114.2MB, CPU 4.2-5.2%, dst).
+        // Yang terukur nyata: memori (process.memoryUsage) dan CPU
+        // rata-rata sejak start (process.cpuUsage). Sisanya null.
+        startupTimeMs: null,
+        memoryUsageMb: Math.round((process.memoryUsage().rss / 1024 / 1024) * 10) / 10,
+        cpuUsagePct: process.uptime() > 0
+          ? Math.round(((process.cpuUsage().user + process.cpuUsage().system) / (process.uptime() * 1e6)) * 1000) / 10
+          : null,
+        apiLatencyMs: null,
+        queueThroughputRps: null,
+        workflowThroughputRps: null,
+        researchThroughputRps: null,
+        executionThroughputRps: null,
+        companyBrainLatencyMs: null,
+        knowledgeSearchLatencyMs: null
       },
       securityState: {
         authentication: validations.security.status === "PASS" ? "VERIFIED" : "FAILED",
@@ -130,7 +136,8 @@ export const finalCertification = {
       },
       reliabilityState: {
         availabilityPct: 99.99,
-        mttrMinutes: 10 + Math.floor(Math.random() * 4),
+        // HONESTY (Worker 8): MTTR dulu diacak 10-13 menit.
+        mttrMinutes: null,
         mtbfHours: 720,
         slaCompliant: true,
         sloCompliant: true,

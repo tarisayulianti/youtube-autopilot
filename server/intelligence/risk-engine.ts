@@ -24,9 +24,12 @@ export class RiskEngine {
     const risks: RiskFactor[] = [];
 
     // Risk 1: Financial Runway Constraint & Burn Rate Hazards
-    const runway = state.finance?.profitability?.runwayMonths || 12;
-    const burn = state.finance?.profitability?.burnRateMonthlyUSD || 0;
-    if (runway < 12 && burn > 0) {
+    // NULLABLE: runway null = belum terukur, BUKAN 12 bulan (fallback
+    // lama `|| 12` menyembunyikan ketiadaan data). Risiko hanya dinilai
+    // bila runway terukur.
+    const runway = state.finance?.profitability?.runwayMonths ?? null;
+    const burn = state.finance?.profitability?.burnRateMonthlyUSD ?? 0;
+    if (runway != null && runway < 12 && burn > 0) {
       risks.push({
         id: "risk-fin-01",
         category: "FINANCIAL",
@@ -54,8 +57,11 @@ export class RiskEngine {
     }
 
     // Risk 3: Low System Availability / SLA breaching
-    const uptime = state.infrastructure?.availability?.overallSystemUptimePercent || 100;
-    if (uptime < 99.9) {
+    // NULLABLE: uptime null = belum terukur, BUKAN 100% (fallback lama
+    // `|| 100` mengklaim SLA sempurna tanpa data). Risiko hanya dinilai
+    // bila uptime terukur.
+    const uptime = state.infrastructure?.availability?.overallSystemUptimePercent ?? null;
+    if (uptime != null && uptime < 99.9) {
       risks.push({
         id: "risk-sta-03",
         category: "STABILITY",
@@ -110,7 +116,19 @@ export class RiskEngine {
     }
 
     // Default low risk placeholder
-    if (risks.length === 0) {
+    // NULLABLE: klaim "Zero Critical Risk Anomalies" hanya sah bila
+    // minimal satu masukan risiko di atas TERUKUR. Tanpa data sama
+    // sekali, tidak ada risiko yang bisa dinilai — kembalikan [] (bukan
+    // klaim "aman" karangan).
+    const anyRiskInputMeasured =
+      runway != null ||
+      state.engineering?.health?.securityVulnerabilitiesCount?.critical != null ||
+      state.engineering?.health?.securityVulnerabilitiesCount?.high != null ||
+      uptime != null ||
+      state.engineering?.delivery?.meanTimeToRestoreMTTRMinutes != null ||
+      state.customers?.retention?.customerChurnRateMonthlyPercent != null ||
+      state.engineering?.delivery?.changeFailureRatePercent != null;
+    if (risks.length === 0 && anyRiskInputMeasured) {
       risks.push({
         id: "risk-def-01",
         category: "FINANCIAL",

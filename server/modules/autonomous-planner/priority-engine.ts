@@ -7,8 +7,11 @@ export function calculatePriorityScore(
   expectedImpact: number,       // 0 - 100
   confidence: number,           // 0 - 100
   strategicAlignment: number,   // 0 - 100
-  resourceEfficiency: number    // 0 - 100
-): number {
+  resourceEfficiency: number | null    // 0 - 100, null bila belum terukur
+): number | null {
+  // HONESTY (Worker 8): tanpa efisiensi sumber daya yang terukur, skor
+  // prioritas tidak bisa dihitung — kembalikan null, jangan asumsikan 85.
+  if (resourceEfficiency === null) return null;
   // Multiply values together as requested
   const rawProduct = (expectedImpact / 100) * (confidence / 100) * (strategicAlignment / 100) * (resourceEfficiency / 100);
   

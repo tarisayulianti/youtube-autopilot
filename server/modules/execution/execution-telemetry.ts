@@ -13,12 +13,11 @@ export class ExecutionTelemetry {
   public static gatherResourceTelemetry() {
     const balancerLoads = ExecutionBalancer.balanceSystemLoad();
     
-    // Increment total consumed AI tokens slowly
-    const incrementalTokens = Math.floor(Math.random() * 80) + 20;
-
+    // HONESTY (Worker 8): total token AI dulu ditambah acak 20-100 tiap
+    // pengumpulan telemetri tanpa pemakaian nyata. Token hanya bertambah
+    // bila ada pemakaian AI yang tercatat; di sini tidak ditambah.
     execDb.metrics.cpuCostPercent = balancerLoads.cpu;
     execDb.metrics.memoryCostMb = balancerLoads.memory;
-    execDb.metrics.aiTokenCost += incrementalTokens;
 
     // Recalculate dynamic execution scores
     const activeSessions = Array.from(execDb.sessions.values());

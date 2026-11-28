@@ -37,10 +37,8 @@ export class AgentSupervisor {
     const agents = AgentRegistry.listAgents();
     
     agents.forEach(agent => {
-      // Simulate micro load-ticks
-      if (agent.status !== "PAUSED" && agent.status !== "FAILED") {
-        agent.load = Math.max(5, Math.min(95, Math.floor(agent.load + (Math.random() * 8 - 4))));
-      }
+      // HONESTY (Worker 8): load dulu digoyang acak tiap siklus supervisi
+      // (Math.random * 8 - 4) tanpa pengukuran nyata — dihapus.
 
       // Check for hypothetical simulated failures
       if (agent.health === "CRITICAL" && agent.status !== "FAILED" && agent.status !== "RECOVERING") {

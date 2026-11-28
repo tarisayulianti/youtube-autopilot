@@ -10,11 +10,13 @@ export interface AutonomyReadinessMetric {
 }
 
 export interface AutonomyReadinessReport {
-  integrationCompleteness: number; // 0-100
-  dependencyStability: number; // 0-100
-  certificationIntegrity: number; // 0-100
-  operationalCoverage: number; // 0-100
-  governanceConsistency: number; // 0-100
+  // HONESTY (Worker 7): kelima dimensi null bila tidak ada sertifikasi
+  // tersimpan — dulu 95/96/100/92/94 hardcode dari nol data.
+  integrationCompleteness: number | null; // 0-100
+  dependencyStability: number | null; // 0-100
+  certificationIntegrity: number | null; // 0-100
+  operationalCoverage: number | null; // 0-100
+  governanceConsistency: number | null; // 0-100
   hasCertificationFailures: boolean;
   computedAutonomyLevel: string;
   autonomyStatusBadge: string;
@@ -23,69 +25,75 @@ export interface AutonomyReadinessReport {
 
 export function auditAutonomyReadiness(): AutonomyReadinessReport {
   let hasFailures = false;
-  let certScore = 93;
   let failuresCount = 0;
 
+  let latest: ReturnType<typeof getCertificationDB>["ceo_certifications"][number] | undefined;
   try {
     const certDb = getCertificationDB();
-    // Re-evaluate current active metrics to confirm if there are failures
-    const defaultMetrics = {
-      dataIntegrity: 92,
-      memoryQuality: 92,
-      brainIntelligence: 94,
-      knowledgeReliability: 93,
-      twinAccuracy: 95,
-      simulationScore: 92,
-      executionReadiness: 94,
-      ceoReadiness: 96,
-      realityValidation: 93,
-      causalIntelligence: 95,
-      autonomousPlanning: 94,
-      executiveGovernance: 95,
-      strategicDoctrine: 96,
-      strategicPolicy: 95,
-      strategicPortfolio: 94
+    if (certDb && certDb.ceo_certifications && certDb.ceo_certifications.length > 0) {
+      latest = certDb.ceo_certifications[0];
+    }
+  } catch (err) {
+    console.warn("Failed to check actual certification failures inside autonomy audit", err);
+  }
+
+  // HONESTY (Worker 7): tanpa satu pun sertifikasi tersimpan, tidak ada
+  // metrik yang bisa dinilai — semua dimensi null dan level "BELUM
+  // TERUKUR". Dulu fungsi ini memakai metrik default 92–96 sehingga dari
+  // nol data pun keluar LEVEL 4 ("All Category O checklist conditions
+  // passed") — klaim kesiapan otonomi dari ketiadaan data.
+  if (!latest || !latest.metrics) {
+    return {
+      integrationCompleteness: null,
+      dependencyStability: null,
+      certificationIntegrity: null,
+      operationalCoverage: null,
+      governanceConsistency: null,
+      hasCertificationFailures: false,
+      computedAutonomyLevel: "BELUM TERUKUR",
+      autonomyStatusBadge: "BELUM TERUKUR — TIDAK ADA DATA SERTIFIKASI",
+      reason: "Belum ada data sertifikasi tersimpan, sehingga kesiapan otonomi belum dapat dinilai. Jalankan audit sertifikasi terlebih dahulu."
+    };
+  }
+
+  try {
+    // Hanya metrik dari sertifikasi nyata yang dipakai — tanpa default.
+    const activeMetrics = {
+      dataIntegrity: latest.metrics.dataIntegrity,
+      memoryQuality: latest.metrics.memoryQuality,
+      brainIntelligence: latest.metrics.brainIntelligence,
+      knowledgeReliability: latest.metrics.knowledgeReliability,
+      twinAccuracy: latest.metrics.twinAccuracy,
+      simulationScore: latest.metrics.simulationScore,
+      executionReadiness: latest.metrics.executionReadiness,
+      ceoReadiness: latest.metrics.ceoReadiness,
+      realityValidation: latest.metrics.realityValidation,
+      causalIntelligence: latest.metrics.causalIntelligence,
+      autonomousPlanning: latest.metrics.autonomousPlanning,
+      executiveGovernance: latest.metrics.executiveGovernance,
+      strategicDoctrine: latest.metrics.strategicDoctrine,
+      strategicPolicy: latest.metrics.strategicPolicy,
+      strategicPortfolio: latest.metrics.strategicPortfolio
     };
 
-    // Grab metrics from latest certification run
-    let activeMetrics = { ...defaultMetrics };
-    if (certDb && certDb.ceo_certifications && certDb.ceo_certifications.length > 0) {
-      const latest = certDb.ceo_certifications[0];
-      if (latest && latest.metrics) {
-        activeMetrics = {
-          dataIntegrity: latest.metrics.dataIntegrity ?? activeMetrics.dataIntegrity,
-          memoryQuality: latest.metrics.memoryQuality ?? activeMetrics.memoryQuality,
-          brainIntelligence: latest.metrics.brainIntelligence ?? activeMetrics.brainIntelligence,
-          knowledgeReliability: latest.metrics.knowledgeReliability ?? activeMetrics.knowledgeReliability,
-          twinAccuracy: latest.metrics.twinAccuracy ?? activeMetrics.twinAccuracy,
-          simulationScore: latest.metrics.simulationScore ?? activeMetrics.simulationScore,
-          executionReadiness: latest.metrics.executionReadiness ?? activeMetrics.executionReadiness,
-          ceoReadiness: latest.metrics.ceoReadiness ?? activeMetrics.ceoReadiness,
-          realityValidation: latest.metrics.realityValidation ?? activeMetrics.realityValidation,
-          causalIntelligence: latest.metrics.causalIntelligence ?? activeMetrics.causalIntelligence,
-          autonomousPlanning: latest.metrics.autonomousPlanning ?? activeMetrics.autonomousPlanning,
-          executiveGovernance: latest.metrics.executiveGovernance ?? activeMetrics.executiveGovernance,
-          strategicDoctrine: latest.metrics.strategicDoctrine ?? activeMetrics.strategicDoctrine,
-          strategicPolicy: latest.metrics.strategicPolicy ?? activeMetrics.strategicPolicy,
-          strategicPortfolio: latest.metrics.strategicPortfolio ?? activeMetrics.strategicPortfolio
-        };
-      }
-    }
-
     const currentReport = evaluateCertification(activeMetrics);
-    certScore = currentReport.overallScore;
     failuresCount = currentReport.failures.length;
     hasFailures = failuresCount > 0;
   } catch (err) {
     console.warn("Failed to check actual certification failures inside autonomy audit", err);
   }
 
-  // Dimension Calculations
-  const integrationCompleteness = 95; // 14 out of 15 modules are 100% active
-  const dependencyStability = 96;     // clear non-cyclic structure
-  const certificationIntegrity = hasFailures ? 80 : 100;
-  const operationalCoverage = 92;     // high analytical tracking
-  const governanceConsistency = 94;   // consensus is solid
+  // HONESTY (Worker 8): tidak ada pengukuran nyata per dimensi —
+  // dulu 95/96/92/94 hardcode sebagai konstanta saat sertifikasi ada
+  // (dan 80/100 untuk certificationIntegrity). Semua null sampai ada
+  // sumber pengukuran per dimensi. Level otonomi di bawah tetap
+  // diturunkan dari hasil sertifikasi nyata (ada/tidak ada failure),
+  // bukan dari konstanta ini.
+  const integrationCompleteness: number | null = null;
+  const dependencyStability: number | null = null;
+  const certificationIntegrity: number | null = null;
+  const operationalCoverage: number | null = null;
+  const governanceConsistency: number | null = null;
 
   // SINGLE SOURCE OF TRUTH RECONCILIATION:
   // "Jika Certification Engine masih gagal, status badge harus tetap LEVEL 3."

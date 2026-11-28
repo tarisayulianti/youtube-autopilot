@@ -14,10 +14,14 @@ export interface StepExecutionResult {
 export function executeSimulationSteps(): StepExecutionResult[] {
   const states = emulateSystemStates();
   return states.map((state, index) => {
-    // Inject deterministic simulated step behavior
+    // HONESTY (Worker 8): CPU/memori dulu diacak (40-75% / 150-350MB).
+    // Kini nilai nyata dari proses: CPU rata-rata sejak start dan RSS.
     const baseLatency = state.lastExecutionTimeMs;
-    const cpuUtilizationPercent = Math.round(40 + Math.random() * 35);
-    const memoryCommittedMb = Math.round(150 + Math.random() * 200);
+    const cpuTimes = process.cpuUsage();
+    const cpuUtilizationPercent = process.uptime() > 0
+      ? Math.round(((cpuTimes.user + cpuTimes.system) / (process.uptime() * 1e6)) * 100)
+      : 0;
+    const memoryCommittedMb = Math.round(process.memoryUsage().rss / 1024 / 1024);
     
     let executionStatus: 'SUCCESS' | 'WARNING' | 'FAILED' = 'SUCCESS';
     const systemAdvisoryAlerts: string[] = [];

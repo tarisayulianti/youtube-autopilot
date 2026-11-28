@@ -38,10 +38,12 @@ export class OpportunityEngine {
     }
 
     // Opportunity 2: High Customer LTV to CAC leverage ratio
-    const ltv = state.customers?.retention?.customerLifetimeValueLTVUSD || 0;
-    const cac = state.finance?.cost?.customerAcquisitionCostCAC || state.customers?.retention?.customerLifetimeValueLTVUSD / 4 || 1;
-    const ltvCacRatio = cac > 0 ? ltv / cac : 0;
-    if (ltvCacRatio > 3) {
+    // NULLABLE: DULU CAC fallback `LTV / 4` — CAC karangan dari LTV.
+    // Rasio hanya dinilai bila LTV DAN CAC keduanya terukur.
+    const ltv = state.customers?.retention?.customerLifetimeValueLTVUSD ?? null;
+    const cac = state.finance?.cost?.customerAcquisitionCostCAC ?? null;
+    const ltvCacRatio = ltv != null && cac != null && cac > 0 ? ltv / cac : 0;
+    if (ltv != null && cac != null && ltvCacRatio > 3) {
       opportunities.push({
         id: "opp-rev-02",
         category: "REVENUE",
@@ -98,7 +100,18 @@ export class OpportunityEngine {
     }
 
     // Default opportunity when none match
-    if (opportunities.length === 0) {
+    // NULLABLE: placeholder "Standard Operational Tuning" hanya sah bila
+    // minimal satu masukan opportunity di atas TERUKUR. Tanpa data sama
+    // sekali, kembalikan [] — bukan peluang karangan (impact 30,
+    // confidence 90) dari nol data.
+    const anyOpportunityInputMeasured =
+      state.infrastructure?.cost?.idleResourceWastedSpendUSD != null ||
+      state.customers?.retention?.customerLifetimeValueLTVUSD != null ||
+      state.finance?.cost?.customerAcquisitionCostCAC != null ||
+      state.marketing?.channels?.youtubeTotalViews30d != null ||
+      state.google?.drive?.storageQuotaBytes != null ||
+      state.customers?.satisfaction?.netPromoterScoreNPS != null;
+    if (opportunities.length === 0 && anyOpportunityInputMeasured) {
       opportunities.push({
         id: "opp-def-01",
         category: "OPERATIONS",

@@ -7,10 +7,13 @@ import { traceKnowledgeLineage } from './knowledge-lineage-engine.js';
 
 export interface CategoryPAuditReport {
   timestamp: string;
-  memoryCompleteness: number; // A
-  memoryIntegrity: number;    // B
-  knowledgeReliability: number; // C
-  institutionalLearning: number; // D
+  memoryCompleteness: number | null; // A
+  memoryIntegrity: number | null;    // B
+  // K4 follow-up — null = belum terukur (bukan 0 / bukan gagal):
+  // knowledgeReliability null bila KB kosong; institutionalLearning
+  // null bila tidak ada data pembelajaran yang bisa dinilai.
+  knowledgeReliability: number | null; // C
+  institutionalLearning: number | null; // D
   lineageAdherence: number;
   driftIndex: number;
   isCertified: boolean;
@@ -32,27 +35,43 @@ export function runMemoryGovernanceAudit(): CategoryPAuditReport {
   const lineage = traceKnowledgeLineage();
 
   // Validate limits strictly against 90%
-  const memoryCompleteness = Math.round((integrity.decisionCaptureRate + integrity.outcomeCaptureRate + integrity.lessonGenerationRate) / 3);
+  // HONESTY (Worker 7): bila ada rate yang belum terukur, completeness
+  // juga belum terukur (dulu rata-rata dari 100/100/98 karangan = 99).
+  const memoryCompleteness: number | null =
+    integrity.decisionCaptureRate !== null && integrity.outcomeCaptureRate !== null && integrity.lessonGenerationRate !== null
+      ? Math.round((integrity.decisionCaptureRate + integrity.outcomeCaptureRate + integrity.lessonGenerationRate) / 3)
+      : null;
   const memoryIntegrityScore = integrity.overallIntegrityScore;
   const knowledgeReliabilityScore = reliability.overallReliabilityScore;
   const institutionalLearningScore = learning.overallLearningScore;
 
   const failures: string[] = [];
 
-  if (memoryCompleteness < 90) {
+  // NULL-GUARD (K4 follow-up): skor null = belum terukur, BUKAN di bawah
+  // ambang — `null < 90` bernilai true di JS dan akan mencatat failure
+  // palsu dari DB kosong. Skor yang belum terukur dilewati di sini;
+  // isCertified di bawah tetap false bila ada skor yang belum terukur
+  // (tidak bisa disertifikasi dari nol data), tanpa menuduhnya "gagal".
+  if (memoryCompleteness !== null && memoryCompleteness < 90) {
     failures.push(`Memory Completeness (${memoryCompleteness}%) is below Level 4 safety threshold of 90%.`);
   }
-  if (memoryIntegrityScore < 90) {
+  if (memoryIntegrityScore !== null && memoryIntegrityScore < 90) {
     failures.push(`Memory Integrity (${memoryIntegrityScore}%) falls beneath required 90% threshold.`);
   }
-  if (knowledgeReliabilityScore < 90) {
+  if (knowledgeReliabilityScore !== null && knowledgeReliabilityScore < 90) {
     failures.push(`Knowledge Reliability (${knowledgeReliabilityScore}%) fails to reach Level 4 baseline of 90%.`);
   }
-  if (institutionalLearningScore < 90) {
+  if (institutionalLearningScore !== null && institutionalLearningScore < 90) {
     failures.push(`Institutional Learning effectiveness score (${institutionalLearningScore}%) did not pass 90% lockout threshold.`);
   }
 
-  const isCertified = failures.length === 0;
+  // Sertifikasi butuh SEMUA skor terukur dan lolos: DB kosong (skor
+  // null) tidak boleh lolos sebagai "certified" hanya karena tidak ada
+  // failure yang tercatat.
+  const allScoresMeasured =
+    memoryCompleteness !== null && memoryIntegrityScore !== null &&
+    knowledgeReliabilityScore !== null && institutionalLearningScore !== null;
+  const isCertified = failures.length === 0 && allScoresMeasured;
   const lockoutActive = !isCertified;
 
   // Verify dynamic dependencies on external council subsystems

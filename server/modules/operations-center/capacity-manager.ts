@@ -1,6 +1,19 @@
 /**
  * SPRINT C9.9 — Enterprise Production Operations Center
  * Compute & Memory Infrastructure Capacity Forecasting Manager
+ *
+ * HONESTY: tidak ada sumber riwayat pemakaian nyata yang bisa dipakai
+ * untuk mensimulasikan pertumbuhan (tidak ada deret waktu pemakaian
+ * CPU/memori/kuota). DULU: simulateUsageGrowth() menaikkan currentUsage
+ * dan menggeser forecastedExhaustionDays dengan Math.random tiap
+ * dipanggil dari route capacity — pertumbuhan karangan yang menumpuk
+ * dan membuat kapasitas "habis" seolah-olah terukur. Sekarang: metode
+ * ini no-op (dipertahankan karena operations-routes memanggilnya) dan
+ * getCapacityState() mengembalikan nilai tersimpan apa adanya.
+ * CATATAN (Worker 4b): nilai tersimpan itu sendiri (currentUsage /
+ * forecastedExhaustionDays) kini null — seed karangan di operations-db.ts
+ * sudah dikosongkan. getCapacityState() mengembalikan null untuk kedua
+ * field itu sampai ada sumber pengukuran nyata.
  */
 
 import { operationsDb, CapacityMetric } from './operations-db';
@@ -11,15 +24,10 @@ export class CapacityManager {
   }
 
   public simulateUsageGrowth(): void {
-    const metrics = operationsDb.getCapacityMetrics();
-    metrics.forEach(m => {
-      // Simulate minor daily growth increment
-      const increment = parseFloat((Math.random() * 0.15).toFixed(2));
-      m.currentUsage = parseFloat(Math.min(m.capacityLimit, m.currentUsage + increment).toFixed(2));
-      // Readjust forecasted days slightly based on dynamic usage
-      const drift = Math.floor((Math.random() - 0.5) * 3);
-      m.forecastedExhaustionDays = Math.max(1, m.forecastedExhaustionDays + drift);
-    });
+    // No-op. Tanpa deret waktu pemakaian nyata, "simulasi pertumbuhan"
+    // apa pun hanya akan mengarang angka. Kapasitas dilaporkan apa adanya
+    // lewat getCapacityState() sampai ada sumber pengukuran nyata.
+    return;
   }
 }
 

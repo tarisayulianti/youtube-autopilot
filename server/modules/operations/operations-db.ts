@@ -11,7 +11,7 @@ export interface MaintenanceRecord {
   lastRun: string;
   nextRun: string;
   status: "COMPLETED" | "RUNNING" | "FAILED" | "SCHEDULED";
-  freedMb: number;
+  freedMb: number | null; // null bila ruang yang dibebaskan belum terukur
   details: string;
 }
 
@@ -55,12 +55,15 @@ export interface IncidentRecord {
 export interface CapacityForecast {
   metric: "DISK" | "RAM" | "STORAGE" | "DB_SIZE" | "LOG_SIZE" | "BANDWIDTH" | "AI_TOKENS";
   unit: string;
-  currentUsage: number;
-  forecast30d: number;
-  forecast90d: number;
-  forecast180d: number;
-  forecast365d: number;
-  exhaustionRisk: "NONE" | "LOW" | "MODERATE" | "HIGH";
+  // HONESTY (Worker 7): currentUsage, forecast 30/90/180/365d, dan
+  // exhaustionRisk dulu angka/label karangan tanpa deret waktu pemakaian
+  // nyata — semuanya null = belum terukur.
+  currentUsage: number | null;
+  forecast30d: number | null;
+  forecast90d: number | null;
+  forecast180d: number | null;
+  forecast365d: number | null;
+  exhaustionRisk: "NONE" | "LOW" | "MODERATE" | "HIGH" | null;
 }
 
 class OperationsDatabase {
@@ -200,36 +203,11 @@ class OperationsDatabase {
     ];
 
     this.capacityForecasts = [
-      {
-        metric: "DISK",
-        unit: "GB",
-        currentUsage: 14.8,
-        forecast30d: 18.2,
-        forecast90d: 24.5,
-        forecast180d: 38.0,
-        forecast365d: 65.0,
-        exhaustionRisk: "NONE"
-      },
-      {
-        metric: "RAM",
-        unit: "MB",
-        currentUsage: 1536,
-        forecast30d: 1800,
-        forecast90d: 2200,
-        forecast180d: 2800,
-        forecast365d: 3400,
-        exhaustionRisk: "LOW"
-      },
-      {
-        metric: "AI_TOKENS",
-        unit: "Tokens/Day",
-        currentUsage: 124000,
-        forecast30d: 150000,
-        forecast90d: 210000,
-        forecast180d: 350000,
-        forecast365d: 600000,
-        exhaustionRisk: "NONE"
-      }
+      // HONESTY (Worker 7): seed forecast karangan dikosongkan — lihat
+      // capacity-engine.ts; tanpa deret waktu pemakaian nyata, semua null.
+      { metric: "DISK", unit: "GB", currentUsage: null, forecast30d: null, forecast90d: null, forecast180d: null, forecast365d: null, exhaustionRisk: null },
+      { metric: "RAM", unit: "MB", currentUsage: null, forecast30d: null, forecast90d: null, forecast180d: null, forecast365d: null, exhaustionRisk: null },
+      { metric: "AI_TOKENS", unit: "Tokens/Day", currentUsage: null, forecast30d: null, forecast90d: null, forecast180d: null, forecast365d: null, exhaustionRisk: null }
     ];
 
     this.logConsoleEvent("SYSTEM_BOOT", "Autonomous Operations Ledger initialized.");

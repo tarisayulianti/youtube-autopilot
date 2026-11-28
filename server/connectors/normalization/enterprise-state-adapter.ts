@@ -2,6 +2,11 @@
  * @file enterprise-state-adapter.ts
  * @description Defines the canonical EnterpriseState structure and adapts normalized entities into it.
  * Provides backward compatibility transformations with the EnterpriseSectorState.
+ *
+ * NULLABLE: every measured magnitude is `number | null`. `null` means
+ * "no real data source has measured this yet" — it must NEVER be rendered
+ * or computed as if it were a measured 0. Consumers must treat null as
+ * "Belum ada data" (display "—"), not as zero.
  */
 
 import { StandardNormalizedEntity, EntityType } from "./entity-mapper";
@@ -9,168 +14,170 @@ import { EnterpriseSectorState } from "../../../server/modules/self-optimization
 
 // ============================================================================
 // CANONICAL TS SCHEMA DEFINITIONS AS PER THE ENTERPRISE STATE SPECIFICATION
+// Nullable magnitudes: `number | null` = unmeasured / no real source yet.
 // ============================================================================
 
 export interface FinanceMetrics {
   currency: "USD";
   revenue: {
-    totalGrossRevenueYTD: number;
-    monthlyRecurringRevenueMRR: number;
-    annualRecurringRevenueARR: number;
-    quarterlyTargetAchievementPercent: number;
-    yearOverYearGrowthPercent: number;
+    totalGrossRevenueYTD: number | null;
+    monthlyRecurringRevenueMRR: number | null;
+    annualRecurringRevenueARR: number | null;
+    quarterlyTargetAchievementPercent: number | null;
+    yearOverYearGrowthPercent: number | null;
   };
   cost: {
-    totalCostBasisYTD: number;
-    customerAcquisitionCostCAC: number;
-    costOfGoodsSoldCOGS: number;
-    overheadOperationalCost: number;
-    rAndDCostBasis: number;
-    marketingSpendMonthly: number;
+    totalCostBasisYTD: number | null;
+    customerAcquisitionCostCAC: number | null;
+    costOfGoodsSoldCOGS: number | null;
+    overheadOperationalCost: number | null;
+    rAndDCostBasis: number | null;
+    marketingSpendMonthly: number | null;
   };
   profitability: {
-    grossMarginPercent: number;
-    netProfitMarginPercent: number;
-    ebitdaUSD: number;
-    burnRateMonthlyUSD: number;
-    runwayMonths: number;
+    grossMarginPercent: number | null;
+    netProfitMarginPercent: number | null;
+    ebitdaUSD: number | null;
+    burnRateMonthlyUSD: number | null;
+    runwayMonths: number | null;
   };
 }
 
 export interface MarketingMetrics {
   traffic: {
-    monthlyActiveVisitors: number;
-    organicSearchSharePercent: number;
-    paidAdSharePercent: number;
-    referralTrafficSharePercent: number;
-    averageBounceRatePercent: number;
-    averageSessionDurationSeconds: number;
+    monthlyActiveVisitors: number | null;
+    organicSearchSharePercent: number | null;
+    paidAdSharePercent: number | null;
+    referralTrafficSharePercent: number | null;
+    averageBounceRatePercent: number | null;
+    averageSessionDurationSeconds: number | null;
   };
   channels: {
-    youtubeSubscriberCount: number;
-    youtubeTotalViews30d: number;
-    youtubeWatchTimeHours30d: number;
-    socialMediaFollowersCount: number;
-    newsletterSubscriberCount: number;
-    newsletterOpenRatePercent: number;
+    youtubeSubscriberCount: number | null;
+    youtubeTotalViews30d: number | null;
+    youtubeWatchTimeHours30d: number | null;
+    socialMediaFollowersCount: number | null;
+    newsletterSubscriberCount: number | null;
+    newsletterOpenRatePercent: number | null;
   };
   acquisition: {
-    leadConversionRatePercent: number;
-    costPerLeadUSD: number;
-    marketingQualifiedLeadsMQLs: number;
-    salesQualifiedLeadsSQLs: number;
+    leadConversionRatePercent: number | null;
+    costPerLeadUSD: number | null;
+    marketingQualifiedLeadsMQLs: number | null;
+    salesQualifiedLeadsSQLs: number | null;
   };
 }
 
 export interface SalesMetrics {
   pipeline: {
-    totalPipelineValueUSD: number;
-    weightedPipelineValueUSD: number;
-    averageSalesCycleDays: number;
-    winRatePercent: number;
-    averageDealSizeUSD: number;
+    totalPipelineValueUSD: number | null;
+    weightedPipelineValueUSD: number | null;
+    averageSalesCycleDays: number | null;
+    winRatePercent: number | null;
+    averageDealSizeUSD: number | null;
   };
   revenue: {
-    closedWonARRThisMonth: number;
-    newLogoCountThisMonth: number;
-    expansionRevenueThisMonthUSD: number;
-    contractionRevenueThisMonthUSD: number;
-    churnedRevenueThisMonthUSD: number;
+    closedWonARRThisMonth: number | null;
+    newLogoCountThisMonth: number | null;
+    expansionRevenueThisMonthUSD: number | null;
+    contractionRevenueThisMonthUSD: number | null;
+    churnedRevenueThisMonthUSD: number | null;
   };
 }
 
 export interface ProductMetrics {
   engagement: {
-    dailyActiveUsersDAU: number;
-    monthlyActiveUsersMAU: number;
-    dauToMauRatioPercent: number;
-    averageUserRetentionDay30Percent: number;
-    featureAdoptionRates: Record<string, number>;
+    dailyActiveUsersDAU: number | null;
+    monthlyActiveUsersMAU: number | null;
+    dauToMauRatioPercent: number | null;
+    averageUserRetentionDay30Percent: number | null;
+    featureAdoptionRates: Record<string, number | null>;
   };
   performance: {
-    applicationApdexScore: number;
-    crashFreeUsersPercent: number;
-    pageLoadTime95thPercentileSeconds: number;
+    applicationApdexScore: number | null;
+    crashFreeUsersPercent: number | null;
+    pageLoadTime95thPercentileSeconds: number | null;
   };
 }
 
 export interface EngineeringMetrics {
   delivery: {
-    deploymentFrequencyDaily: number;
-    leadTimeForChangesDays: number;
-    changeFailureRatePercent: number;
-    meanTimeToRestoreMTTRMinutes: number;
+    deploymentFrequencyDaily: number | null;
+    leadTimeForChangesDays: number | null;
+    changeFailureRatePercent: number | null;
+    meanTimeToRestoreMTTRMinutes: number | null;
   };
   activity: {
-    activePullRequestsCount: number;
-    mergedPullRequestsCount30d: number;
-    openIssuesCount: number;
-    averageCodeReviewTimeHours: number;
+    activePullRequestsCount: number | null;
+    mergedPullRequestsCount30d: number | null;
+    openIssuesCount: number | null;
+    averageCodeReviewTimeHours: number | null;
   };
   health: {
-    codeTestCoveragePercent: number;
-    technicalDebtBacklogRatioPercent: number;
+    codeTestCoveragePercent: number | null;
+    technicalDebtBacklogRatioPercent: number | null;
     securityVulnerabilitiesCount: {
-      critical: number;
-      high: number;
-      medium: number;
-      low: number;
+      critical: number | null;
+      high: number | null;
+      medium: number | null;
+      low: number | null;
     };
   };
 }
 
 export interface InfrastructureMetrics {
   availability: {
-    overallSystemUptimePercent: number;
-    apiResponseTimeAvgMs: number;
-    errorRate4xxAnd5xxPercent: number;
+    overallSystemUptimePercent: number | null;
+    apiResponseTimeAvgMs: number | null;
+    errorRate4xxAnd5xxPercent: number | null;
   };
   utilization: {
-    averageCpuUtilizationPercent: number;
-    averageMemoryUtilizationPercent: number;
-    diskSpaceUsedPercent: number;
-    networkBandwidthUsageGbps: number;
+    averageCpuUtilizationPercent: number | null;
+    averageMemoryUtilizationPercent: number | null;
+    diskSpaceUsedPercent: number | null;
+    networkBandwidthUsageGbps: number | null;
   };
   cost: {
-    cloudSpendCurrentMonthUSD: number;
-    forecastedCloudSpendUSD: number;
-    idleResourceWastedSpendUSD: number;
+    cloudSpendCurrentMonthUSD: number | null;
+    forecastedCloudSpendUSD: number | null;
+    idleResourceWastedSpendUSD: number | null;
   };
 }
 
 export interface CustomerMetrics {
   satisfaction: {
-    netPromoterScoreNPS: number;
-    customerSatisfactionScoreCSAT: number;
-    customerEffortScoreCES: number;
+    netPromoterScoreNPS: number | null;
+    customerSatisfactionScoreCSAT: number | null;
+    customerEffortScoreCES: number | null;
   };
   support: {
-    openTicketsCount: number;
-    averageFirstResponseTimeMinutes: number;
-    averageResolutionTimeMinutes: number;
-    escalationRatePercent: number;
+    openTicketsCount: number | null;
+    averageFirstResponseTimeMinutes: number | null;
+    averageResolutionTimeMinutes: number | null;
+    escalationRatePercent: number | null;
   };
   retention: {
-    customerChurnRateMonthlyPercent: number;
-    netRevenueRetentionNRRPercent: number;
-    grossRevenueRetentionGRRPercent: number;
-    customerLifetimeValueLTVUSD: number;
+    customerChurnRateMonthlyPercent: number | null;
+    netRevenueRetentionNRRPercent: number | null;
+    grossRevenueRetentionGRRPercent: number | null;
+    customerLifetimeValueLTVUSD: number | null;
   };
 }
 
 export interface GrowthMetrics {
   headcount: {
-    totalEmployees: number;
-    operationalFTEMax: number;
-    engineeringFTEMax: number;
-    marketingFTEMax: number;
-    financeFTEMax: number;
+    totalEmployees: number | null;
+    operationalFTEMax: number | null;
+    engineeringFTEMax: number | null;
+    marketingFTEMax: number | null;
+    financeFTEMax: number | null;
   };
 }
 
 export interface KPISuite {
-  globalUptimeTargetPercent: number;
-  customerSatisfactionTargetCSAT: number;
+  // Targets (bukan hasil ukur) — null sampai ada target yang ditetapkan nyata.
+  globalUptimeTargetPercent: number | null;
+  customerSatisfactionTargetCSAT: number | null;
 }
 
 export interface RiskFactor {
@@ -183,7 +190,7 @@ export interface RiskFactor {
 export interface OpportunityFactor {
   id: string;
   category: string;
-  impactScore: number;
+  impactScore: number | null;
   description: string;
 }
 
@@ -191,7 +198,7 @@ export interface AIInsight {
   id: string;
   summary: string;
   recommendation: string;
-  confidence: number;
+  confidence: number | null;
 }
 
 export interface StateMetadata {
@@ -211,19 +218,19 @@ export interface GoogleProfileState {
 }
 
 export interface GoogleDriveState {
-  storageQuotaBytes: number;
-  usedBytes: number;
-  totalFilesCount: number;
-  sharedFilesCount: number;
-  recentActivityCount: number;
+  storageQuotaBytes: number | null;
+  usedBytes: number | null;
+  totalFilesCount: number | null;
+  sharedFilesCount: number | null;
+  recentActivityCount: number | null;
   lastSyncedAt: string;
 }
 
 export interface GoogleCalendarState {
-  todayEventsCount: number;
-  upcomingMeetingsCount: number;
-  freeBusyBlocksCount: number;
-  totalCalendarsCount: number;
+  todayEventsCount: number | null;
+  upcomingMeetingsCount: number | null;
+  freeBusyBlocksCount: number | null;
+  totalCalendarsCount: number | null;
   workingHours?: {
     start: string;
     end: string;
@@ -231,19 +238,19 @@ export interface GoogleCalendarState {
 }
 
 export interface GoogleSheetsState {
-  spreadsheetCount: number;
-  ownedByMeCount: number;
-  sharedWithMeCount: number;
+  spreadsheetCount: number | null;
+  ownedByMeCount: number | null;
+  sharedWithMeCount: number | null;
   lastModifiedTimestamp?: string;
 }
 
 export interface GoogleGmailState {
-  inboxCount: number;
-  unreadCount: number;
-  sentCount: number;
-  draftsCount: number;
-  spamCount: number;
-  storageUsageBytes: number;
+  inboxCount: number | null;
+  unreadCount: number | null;
+  sentCount: number | null;
+  draftsCount: number | null;
+  spamCount: number | null;
+  storageUsageBytes: number | null;
 }
 
 export interface GoogleWorkspaceState {
@@ -257,7 +264,7 @@ export interface GoogleWorkspaceState {
 export interface EnterpriseState {
   stateId: string;
   timestamp: string;
-  globalHealthScore: number;
+  globalHealthScore: number | null;
   finance: FinanceMetrics;
   marketing: MarketingMetrics;
   sales: SalesMetrics;
@@ -273,46 +280,46 @@ export interface EnterpriseState {
   metadata: StateMetadata;
   google?: GoogleWorkspaceState;
   googleAnalytics4?: {
-    activeUsers: number;
-    bounceRate: number;
-    sessions: number;
-    pageViews: number;
-    conversions: number;
+    activeUsers: number | null;
+    bounceRate: number | null;
+    sessions: number | null;
+    pageViews: number | null;
+    conversions: number | null;
     lastSyncedAt: string;
   };
   googleSearchConsole?: {
-    clicks: number;
-    impressions: number;
-    averagePosition: number;
-    ctr: number;
+    clicks: number | null;
+    impressions: number | null;
+    averagePosition: number | null;
+    ctr: number | null;
     lastSyncedAt: string;
   };
   githubEnterprise?: {
-    commits: number;
-    pullRequests: number;
-    issues: number;
-    workflowsSuccessRate: number;
+    commits: number | null;
+    pullRequests: number | null;
+    issues: number | null;
+    workflowsSuccessRate: number | null;
     lastSyncedAt: string;
   };
   cloudflareEnterprise?: {
-    requestsCount: number;
-    cachedPercent: number;
-    bandwidthBytes: number;
-    threatsBlocked: number;
+    requestsCount: number | null;
+    cachedPercent: number | null;
+    bandwidthBytes: number | null;
+    threatsBlocked: number | null;
     lastSyncedAt: string;
   };
   stripeEnterprise?: {
-    mrr: number;
-    grossVolume: number;
-    activeSubscriptions: number;
-    churnRate: number;
+    mrr: number | null;
+    grossVolume: number | null;
+    activeSubscriptions: number | null;
+    churnRate: number | null;
     lastSyncedAt: string;
   };
   supabaseEnterprise?: {
-    databaseSize: number;
-    rowsCount: number;
-    activeConnections: number;
-    apiLatencyMs: number;
+    databaseSize: number | null;
+    rowsCount: number | null;
+    activeConnections: number | null;
+    apiLatencyMs: number | null;
     lastSyncedAt: string;
   };
 }
@@ -323,175 +330,172 @@ export interface EnterpriseState {
 
 export class EnterpriseStateAdapter {
   /**
-   * K4 — Baseline KOSONG ("belum ada data"), BUKAN perusahaan fiktif.
-   * DULU: state ini berisi metrik perusahaan karangan (MRR 1.450.000,
-   * 24 karyawan, 24.500 subscriber YouTube, profil Google palsu
-   * "Yusup Iyus", angka GA4/GSC/GitHub/Cloudflare/Stripe/Supabase)
-   * yang tampil sebagai data nyata di semua konsumen state
-   * (EnterpriseStateStore, merge(), dashboard, briefing).
-   * SEKARANG: semua besaran terukur = 0, semua daftar = [], semua
-   * sub-state konektor opsional = tidak ada (undefined). Angka 0 di
-   * sini artinya "belum ada data dari konektor", bukan hasil ukur.
-   * Tipe EnterpriseState memakai `number` non-nullable, jadi null
-   * tidak dimungkinkan tanpa refactor puluhan file — itu dicatat
-   * sebagai SISA, bukan dipaksakan di sini. Nilai hanya berubah
-   * menjadi nyata lewat merge() saat konektor mengirim entity asli.
+   * Baseline KOSONG ("belum ada data"), BUKAN perusahaan fiktif.
+   * Semua besaran terukur = null (bukan 0 — 0 menyamar jadi hasil ukur
+   * dan ikut terhitung di agregat/skor). Semua daftar = [], semua
+   * sub-state konektor opsional = tidak ada (undefined). Nilai hanya
+   * berubah menjadi nyata lewat merge() saat konektor mengirim entity asli.
+   * Riwayat: DULU state ini berisi metrik perusahaan karangan
+   * (MRR 1.450.000, 24 karyawan, 24.500 subscriber YouTube, profil
+   * Google palsu "Yusup Iyus", angka GA4/GSC/GitHub/Cloudflare/
+   * Stripe/Supabase, globalHealthScore 0.85) yang tampil sebagai data
+   * nyata di semua konsumen. Tahap peralihan sempat memakai 0;
+   * 0 dihapus karena 0 = klaim "terukur nol", bukan "belum diukur".
    */
   private static defaultState: EnterpriseState = {
     stateId: "ent_state_baseline",
     timestamp: new Date().toISOString(),
-    globalHealthScore: 0,
+    globalHealthScore: null,
     finance: {
       currency: "USD",
       revenue: {
-        totalGrossRevenueYTD: 0,
-        monthlyRecurringRevenueMRR: 0,
-        annualRecurringRevenueARR: 0,
-        quarterlyTargetAchievementPercent: 0,
-        yearOverYearGrowthPercent: 0,
+        totalGrossRevenueYTD: null,
+        monthlyRecurringRevenueMRR: null,
+        annualRecurringRevenueARR: null,
+        quarterlyTargetAchievementPercent: null,
+        yearOverYearGrowthPercent: null,
       },
       cost: {
-        totalCostBasisYTD: 0,
-        customerAcquisitionCostCAC: 0,
-        costOfGoodsSoldCOGS: 0,
-        overheadOperationalCost: 0,
-        rAndDCostBasis: 0,
-        marketingSpendMonthly: 0,
+        totalCostBasisYTD: null,
+        customerAcquisitionCostCAC: null,
+        costOfGoodsSoldCOGS: null,
+        overheadOperationalCost: null,
+        rAndDCostBasis: null,
+        marketingSpendMonthly: null,
       },
       profitability: {
-        grossMarginPercent: 0,
-        netProfitMarginPercent: 0,
-        ebitdaUSD: 0,
-        burnRateMonthlyUSD: 0,
-        runwayMonths: 0,
+        grossMarginPercent: null,
+        netProfitMarginPercent: null,
+        ebitdaUSD: null,
+        burnRateMonthlyUSD: null,
+        runwayMonths: null,
       },
     },
     marketing: {
       traffic: {
-        monthlyActiveVisitors: 0,
-        organicSearchSharePercent: 0,
-        paidAdSharePercent: 0,
-        referralTrafficSharePercent: 0,
-        averageBounceRatePercent: 0,
-        averageSessionDurationSeconds: 0,
+        monthlyActiveVisitors: null,
+        organicSearchSharePercent: null,
+        paidAdSharePercent: null,
+        referralTrafficSharePercent: null,
+        averageBounceRatePercent: null,
+        averageSessionDurationSeconds: null,
       },
       channels: {
-        youtubeSubscriberCount: 0,
-        youtubeTotalViews30d: 0,
-        youtubeWatchTimeHours30d: 0,
-        socialMediaFollowersCount: 0,
-        newsletterSubscriberCount: 0,
-        newsletterOpenRatePercent: 0,
+        youtubeSubscriberCount: null,
+        youtubeTotalViews30d: null,
+        youtubeWatchTimeHours30d: null,
+        socialMediaFollowersCount: null,
+        newsletterSubscriberCount: null,
+        newsletterOpenRatePercent: null,
       },
       acquisition: {
-        leadConversionRatePercent: 0,
-        costPerLeadUSD: 0,
-        marketingQualifiedLeadsMQLs: 0,
-        salesQualifiedLeadsSQLs: 0,
+        leadConversionRatePercent: null,
+        costPerLeadUSD: null,
+        marketingQualifiedLeadsMQLs: null,
+        salesQualifiedLeadsSQLs: null,
       },
     },
     sales: {
       pipeline: {
-        totalPipelineValueUSD: 0,
-        weightedPipelineValueUSD: 0,
-        averageSalesCycleDays: 0,
-        winRatePercent: 0,
-        averageDealSizeUSD: 0,
+        totalPipelineValueUSD: null,
+        weightedPipelineValueUSD: null,
+        averageSalesCycleDays: null,
+        winRatePercent: null,
+        averageDealSizeUSD: null,
       },
       revenue: {
-        closedWonARRThisMonth: 0,
-        newLogoCountThisMonth: 0,
-        expansionRevenueThisMonthUSD: 0,
-        contractionRevenueThisMonthUSD: 0,
-        churnedRevenueThisMonthUSD: 0,
+        closedWonARRThisMonth: null,
+        newLogoCountThisMonth: null,
+        expansionRevenueThisMonthUSD: null,
+        contractionRevenueThisMonthUSD: null,
+        churnedRevenueThisMonthUSD: null,
       },
     },
     product: {
       engagement: {
-        dailyActiveUsersDAU: 0,
-        monthlyActiveUsersMAU: 0,
-        dauToMauRatioPercent: 0,
-        averageUserRetentionDay30Percent: 0,
+        dailyActiveUsersDAU: null,
+        monthlyActiveUsersMAU: null,
+        dauToMauRatioPercent: null,
+        averageUserRetentionDay30Percent: null,
         featureAdoptionRates: {},
       },
       performance: {
-        applicationApdexScore: 0,
-        crashFreeUsersPercent: 0,
-        pageLoadTime95thPercentileSeconds: 0,
+        applicationApdexScore: null,
+        crashFreeUsersPercent: null,
+        pageLoadTime95thPercentileSeconds: null,
       },
     },
     engineering: {
       delivery: {
-        deploymentFrequencyDaily: 0,
-        leadTimeForChangesDays: 0,
-        changeFailureRatePercent: 0,
-        meanTimeToRestoreMTTRMinutes: 0,
+        deploymentFrequencyDaily: null,
+        leadTimeForChangesDays: null,
+        changeFailureRatePercent: null,
+        meanTimeToRestoreMTTRMinutes: null,
       },
       activity: {
-        activePullRequestsCount: 0,
-        mergedPullRequestsCount30d: 0,
-        openIssuesCount: 0,
-        averageCodeReviewTimeHours: 0,
+        activePullRequestsCount: null,
+        mergedPullRequestsCount30d: null,
+        openIssuesCount: null,
+        averageCodeReviewTimeHours: null,
       },
       health: {
-        codeTestCoveragePercent: 0,
-        technicalDebtBacklogRatioPercent: 0,
-        securityVulnerabilitiesCount: { critical: 0, high: 0, medium: 0, low: 0 },
+        codeTestCoveragePercent: null,
+        technicalDebtBacklogRatioPercent: null,
+        securityVulnerabilitiesCount: { critical: null, high: null, medium: null, low: null },
       },
     },
     infrastructure: {
       availability: {
-        overallSystemUptimePercent: 0,
-        apiResponseTimeAvgMs: 0,
-        errorRate4xxAnd5xxPercent: 0,
+        overallSystemUptimePercent: null,
+        apiResponseTimeAvgMs: null,
+        errorRate4xxAnd5xxPercent: null,
       },
       utilization: {
-        averageCpuUtilizationPercent: 0,
-        averageMemoryUtilizationPercent: 0,
-        diskSpaceUsedPercent: 0,
-        networkBandwidthUsageGbps: 0,
+        averageCpuUtilizationPercent: null,
+        averageMemoryUtilizationPercent: null,
+        diskSpaceUsedPercent: null,
+        networkBandwidthUsageGbps: null,
       },
       cost: {
-        cloudSpendCurrentMonthUSD: 0,
-        forecastedCloudSpendUSD: 0,
-        idleResourceWastedSpendUSD: 0,
+        cloudSpendCurrentMonthUSD: null,
+        forecastedCloudSpendUSD: null,
+        idleResourceWastedSpendUSD: null,
       },
     },
     customers: {
       satisfaction: {
-        netPromoterScoreNPS: 0,
-        customerSatisfactionScoreCSAT: 0,
-        customerEffortScoreCES: 0,
+        netPromoterScoreNPS: null,
+        customerSatisfactionScoreCSAT: null,
+        customerEffortScoreCES: null,
       },
       support: {
-        openTicketsCount: 0,
-        averageFirstResponseTimeMinutes: 0,
-        averageResolutionTimeMinutes: 0,
-        escalationRatePercent: 0,
+        openTicketsCount: null,
+        averageFirstResponseTimeMinutes: null,
+        averageResolutionTimeMinutes: null,
+        escalationRatePercent: null,
       },
       retention: {
-        customerChurnRateMonthlyPercent: 0,
-        netRevenueRetentionNRRPercent: 0,
-        grossRevenueRetentionGRRPercent: 0,
-        customerLifetimeValueLTVUSD: 0,
+        customerChurnRateMonthlyPercent: null,
+        netRevenueRetentionNRRPercent: null,
+        grossRevenueRetentionGRRPercent: null,
+        customerLifetimeValueLTVUSD: null,
       },
     },
     growth: {
       headcount: {
-        totalEmployees: 0,
-        operationalFTEMax: 0,
-        engineeringFTEMax: 0,
-        marketingFTEMax: 0,
-        financeFTEMax: 0,
+        totalEmployees: null,
+        operationalFTEMax: null,
+        engineeringFTEMax: null,
+        marketingFTEMax: null,
+        financeFTEMax: null,
       },
     },
     kpis: {
-      // Target default (bukan hasil ukur): ambang yang dituju, bukan klaim tercapai.
-      globalUptimeTargetPercent: 99.95,
-      customerSatisfactionTargetCSAT: 85,
+      // Target default lama (uptime 99.95, CSAT 85) dihapus: itu ambang
+      // karangan tanpa sumber. Null = belum ada target ditetapkan.
+      globalUptimeTargetPercent: null,
+      customerSatisfactionTargetCSAT: null,
     },
-    // K4 — DULU: satu risiko/opportunity/insight karangan ("Strong unit
-    // margins", confidence 0.90). Sekarang kosong: belum ada temuan nyata.
     risks: [],
     opportunities: [],
     aiInsights: [],
@@ -501,19 +505,26 @@ export class EnterpriseStateAdapter {
       // Belum ada konektor yang menyumbang data.
       connectorIdsInvolved: [],
     },
-    // K4 — DULU: profil Google palsu ("Yusup Iyus", g-id-777888999,
-    // iyusyusup.a@gmail.com) + angka Drive/Gmail/Calendar/Sheets dan
-    // sub-state GA4/GSC/GitHub/Cloudflare/Stripe/Supabase karangan
-    // (mis. Stripe grossVolume 1.250.000). Semua field ini opsional di
-    // EnterpriseState: dihapus sampai konektor asli mengisinya lewat
-    // merge(). Menghapusnya aman — merge() membangun ulang tiap
-    // sub-state dari entity konektor, dan tidak ada konsumen yang
-    // mengasumsikan sub-state ini selalu ada.
+    // Sub-state Google/GA4/GSC/GitHub/Cloudflare/Stripe/Supabase
+    // opsional: tidak ada sampai konektor asli mengisinya lewat merge().
   };
+
+  /**
+   * Normalizes a raw payload value to the EnterpriseState invariant:
+   * a finite number stays, anything else (null / undefined / NaN /
+   * Infinity / non-number) becomes null ("belum terukur") — never
+   * undefined (would vanish in JSON round-trips) and never NaN
+   * (would fail validator deepSafetyCheck and poison aggregates).
+   */
+  private static numOrNull(value: unknown): number | null {
+    return typeof value === "number" && Number.isFinite(value) ? value : null;
+  }
 
   /**
    * Safe, non-destructive function that applies a list of StandardNormalizedEntities
    * onto a base EnterpriseState, producing a newly calculated atomic immutable state snapshot.
+   * Null-safe: a null field stays null unless a real entity value arrives;
+   * accumulating onto null starts from 0 only because a real value arrived.
    */
   public static merge(
     base: EnterpriseState = { ...this.defaultState },
@@ -521,6 +532,7 @@ export class EnterpriseStateAdapter {
   ): EnterpriseState {
     const nextState = JSON.parse(JSON.stringify(base)) as EnterpriseState;
     const involvedConnectors = new Set<string>(base.metadata.connectorIdsInvolved);
+    const numOrNull = EnterpriseStateAdapter.numOrNull;
 
     for (const ent of entities) {
       if (ent.entityId) {
@@ -530,37 +542,52 @@ export class EnterpriseStateAdapter {
       switch (ent.type) {
         case EntityType.MARKETING_ANALYTICS: {
           const payload = ent.payload;
-          nextState.marketing.traffic.averageBounceRatePercent = payload.bounceRate;
-          nextState.marketing.traffic.monthlyActiveVisitors = payload.sessions;
-          nextState.marketing.acquisition.leadConversionRatePercent = payload.conversionRate;
+          nextState.marketing.traffic.averageBounceRatePercent = numOrNull(payload.bounceRate);
+          nextState.marketing.traffic.monthlyActiveVisitors = numOrNull(payload.sessions);
+          nextState.marketing.acquisition.leadConversionRatePercent = numOrNull(payload.conversionRate);
           break;
         }
         case EntityType.VIDEO_PERFORMANCE: {
           const payload = ent.payload;
-          nextState.marketing.channels.youtubeTotalViews30d = payload.views;
-          nextState.marketing.channels.youtubeWatchTimeHours30d = payload.watchTimeHours;
-          nextState.marketing.channels.youtubeSubscriberCount = payload.subscribersGained;
-          nextState.finance.revenue.monthlyRecurringRevenueMRR += payload.estimatedRevenueUsd;
+          nextState.marketing.channels.youtubeTotalViews30d = numOrNull(payload.views);
+          nextState.marketing.channels.youtubeWatchTimeHours30d = numOrNull(payload.watchTimeHours);
+          nextState.marketing.channels.youtubeSubscriberCount = numOrNull(payload.subscribersGained);
+          // Only accumulate when a real revenue figure arrived; a missing
+          // figure must leave MRR null, not fabricate 0 via (null ?? 0) + null.
+          const revenue = numOrNull(payload.estimatedRevenueUsd);
+          if (revenue != null) {
+            nextState.finance.revenue.monthlyRecurringRevenueMRR =
+              (nextState.finance.revenue.monthlyRecurringRevenueMRR ?? 0) + revenue;
+          }
           break;
         }
         case EntityType.FINANCIAL_METRICS: {
           const payload = ent.payload;
-          nextState.finance.revenue.monthlyRecurringRevenueMRR = payload.monthlyRecurringRevenueMRRUsd;
-          nextState.finance.revenue.annualRecurringRevenueARR = payload.monthlyRecurringRevenueMRRUsd * 12;
-          nextState.customers.retention.customerChurnRateMonthlyPercent = payload.churnRatePercent;
+          const mrr = numOrNull(payload.monthlyRecurringRevenueMRRUsd);
+          nextState.finance.revenue.monthlyRecurringRevenueMRR = mrr;
+          nextState.finance.revenue.annualRecurringRevenueARR = mrr != null ? mrr * 12 : null;
+          nextState.customers.retention.customerChurnRateMonthlyPercent = numOrNull(payload.churnRatePercent);
           break;
         }
         case EntityType.DEVELOPMENT_OPS: {
           const payload = ent.payload;
-          nextState.engineering.activity.activePullRequestsCount = payload.activePullRequestsCount;
-          nextState.engineering.activity.openIssuesCount = payload.openIssuesCount;
-          nextState.engineering.delivery.changeFailureRatePercent = 100 - payload.buildSuccessRatePercent;
+          nextState.engineering.activity.activePullRequestsCount = numOrNull(payload.activePullRequestsCount);
+          nextState.engineering.activity.openIssuesCount = numOrNull(payload.openIssuesCount);
+          const success = numOrNull(payload.buildSuccessRatePercent);
+          nextState.engineering.delivery.changeFailureRatePercent = success != null ? 100 - success : null;
           break;
         }
         case EntityType.INFRASTRUCTURE_OPS: {
           const payload = ent.payload;
-          nextState.infrastructure.availability.apiResponseTimeAvgMs = payload.averageResponseTimeMs;
-          nextState.infrastructure.availability.overallSystemUptimePercent = (1 - (payload.threatsBlockedCount / (payload.totalRequests || 1))) * 100;
+          nextState.infrastructure.availability.apiResponseTimeAvgMs = numOrNull(payload.averageResponseTimeMs);
+          // Uptime is only derivable when BOTH inputs are real. Missing
+          // inputs used to fabricate 100% uptime ((1 - null/1) * 100).
+          const threats = numOrNull(payload.threatsBlockedCount);
+          const total = numOrNull(payload.totalRequests);
+          nextState.infrastructure.availability.overallSystemUptimePercent =
+            threats != null && total != null && total > 0
+              ? (1 - threats / total) * 100
+              : null;
           break;
         }
         case EntityType.GOOGLE_WORKSPACE: {
@@ -576,33 +603,33 @@ export class EnterpriseStateAdapter {
               hostedDomain: payload.profile.hd,
             } : undefined,
             drive: payload.drive ? {
-              storageQuotaBytes: payload.drive.storageQuotaBytes,
-              usedBytes: payload.drive.usedBytes,
-              totalFilesCount: payload.drive.totalFilesCount,
-              sharedFilesCount: payload.drive.sharedFilesCount,
-              recentActivityCount: payload.drive.recentActivityCount,
+              storageQuotaBytes: numOrNull(payload.drive.storageQuotaBytes),
+              usedBytes: numOrNull(payload.drive.usedBytes),
+              totalFilesCount: numOrNull(payload.drive.totalFilesCount),
+              sharedFilesCount: numOrNull(payload.drive.sharedFilesCount),
+              recentActivityCount: numOrNull(payload.drive.recentActivityCount),
               lastSyncedAt: payload.drive.lastSyncedAt,
             } : undefined,
             calendar: payload.calendar ? {
-              todayEventsCount: payload.calendar.todayEventsCount,
-              upcomingMeetingsCount: payload.calendar.upcomingMeetingsCount,
-              freeBusyBlocksCount: payload.calendar.freeBusyBlocksCount,
-              totalCalendarsCount: payload.calendar.totalCalendarsCount,
+              todayEventsCount: numOrNull(payload.calendar.todayEventsCount),
+              upcomingMeetingsCount: numOrNull(payload.calendar.upcomingMeetingsCount),
+              freeBusyBlocksCount: numOrNull(payload.calendar.freeBusyBlocksCount),
+              totalCalendarsCount: numOrNull(payload.calendar.totalCalendarsCount),
               workingHours: payload.calendar.workingHours,
             } : undefined,
             sheets: payload.sheets ? {
-              spreadsheetCount: payload.sheets.spreadsheetCount,
-              ownedByMeCount: payload.sheets.ownedByMeCount,
-              sharedWithMeCount: payload.sheets.sharedWithMeCount,
+              spreadsheetCount: numOrNull(payload.sheets.spreadsheetCount),
+              ownedByMeCount: numOrNull(payload.sheets.ownedByMeCount),
+              sharedWithMeCount: numOrNull(payload.sheets.sharedWithMeCount),
               lastModifiedTimestamp: payload.sheets.lastModifiedTimestamp,
             } : undefined,
             gmail: payload.gmail ? {
-              inboxCount: payload.gmail.inboxCount,
-              unreadCount: payload.gmail.unreadCount,
-              sentCount: payload.gmail.sentCount,
-              draftsCount: payload.gmail.draftsCount,
-              spamCount: payload.gmail.spamCount,
-              storageUsageBytes: payload.gmail.storageUsageBytes,
+              inboxCount: numOrNull(payload.gmail.inboxCount),
+              unreadCount: numOrNull(payload.gmail.unreadCount),
+              sentCount: numOrNull(payload.gmail.sentCount),
+              draftsCount: numOrNull(payload.gmail.draftsCount),
+              spamCount: numOrNull(payload.gmail.spamCount),
+              storageUsageBytes: numOrNull(payload.gmail.storageUsageBytes),
             } : undefined,
           };
           break;
@@ -610,77 +637,80 @@ export class EnterpriseStateAdapter {
         case EntityType.GOOGLE_ANALYTICS_4: {
           const payload = ent.payload;
           nextState.googleAnalytics4 = {
-            activeUsers: payload.activeUsers,
-            bounceRate: payload.bounceRate,
-            sessions: payload.sessions,
-            pageViews: payload.pageViews,
-            conversions: payload.conversions,
+            activeUsers: numOrNull(payload.activeUsers),
+            bounceRate: numOrNull(payload.bounceRate),
+            sessions: numOrNull(payload.sessions),
+            pageViews: numOrNull(payload.pageViews),
+            conversions: numOrNull(payload.conversions),
             lastSyncedAt: ent.timestamp,
           };
           // Propagate to global marketing metrics
-          nextState.marketing.traffic.monthlyActiveVisitors = payload.sessions;
-          nextState.marketing.traffic.averageBounceRatePercent = payload.bounceRate;
+          nextState.marketing.traffic.monthlyActiveVisitors = numOrNull(payload.sessions);
+          nextState.marketing.traffic.averageBounceRatePercent = numOrNull(payload.bounceRate);
           break;
         }
         case EntityType.GOOGLE_SEARCH_CONSOLE: {
           const payload = ent.payload;
           nextState.googleSearchConsole = {
-            clicks: payload.clicks,
-            impressions: payload.impressions,
-            averagePosition: payload.averagePosition,
-            ctr: payload.ctr,
+            clicks: numOrNull(payload.clicks),
+            impressions: numOrNull(payload.impressions),
+            averagePosition: numOrNull(payload.averagePosition),
+            ctr: numOrNull(payload.ctr),
             lastSyncedAt: ent.timestamp,
           };
           break;
         }
         case EntityType.GITHUB_ENTERPRISE: {
           const payload = ent.payload;
+          const workflowsSuccessRate = numOrNull(payload.workflowsSuccessRate);
           nextState.githubEnterprise = {
-            commits: payload.commits,
-            pullRequests: payload.pullRequests,
-            issues: payload.issues,
-            workflowsSuccessRate: payload.workflowsSuccessRate,
+            commits: numOrNull(payload.commits),
+            pullRequests: numOrNull(payload.pullRequests),
+            issues: numOrNull(payload.issues),
+            workflowsSuccessRate,
             lastSyncedAt: ent.timestamp,
           };
           // Propagate to global engineering metrics
-          nextState.engineering.activity.activePullRequestsCount = payload.pullRequests;
-          nextState.engineering.activity.openIssuesCount = payload.issues;
-          nextState.engineering.delivery.changeFailureRatePercent = 100 - payload.workflowsSuccessRate;
+          nextState.engineering.activity.activePullRequestsCount = numOrNull(payload.pullRequests);
+          nextState.engineering.activity.openIssuesCount = numOrNull(payload.issues);
+          nextState.engineering.delivery.changeFailureRatePercent =
+            workflowsSuccessRate != null ? 100 - workflowsSuccessRate : null;
           break;
         }
         case EntityType.CLOUDFLARE_ENTERPRISE: {
           const payload = ent.payload;
           nextState.cloudflareEnterprise = {
-            requestsCount: payload.requestsCount,
-            cachedPercent: payload.cachedPercent,
-            bandwidthBytes: payload.bandwidthBytes,
-            threatsBlocked: payload.threatsBlocked,
+            requestsCount: numOrNull(payload.requestsCount),
+            cachedPercent: numOrNull(payload.cachedPercent),
+            bandwidthBytes: numOrNull(payload.bandwidthBytes),
+            threatsBlocked: numOrNull(payload.threatsBlocked),
             lastSyncedAt: ent.timestamp,
           };
           break;
         }
         case EntityType.STRIPE_ENTERPRISE: {
           const payload = ent.payload;
+          const mrr = numOrNull(payload.mrr);
           nextState.stripeEnterprise = {
-            mrr: payload.mrr,
-            grossVolume: payload.grossVolume,
-            activeSubscriptions: payload.activeSubscriptions,
-            churnRate: payload.churnRate,
+            mrr,
+            grossVolume: numOrNull(payload.grossVolume),
+            activeSubscriptions: numOrNull(payload.activeSubscriptions),
+            churnRate: numOrNull(payload.churnRate),
             lastSyncedAt: ent.timestamp,
           };
           // Propagate to global finance and customer metrics
-          nextState.finance.revenue.monthlyRecurringRevenueMRR = payload.mrr;
-          nextState.finance.revenue.annualRecurringRevenueARR = payload.mrr * 12;
-          nextState.customers.retention.customerChurnRateMonthlyPercent = payload.churnRate;
+          nextState.finance.revenue.monthlyRecurringRevenueMRR = mrr;
+          nextState.finance.revenue.annualRecurringRevenueARR = mrr != null ? mrr * 12 : null;
+          nextState.customers.retention.customerChurnRateMonthlyPercent = numOrNull(payload.churnRate);
           break;
         }
         case EntityType.SUPABASE_ENTERPRISE: {
           const payload = ent.payload;
           nextState.supabaseEnterprise = {
-            databaseSize: payload.databaseSize,
-            rowsCount: payload.rowsCount,
-            activeConnections: payload.activeConnections,
-            apiLatencyMs: payload.apiLatencyMs,
+            databaseSize: numOrNull(payload.databaseSize),
+            rowsCount: numOrNull(payload.rowsCount),
+            activeConnections: numOrNull(payload.activeConnections),
+            apiLatencyMs: numOrNull(payload.apiLatencyMs),
             lastSyncedAt: ent.timestamp,
           };
           break;
@@ -695,22 +725,20 @@ export class EnterpriseStateAdapter {
     nextState.metadata.connectorIdsInvolved = Array.from(involvedConnectors);
 
     // Compute updated global health score from composite parameters.
-    // K4 — bila belum ada sinyal liveness yang terukur sama sekali
-    // (uptime 0 = belum ada data infrastruktur), skor kesehatan = 0.
-    // Rumus lama menghasilkan 0.67 dari input kosong (0 uptime +
-    // 0 bounce + 0 churn), seolah sistem "cukup sehat" tanpa data.
-    const hasLivenessSignal =
-      nextState.infrastructure.availability.overallSystemUptimePercent > 0;
-    nextState.globalHealthScore = hasLivenessSignal
-      ? parseFloat(
-          (
-            (nextState.infrastructure.availability.overallSystemUptimePercent / 100 +
-              (100 - nextState.marketing.traffic.averageBounceRatePercent) / 100 +
-              (100 - nextState.customers.retention.customerChurnRateMonthlyPercent) / 100) /
-            3
-          ).toFixed(2)
-        )
-      : 0;
+    // Nullable: skor hanya dihitung dari komponen yang TERUKUR.
+    // Bila belum ada satu pun komponen (uptime/bounce/churn) yang
+    // terukur, skor = null ("belum ada data"), bukan 0 dan bukan
+    // 0.67 hasil rumus lama dari input kosong.
+    const uptime = nextState.infrastructure.availability.overallSystemUptimePercent;
+    const bounce = nextState.marketing.traffic.averageBounceRatePercent;
+    const churn = nextState.customers.retention.customerChurnRateMonthlyPercent;
+    const components: number[] = [];
+    if (uptime != null) components.push(uptime / 100);
+    if (bounce != null) components.push((100 - bounce) / 100);
+    if (churn != null) components.push((100 - churn) / 100);
+    nextState.globalHealthScore = components.length > 0
+      ? parseFloat((components.reduce((a, b) => a + b, 0) / components.length).toFixed(2))
+      : null;
 
     return nextState;
   }
@@ -718,34 +746,40 @@ export class EnterpriseStateAdapter {
   /**
    * Adapts modern canonical EnterpriseState snapshot down to backward-compatible EnterpriseSectorState
    * expected by the simulation, sandbox, and self-optimization models.
+   *
+   * Boundary conversion: EnterpriseSectorState (milik digital-twin engine)
+   * kini nullable — null di EnterpriseState diteruskan sebagai null
+   * ("belum terukur"), BUKAN dipetakan ke 0. Dulu null -> 0 di batas
+   * ini, sehingga simulasi menghitung dari baseline 0 fiktif.
+   * Field yang tidak punya sumber di state kanonis (FTE allocated,
+   * governanceScore) juga null, bukan 0.
    */
   public static toSectorState(state: EnterpriseState): EnterpriseSectorState {
-    // K4 — DULU: FTE teralokasi karangan (7.0/11.5/3.0/2.5) dan
-    // governanceScore 88 tanpa sumber. Sekarang 0 = belum ada data.
-    // Tidak ada konsumen toSectorState di repo saat ini, jadi aman.
     return {
-      revenueMonthlyUSD: state.finance.revenue.monthlyRecurringRevenueMRR,
-      costsMonthlyUSD: state.finance.profitability.burnRateMonthlyUSD,
-      operationalFTEAllocated: 0,
-      operationalFTEMax: state.growth.headcount.operationalFTEMax,
-      engineeringFTEAllocated: 0,
-      engineeringFTEMax: state.growth.headcount.engineeringFTEMax,
-      marketingFTEAllocated: 0,
-      marketingFTEMax: state.growth.headcount.marketingFTEMax,
-      financeFTEAllocated: 0,
-      financeFTEMax: state.growth.headcount.financeFTEMax,
-      governanceScore: 0,
-      infrastructureLatencyMS: state.infrastructure.availability.apiResponseTimeAvgMs,
-      conversionRatePercent: state.marketing.acquisition.leadConversionRatePercent,
+      revenueMonthlyUSD: state.finance.revenue.monthlyRecurringRevenueMRR ?? null,
+      costsMonthlyUSD: state.finance.profitability.burnRateMonthlyUSD ?? null,
+      operationalFTEAllocated: null,
+      operationalFTEMax: state.growth.headcount.operationalFTEMax ?? null,
+      engineeringFTEAllocated: null,
+      engineeringFTEMax: state.growth.headcount.engineeringFTEMax ?? null,
+      marketingFTEAllocated: null,
+      marketingFTEMax: state.growth.headcount.marketingFTEMax ?? null,
+      financeFTEAllocated: null,
+      financeFTEMax: state.growth.headcount.financeFTEMax ?? null,
+      governanceScore: null,
+      infrastructureLatencyMS: state.infrastructure.availability.apiResponseTimeAvgMs ?? null,
+      conversionRatePercent: state.marketing.acquisition.leadConversionRatePercent ?? null,
     };
   }
 
   /**
    * Creates an empty baseline state instance for clean storage seeding.
-   * Semua besaran terukur = 0 / kosong sampai konektor mengirim data nyata.
+   * Semua besaran terukur = null / kosong sampai konektor mengirim data nyata.
+   * Deep copy: shallow spread would share nested objects with the static
+   * defaultState, so a caller mutating the baseline would corrupt it.
    */
   public static getBaseline(): EnterpriseState {
-    return { ...this.defaultState };
+    return JSON.parse(JSON.stringify(this.defaultState)) as EnterpriseState;
   }
 
   /**
