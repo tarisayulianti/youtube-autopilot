@@ -43,8 +43,10 @@ export function computeDecisionScore(
   // Research score (0-100)
   const researchScore = input.researchSummary ? 85 : 65;
   
-  // Prediction Score derived from view scale & CTR
-  const predictionScore = Math.min(100, Math.round((prediction.expectedCTR.expected / 12) * 50 + (prediction.expectedRetention.expected / 70) * 50));
+  // Prediction Score dari CTR median riwayat (model T4). Retensi tidak lagi
+  // dipakai: tidak ada data retensi historis untuk prediksi kandidat (null).
+  // CTR dari T4 selalu berupa angka bila prediksi ada; ?? 0 hanya penjaga tipe.
+  const predictionScore = Math.min(100, Math.round(((prediction.expectedCTR.expected ?? 0) / 12) * 100));
   
   // Confidence score
   const confidenceScore = confidence.confidenceScore;

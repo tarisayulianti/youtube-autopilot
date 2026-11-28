@@ -9,11 +9,12 @@ export interface RankedCandidate {
   tier: 'EXCELLENT' | 'GOOD' | 'MODERATE' | 'WEAK';
   status: string;
   action: string;
-  expectedViews: number;
-  expectedCTR: number;
-  expectedRevenue: number;
+  // null = tidak ada dasar historis (bukan angka fallback karangan).
+  expectedViews: number | null;
+  expectedCTR: number | null;
+  expectedRevenue: number | null;
   selectedTitle: string;
-  confidenceScore: number;
+  confidenceScore: number | null;
   evaluatedAt: string;
 }
 
@@ -38,11 +39,12 @@ export function rankCandidates(limit: number = 10): RankedCandidate[] {
       tier: r.tier || 'MODERATE',
       status: r.status || 'APPROVED',
       action: r.strategy?.action || 'Should Publish',
-      expectedViews: r.prediction?.expectedViews?.expected || 25000,
-      expectedCTR: r.prediction?.expectedCTR?.expected || 8.5,
-      expectedRevenue: r.prediction?.expectedRevenue?.expected || 150,
-      selectedTitle: r.strategy?.selectedTitle?.winner || 'High-Performance Video Title',
-      confidenceScore: r.confidence?.confidenceScore || 80,
+      // Tanpa fallback angka karangan: null bila prediksi/confidence tidak ada.
+      expectedViews: r.prediction?.expectedViews?.expected ?? null,
+      expectedCTR: r.prediction?.expectedCTR?.expected ?? null,
+      expectedRevenue: r.prediction?.expectedRevenue?.expected ?? null,
+      selectedTitle: r.strategy?.selectedTitle?.winner || '—',
+      confidenceScore: r.confidence?.confidenceScore ?? null,
       evaluatedAt: r.evaluatedAt || new Date().toISOString()
     };
   });

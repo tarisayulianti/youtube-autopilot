@@ -249,7 +249,7 @@ export default function CustomerPortalDashboard() {
                     <Boxes className="w-4 h-4 text-indigo-400" />
                   </div>
                   <div className="mt-2 text-3xl font-extrabold text-white">
-                    {data?.workspaces?.length || 2}
+                    {data?.workspaces?.length ?? "—"}
                   </div>
                   <p className="mt-1 text-xs text-slate-400">Self-Managed Cockpits</p>
                 </div>
@@ -260,7 +260,7 @@ export default function CustomerPortalDashboard() {
                     <Tv className="w-4 h-4 text-sky-400" />
                   </div>
                   <div className="mt-2 text-3xl font-extrabold text-white">
-                    {data?.channels?.length || 2}
+                    {data?.channels?.length ?? "—"}
                   </div>
                   <p className="mt-1 text-xs text-slate-400">YouTube, TikTok & Social</p>
                 </div>
@@ -271,7 +271,7 @@ export default function CustomerPortalDashboard() {
                     <Users className="w-4 h-4 text-emerald-400" />
                   </div>
                   <div className="mt-2 text-3xl font-extrabold text-white">
-                    {data?.members?.length || 2}
+                    {data?.members?.length ?? "—"}
                   </div>
                   <p className="mt-1 text-xs text-slate-400">RBAC Governance Active</p>
                 </div>

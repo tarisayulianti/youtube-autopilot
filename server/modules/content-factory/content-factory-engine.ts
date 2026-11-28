@@ -132,6 +132,22 @@ export async function executeContentFactoryPipeline(jobId: string): Promise<void
     const currentJobState = getContentFactoryJobById(jobId)!;
     const decisionResult = await processContentFactoryJobCandidate(currentJobState);
 
+    // K4 — processContentFactoryJobCandidate() kini bisa return null bila
+    // riwayat video tidak cukup untuk evaluasi (perbaikan decision-engine).
+    // Tanpa guard ini, akses decisionResult.status di bawah crash runtime.
+    if (decisionResult === null) {
+      addJobHistory(jobId, 'DECISION_EVALUATION', 'FAILED', 'Decision evaluation unavailable: insufficient video history for a prediction (need at least 3 videos with views > 0). Halting pipeline before Render.');
+      updateContentFactoryJob(jobId, {
+        status: 'FAILED',
+        progress: 96,
+        currentStage: 'DECISION_REJECTED',
+        error: 'Decision evaluation unavailable: insufficient video history for a prediction.',
+        duration: Date.now() - startTime
+      });
+      console.log(`[CONTENT FACTORY] Job ${jobId} halted: decision evaluation unavailable (insufficient data).`);
+      return;
+    }
+
     updateContentFactoryJob(jobId, {
       output: { ...getContentFactoryJobById(jobId)!.output, decisionResult },
       duration: Date.now() - startTime

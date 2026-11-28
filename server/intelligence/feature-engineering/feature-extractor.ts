@@ -65,14 +65,19 @@ export class FeatureExtractor {
     const mrrSeries = states.map((s) => s.finance?.revenue?.monthlyRecurringRevenueMRR || 0);
     const mrrStats = computeStats(mrrSeries);
     const currentMRR = currentState.finance?.revenue?.monthlyRecurringRevenueMRR || 0;
-    const runway = currentState.finance?.profitability?.runwayMonths || 12;
+    // K4 (28 Nov 2026): DULU `runwayMonths || 12` — begitu state di-nol-kan,
+    // 0 || 12 = 12 bulan runway karangan. Sekarang: runway hanya dipakai bila
+    // > 0 (data nyata); bila tidak ada, kunci + deskriptornya dilewati.
+    const runway = currentState.finance?.profitability?.runwayMonths || 0;
     const burn = currentState.finance?.profitability?.burnRateMonthlyUSD || 0;
 
     vector.financial["monthlyRecurringRevenueMRR"] = currentMRR;
     vector.financial["mrrGrowthRatePct"] = mrrSeries.length >= 2 && mrrSeries[0] > 0
       ? ((currentMRR - mrrSeries[0]) / mrrSeries[0]) * 100
       : 0;
-    vector.financial["runwayMonths"] = runway;
+    if (runway > 0) {
+      vector.financial["runwayMonths"] = runway;
+    }
     vector.financial["burnRateMonthlyUSD"] = burn;
 
     descriptors.push(
@@ -88,21 +93,25 @@ export class FeatureExtractor {
         trendDirection: mrrStats.trend,
         description: "Core recurring financial yield baseline.",
         calculatedAt: timestamp
-      },
-      {
-        key: "fin_runway",
-        name: "Runway Remaining Months",
-        category: "FINANCIAL",
-        value: runway,
-        unit: "Months",
-        baseline: 12,
-        zScore: runway < 6 ? -2.0 : 0,
-        volatility: 0.1,
-        trendDirection: runway < 6 ? "FALLING" : "STABLE",
-        description: "Capital runway duration before exhaustion.",
-        calculatedAt: timestamp
       }
     );
+    if (runway > 0) {
+      descriptors.push(
+        {
+          key: "fin_runway",
+          name: "Runway Remaining Months",
+          category: "FINANCIAL",
+          value: runway,
+          unit: "Months",
+          baseline: 12,
+          zScore: runway < 6 ? -2.0 : 0,
+          volatility: 0.1,
+          trendDirection: runway < 6 ? "FALLING" : "STABLE",
+          description: "Capital runway duration before exhaustion.",
+          calculatedAt: timestamp
+        }
+      );
+    }
 
     // 2. Marketing / Channel Features
     const viewsSeries = states.map((s) => s.marketing?.channels?.youtubeTotalViews30d || 0);

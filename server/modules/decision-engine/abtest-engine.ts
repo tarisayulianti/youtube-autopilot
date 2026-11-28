@@ -5,9 +5,11 @@ export interface ABTestVariant {
   variantId: string; // 'A' | 'B'
   label: string;
   value: string;
-  expectedCTR: number;
-  expectedRetention: number;
-  expectedLift: string;
+  // null = tidak ada data A/B nyata untuk memprediksi CTR/retensi varian.
+  expectedCTR: number | null;
+  expectedRetention: number | null;
+  // 'Baseline' = varian acuan; null = tidak ada klaim lift terukur.
+  expectedLift: string | null;
 }
 
 export interface ABTestRecommendation {
@@ -17,22 +19,23 @@ export interface ABTestRecommendation {
   titleAB: {
     variantA: ABTestVariant;
     variantB: ABTestVariant;
-    winnerPrediction: 'A' | 'B';
+    // null = tidak ada data untuk memprediksi pemenang.
+    winnerPrediction: 'A' | 'B' | null;
   };
   thumbnailAB: {
     variantA: ABTestVariant;
     variantB: ABTestVariant;
-    winnerPrediction: 'A' | 'B';
+    winnerPrediction: 'A' | 'B' | null;
   };
   descriptionAB: {
     variantA: ABTestVariant;
     variantB: ABTestVariant;
-    winnerPrediction: 'A' | 'B';
+    winnerPrediction: 'A' | 'B' | null;
   };
   publishTimeAB: {
     variantA: ABTestVariant;
     variantB: ABTestVariant;
-    winnerPrediction: 'A' | 'B';
+    winnerPrediction: 'A' | 'B' | null;
   };
   sampleSizeRequired: number;
   testDurationHours: number;
@@ -49,24 +52,27 @@ export function generateABTestRecommendations(
   const winnerTitle = strategy.titleDecision.winner;
   const runnerUpTitle = strategy.titleDecision.runnerUp;
 
+  // Tidak ada data A/B nyata: CTR/retensi per varian dan pemenang tidak bisa
+  // diprediksi. Varian tetap disusun sebagai rencana eksperimen; angka
+  // performa diisi null (bukan karangan) sampai tes benar-benar berjalan.
   const titleAB = {
     variantA: {
       variantId: 'A',
       label: 'Direct Value Title',
       value: winnerTitle,
-      expectedCTR: 9.2,
-      expectedRetention: 62.0,
+      expectedCTR: null as number | null,
+      expectedRetention: null as number | null,
       expectedLift: 'Baseline'
     },
     variantB: {
       variantId: 'B',
       label: 'Curiosity Hook Title',
       value: runnerUpTitle,
-      expectedCTR: 11.4,
-      expectedRetention: 58.5,
-      expectedLift: '+23.9% CTR'
+      expectedCTR: null as number | null,
+      expectedRetention: null as number | null,
+      expectedLift: null as string | null
     },
-    winnerPrediction: 'B' as 'A' | 'B'
+    winnerPrediction: null as 'A' | 'B' | null
   };
 
   const thumbnailAB = {
@@ -74,19 +80,19 @@ export function generateABTestRecommendations(
       variantId: 'A',
       label: 'High-Contrast Typography Overlay',
       value: strategy.thumbnailDecision.winnerConcept,
-      expectedCTR: 8.8,
-      expectedRetention: 60.0,
+      expectedCTR: null as number | null,
+      expectedRetention: null as number | null,
       expectedLift: 'Baseline'
     },
     variantB: {
       variantId: 'B',
       label: 'Character Expression & Glow Graphic',
       value: `3D rendering of glowing neural network with subject reacting to ${input.topic}`,
-      expectedCTR: 10.6,
-      expectedRetention: 61.2,
-      expectedLift: '+20.4% CTR'
+      expectedCTR: null as number | null,
+      expectedRetention: null as number | null,
+      expectedLift: null as string | null
     },
-    winnerPrediction: 'B' as 'A' | 'B'
+    winnerPrediction: null as 'A' | 'B' | null
   };
 
   const descriptionAB = {
@@ -94,19 +100,19 @@ export function generateABTestRecommendations(
       variantId: 'A',
       label: 'Timestamps & Search Tag Dense Description',
       value: input.seo?.longDescription || `Comprehensive breakdown of ${input.topic}.`,
-      expectedCTR: 8.5,
-      expectedRetention: 64.0,
+      expectedCTR: null as number | null,
+      expectedRetention: null as number | null,
       expectedLift: 'Baseline'
     },
     variantB: {
       variantId: 'B',
       label: 'Story Hook & Resource Link Centric',
       value: `Discover how ${input.topic} is transforming software engineering in 2026. Links and resources inside!`,
-      expectedCTR: 9.1,
-      expectedRetention: 63.5,
-      expectedLift: '+7.0% Engagement'
+      expectedCTR: null as number | null,
+      expectedRetention: null as number | null,
+      expectedLift: null as string | null
     },
-    winnerPrediction: 'A' as 'A' | 'B'
+    winnerPrediction: null as 'A' | 'B' | null
   };
 
   const publishTimeAB = {
@@ -114,19 +120,19 @@ export function generateABTestRecommendations(
       variantId: 'A',
       label: 'Evening Peak (18:00 UTC)',
       value: strategy.optimalPublishTime,
-      expectedCTR: 9.2,
-      expectedRetention: 62.0,
+      expectedCTR: null as number | null,
+      expectedRetention: null as number | null,
       expectedLift: 'Baseline'
     },
     variantB: {
       variantId: 'B',
       label: 'Morning Rush (13:00 UTC)',
       value: new Date(new Date(strategy.optimalPublishTime).getTime() - 5 * 60 * 60 * 1000).toISOString(),
-      expectedCTR: 8.7,
-      expectedRetention: 61.0,
-      expectedLift: '-5.4% Traffic'
+      expectedCTR: null as number | null,
+      expectedRetention: null as number | null,
+      expectedLift: null as string | null
     },
-    winnerPrediction: 'A' as 'A' | 'B'
+    winnerPrediction: null as 'A' | 'B' | null
   };
 
   return {

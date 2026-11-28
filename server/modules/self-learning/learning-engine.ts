@@ -60,33 +60,43 @@ export async function runSelfLearningPipeline(
   const timingInsights = calculatePublishTimeInsights();
 
   // Step 7: Update Knowledge Base
+  // K4 (28 Nov 2026): confidence pola yang dipelajari TIDAK terukur — dulu
+  // hardcode 92/90/94. 0 = belum ada pengukuran (bukan keyakinan 0%).
+  let knowledgeAdded = 0;
   if (titlePatterns.length > 0) {
     const topTitle = titlePatterns[0];
-    appendNewKnowledge('Titles', topTitle.patternName, topTitle.example, 92, 'Self-Learning Pipeline');
+    appendNewKnowledge('Titles', topTitle.patternName, topTitle.example, 0, 'Self-Learning Pipeline');
+    knowledgeAdded++;
   }
 
   if (thumbnailKnowledge.length > 0) {
     const topThumb = thumbnailKnowledge[0];
-    appendNewKnowledge('Thumbnails', topThumb.concept, topThumb.textOverlayRule, 90, 'Self-Learning Pipeline');
+    appendNewKnowledge('Thumbnails', topThumb.concept, topThumb.textOverlayRule, 0, 'Self-Learning Pipeline');
+    knowledgeAdded++;
   }
 
   if (timingInsights.length > 0) {
     const topTime = timingInsights[0];
-    appendNewKnowledge('Timing', `Optimal Window: ${topTime.region}`, topTime.optimalWindows.join(', '), 94, 'Self-Learning Pipeline');
+    appendNewKnowledge('Timing', `Optimal Window: ${topTime.region}`, topTime.optimalWindows.join(', '), 0, 'Self-Learning Pipeline');
+    knowledgeAdded++;
   }
 
   // Step 8: Store Session Record
   const completedAt = new Date().toISOString();
+  // weightsUpdated jujur: optimizer hanya mengubah bobot bila ada >= 2
+  // perbandingan (lihat weight-optimizer.ts); knowledgeAdded = jumlah nyata.
   const sessionRecord: LearningSessionRecord = {
     id: sessionId,
     startedAt,
     completedAt,
     candidatesProcessed: collectorResult.processedCount,
-    averageAccuracy: diagnostics.predictionAccuracy,
-    weightsUpdated: true,
-    knowledgeAdded: 3,
+    averageAccuracy: diagnostics ? diagnostics.predictionAccuracy : null,
+    weightsUpdated: comparisons.length >= 2,
+    knowledgeAdded,
     status: 'COMPLETED',
-    notes: `Successfully processed ${collectorResult.processedCount} metrics records. Prediction accuracy: ${diagnostics.predictionAccuracy}%.`
+    notes: diagnostics
+      ? `Successfully processed ${collectorResult.processedCount} metrics records. Prediction accuracy: ${diagnostics.predictionAccuracy}%.`
+      : `Processed ${collectorResult.processedCount} metrics records. No diagnostics yet — no prediction comparisons available.`
   };
 
   saveLearningSession(sessionRecord);

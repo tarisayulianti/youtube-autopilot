@@ -1,16 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { MeasurableChartContainer } from "./MeasurableChartContainer";
-import { 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  Tooltip, 
-  ResponsiveContainer, 
-  RadarChart, 
-  PolarGrid, 
-  PolarAngleAxis, 
-  PolarRadiusAxis, 
+import {
+  ResponsiveContainer,
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
   Radar
 } from "recharts";
 import { 
@@ -85,35 +80,39 @@ export default function CeoDashboardTab({
   }, [notification]);
 
   // 1. Calculate dynamic KPI scores based on the latest backend state
-  const ctrValue = channel?.ctr || 6.8;
+  const ctrValue = channel?.ctr ?? null;
   
-  const healthScore = Math.min(100, Math.max(10, Math.round(
+  // HONESTY (K4): CTR tanpa sumber -> skor kesehatan null (dulu fallback 6.8 karangan).
+  const healthScore: number | null = ctrValue == null ? null : Math.min(100, Math.max(10, Math.round(
     (ctrValue / 10 * 50) +
     // K4: retensi null = belum ada data → pakai fallback netral 40 (bukan angka karangan).
     (videos.length > 0 && videos[0].averagePercentageViewed != null ? (videos[0].averagePercentageViewed / 100 * 50) : 40)
   )));
 
-  const growthScore = Math.min(100, Math.max(10, Math.round(
-    80 + ((channel?.subscribersDiff || 12400) / Math.max(1, channel?.subscribers || 245300) * 500) + 
-    ((channel?.viewsDiff || 324100) / Math.max(1, channel?.views || 4893000) * 100)
-  )));
+  // Growth dihitung HANYA dari field channel yang benar-benar ada (tanpa
+  // fallback 12400/245300/324100/4893000 dan tanpa basis 80 karangan).
+  // null = datanya tidak ada → tampil "—".
+  const growthScore = (channel?.subscribersDiff != null && channel?.subscribers != null && channel?.viewsDiff != null && channel?.views != null)
+    ? Math.min(100, Math.max(10, Math.round(
+        ((channel.subscribersDiff / Math.max(1, channel.subscribers)) * 500) +
+        ((channel.viewsDiff / Math.max(1, channel.views)) * 100)
+      )))
+    : null;
 
-  // K4: akurasi null = belum diukur (mis. log retrain tanpa pipeline nyata) → fallback netral 85.
+  // K4: akurasi null = belum diukur → null (bukan fallback 85 karangan).
   const confidenceScore = logs.length > 0 && logs[0].accuracy != null
     ? Math.round(logs[0].accuracy)
-    : 85;
+    : null;
 
-  const contentOpportunityScore = recommendations.length > 0 
-    ? Math.min(99, Math.max(40, Math.round(50 + recommendations.length * 8))) 
-    : 0;
+  // Tidak ada model untuk skor ini → null (bukan 50 + jumlah rekomendasi × 8).
+  const contentOpportunityScore: number | null = null;
 
-  const trendOpportunityScore = trends.length > 0 
-    ? Math.round(trends.reduce((acc, t) => Math.max(acc, t.trendScore), 0)) 
-    : 0;
+  const trendOpportunityScore = trends.length > 0
+    ? Math.round(trends.reduce((acc, t) => Math.max(acc, t.trendScore), 0))
+    : null;
 
-  const revenueOpportunityScore = Math.min(100, Math.max(10, Math.round(
-    70 + ((channel?.viewsDiff || 0) > 0 ? 15 : -10) + (videos.length > 0 ? 5 : 0)
-  )));
+  // Tidak ada model untuk skor ini → null (bukan basis 70 + ...).
+  const revenueOpportunityScore: number | null = null;
 
   // 2. Radar metrics representing strategic channels parameters
   const radarData = [
@@ -125,24 +124,9 @@ export default function CeoDashboardTab({
     { subject: 'Revenue Ratio', value: revenueOpportunityScore, fullMark: 100 },
   ];
 
-  // 3. Project dynamic financial data based on real views
-  const estMonthlyViews = Math.round((channel?.views || 4893000) / 24);
-  const estRevenueStandard = Math.round(estMonthlyViews * 0.002); // $2.00 RPM standard
-  const estRevenueAutopilot = Math.round(estRevenueStandard * 1.35); // +35% improvement under autopilot
-
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const currentMonthIdx = new Date().getMonth();
-  const financialData = Array.from({ length: 6 }).map((_, i) => {
-    const mIdx = (currentMonthIdx - 5 + i + 12) % 12;
-    const multiplier = 0.8 + (i * 0.1) + ((channel?.viewsDiff || 0) > 0 ? 0.05 : -0.05);
-    const standard = Math.round(estRevenueStandard * multiplier);
-    const autopilot = Math.round(estRevenueAutopilot * multiplier * (1.0 + (i * 0.02)));
-    return {
-      month: months[mIdx],
-      Standard: standard > 100 ? standard : 1800 + i * 150,
-      Autopilot: autopilot > 150 ? autopilot : 2300 + i * 250
-    };
-  });
+  // TIDAK ada data revenue nyata di komponen ini: tidak ada estimasi RPM
+  // ($2.00), tidak ada klaim perbaikan autopilot +35%, tidak ada lantai
+  // chart karangan. Chart diganti status "Belum ada data" di bawah.
 
   // 4. Actionable recommendations mapped directly from real AI suggestions database
   const colors = [
@@ -154,8 +138,8 @@ export default function CeoDashboardTab({
   const strategicDecisions = recommendations.slice(0, 3).map((rec, idx) => ({
     id: rec.id,
     title: rec.title,
-    impact: `High (+${(rec.predictedViews / 1000).toFixed(0)}k potential views)`,
-    confidence: `${rec.score}% Confidence score`,
+    impact: rec.predictedViews != null ? `High (+${(rec.predictedViews / 1000).toFixed(0)}k potential views)` : "—",
+    confidence: rec.score != null ? `${rec.score}% Confidence score` : "—",
     badge: rec.category.toUpperCase() || "AI OPPORTUNITY",
     color: colors[idx % colors.length],
     raw: rec
@@ -164,7 +148,7 @@ export default function CeoDashboardTab({
   // Helper calculating subscriber growth rate MoM
   const subGrowthPercent = channel?.subscribersDiff && channel?.subscribers
     ? ((channel.subscribersDiff / Math.max(1, channel.subscribers - channel.subscribersDiff)) * 100).toFixed(1)
-    : "12";
+    : "—";
 
   // Execute strategic decision handler
   const handleExecuteDecision = async (id: string, title: string) => {
@@ -277,16 +261,16 @@ export default function CeoDashboardTab({
                   title: "Channel Health Index",
                   category: "Executive Governance",
                   description: "Algoritma komposit memadukan CTR, Average Percentage Viewed, dan konsistensi publikasi.",
-                  kpis: ["Retention Benchmark: > 45%", "Signal Health: 100% Valid", "Penalties / Strikes: 0"],
+                  kpis: ["Retention Benchmark: > 45%"],
                   endpoint: "/api/channel"
                 }}
               />
             </div>
           </div>
           <div className="my-2 flex items-baseline gap-1.5">
-            <span className="text-3xl font-extrabold text-white tracking-tight">{healthScore}%</span>
-            <span className={`text-[10px] font-mono font-bold ${healthScore >= 85 ? "text-emerald-400" : "text-amber-400"}`}>
-              {healthScore >= 85 ? "Excellent" : healthScore >= 70 ? "Stable" : "Needs Review"}
+            <span className="text-3xl font-extrabold text-white tracking-tight">{healthScore != null ? `${healthScore}%` : "—"}</span>
+            <span className={`text-[10px] font-mono font-bold ${healthScore != null && healthScore >= 85 ? "text-emerald-400" : "text-amber-400"}`}>
+              {healthScore == null ? "Belum ada data" : healthScore >= 85 ? "Excellent" : healthScore >= 70 ? "Stable" : "Needs Review"}
             </span>
           </div>
           <p className="text-[9.5px] text-slate-500 font-sans leading-snug">Index analyzing audience retention ratio vs benchmark.</p>
@@ -305,15 +289,15 @@ export default function CeoDashboardTab({
                   title: "Audience Influx Velocity",
                   category: "Audience Intelligence",
                   description: "Kecepatan penyerapan konten oleh pemirsa baru di feed rekomendasi YouTube.",
-                  kpis: ["MoM Sub Growth: +14.2%", "Unique Viewers: 380K", "Browse Ratio: 68%"],
+                  kpis: [],
                   endpoint: "/api/channel"
                 }}
               />
             </div>
           </div>
           <div className="my-2 flex items-baseline gap-1.5">
-            <span className="text-3xl font-extrabold text-white tracking-tight">{growthScore}%</span>
-            <span className="text-[10px] font-mono text-emerald-400 font-bold">+{subGrowthPercent}% MoM</span>
+            <span className="text-3xl font-extrabold text-white tracking-tight">{growthScore != null ? `${growthScore}%` : "—"}</span>
+            <span className="text-[10px] font-mono text-emerald-400 font-bold">{subGrowthPercent === "—" ? "—" : `+${subGrowthPercent}% MoM`}</span>
           </div>
           <p className="text-[9.5px] text-slate-500 font-sans leading-snug">Continuous velocity metric tracking core audience influx.</p>
         </div>
@@ -331,16 +315,16 @@ export default function CeoDashboardTab({
                   title: "Predictive Model Confidence",
                   category: "Cognitive AI",
                   description: "Tingkat kepastian model XGBoost/Transformer sebelum keputusan dipublikasikan.",
-                  kpis: ["Accuracy Rate: 92.4%", "Drift Status: Calibrated", "Active Loss: < 0.038"],
+                  kpis: [],
                   endpoint: "/api/predictions"
                 }}
               />
             </div>
           </div>
           <div className="my-2 flex items-baseline gap-1.5">
-            <span className="text-3xl font-extrabold text-white tracking-tight">{confidenceScore}%</span>
+            <span className="text-3xl font-extrabold text-white tracking-tight">{confidenceScore != null ? `${confidenceScore}%` : "—"}</span>
             <span className="text-[10px] font-mono text-cyan-400 font-bold">
-              {confidenceScore >= 85 ? "Calibrated" : "Retraining"}
+              {confidenceScore == null ? "—" : confidenceScore >= 85 ? "Calibrated" : "Retraining"}
             </span>
           </div>
           <p className="text-[9.5px] text-slate-500 font-sans leading-snug">Statistical metric defining algorithmic predictive accuracy.</p>
@@ -359,16 +343,16 @@ export default function CeoDashboardTab({
                   title: "Niche Content Opportunity Gap",
                   category: "Intelligence Engine",
                   description: "Peluang blue ocean konten berdasarkan query demand yang belum tersaturasi.",
-                  kpis: ["Unaddressed Topics: 8", "Search Demand: High", "CTR Opportunity: +3.2%"],
+                  kpis: [],
                   endpoint: "/api/recommendations"
                 }}
               />
             </div>
           </div>
           <div className="my-2 flex items-baseline gap-1.5">
-            <span className="text-3xl font-extrabold text-white tracking-tight">{contentOpportunityScore}%</span>
+            <span className="text-3xl font-extrabold text-white tracking-tight">{contentOpportunityScore != null ? `${contentOpportunityScore}%` : "—"}</span>
             <span className="text-[10px] font-mono text-amber-400 font-bold">
-              {contentOpportunityScore >= 75 ? "High Potential" : "Moderate"}
+              {contentOpportunityScore == null ? "—" : contentOpportunityScore >= 75 ? "High Potential" : "Moderate"}
             </span>
           </div>
           <p className="text-[9.5px] text-slate-500 font-sans leading-snug">Measures high search volume queries not covered on channel.</p>
@@ -387,16 +371,16 @@ export default function CeoDashboardTab({
                   title: "Real-time Trend Target Vector",
                   category: "Market Intel",
                   description: "Deteksi breakout keyword dan lonjakan minat penonton global secara otomatis.",
-                  kpis: ["Viral Resonance: 94%", "Keyword Velocity: 3.4x", "Sync Status: Real-time"],
+                  kpis: [],
                   endpoint: "/api/trends"
                 }}
               />
             </div>
           </div>
           <div className="my-2 flex items-baseline gap-1.5">
-            <span className="text-3xl font-extrabold text-white tracking-tight">{trendOpportunityScore}%</span>
+            <span className="text-3xl font-extrabold text-white tracking-tight">{trendOpportunityScore != null ? `${trendOpportunityScore}%` : "—"}</span>
             <span className="text-[10px] font-mono text-purple-400 font-bold">
-              {trendOpportunityScore >= 90 ? "Optimal" : "Stable"}
+              {trendOpportunityScore == null ? "—" : trendOpportunityScore >= 90 ? "Optimal" : "Stable"}
             </span>
           </div>
           <p className="text-[9.5px] text-slate-500 font-sans leading-snug">Relevance coefficient vs newest viral tech keywords.</p>
@@ -415,16 +399,16 @@ export default function CeoDashboardTab({
                   title: "Revenue & Capital Optimization",
                   category: "Revenue & Capital",
                   description: "Optimasi penempatan mid-roll ad breaks, sponsor floor pricing, dan e-commerce hooks.",
-                  kpis: ["Projected RPM: $3.85", "Sponsorship Floor: $1,200", "Autopilot Delta: +35%"],
+                  kpis: [],
                   endpoint: "/api/channel"
                 }}
               />
             </div>
           </div>
           <div className="my-2 flex items-baseline gap-1.5">
-            <span className="text-3xl font-extrabold text-white tracking-tight">{revenueOpportunityScore}%</span>
+            <span className="text-3xl font-extrabold text-white tracking-tight">{revenueOpportunityScore != null ? `${revenueOpportunityScore}%` : "—"}</span>
             <span className="text-[10px] font-mono text-emerald-400 font-bold">
-              +${((channel?.viewsDiff || 0) * 0.002).toFixed(0)} Est
+              —
             </span>
           </div>
           <p className="text-[9.5px] text-slate-500 font-sans leading-snug">Calculates RPM & sponsorship growth with autopilot active.</p>
@@ -465,7 +449,7 @@ export default function CeoDashboardTab({
           </div>
 
           <div className="pt-3 border-t border-white/10 text-center font-mono text-[10px] text-cyan-400/80">
-            <span>Overall Optimization Coefficient calculated at <strong>{Math.round((healthScore + growthScore + confidenceScore) / 3)}/100</strong></span>
+            <span>Overall Optimization Coefficient calculated at <strong>{healthScore != null && growthScore != null && confidenceScore != null ? `${Math.round((healthScore + growthScore + confidenceScore) / 3)}/100` : "—"}</strong></span>
           </div>
         </div>
 
@@ -477,40 +461,28 @@ export default function CeoDashboardTab({
               <p className="text-[10px] text-slate-400">Estimated cumulative output comparing fully autonomous Autopilot with standard human operational workflows.</p>
             </div>
             <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded font-mono text-[9px] font-bold">
-              +${(((channel?.viewsDiff || 324100) * 0.002) * 1.35).toFixed(0)} ESTIMATE
+              Belum ada data
             </span>
           </div>
 
           <div className="w-full mt-4">
-            <MeasurableChartContainer height={256}>
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={financialData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
-                  <XAxis dataKey="month" stroke="#64748b" fontSize={9} axisLine={false} tickLine={false} />
-                  <YAxis stroke="#64748b" fontSize={9} axisLine={false} tickLine={false} />
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: 'rgba(15, 23, 42, 0.95)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '12px' }}
-                    labelStyle={{ color: '#fff', fontSize: '11px', fontWeight: 'bold' }}
-                    itemStyle={{ fontSize: '10px' }}
-                  />
-                  <Bar dataKey="Standard" fill="#475569" radius={[4, 4, 0, 0]} name="Manual Upload" />
-                  <Bar dataKey="Autopilot" fill="#22d3ee" radius={[4, 4, 0, 0]} name="Autopilot Mode Pro+" />
-                </BarChart>
-              </ResponsiveContainer>
-            </MeasurableChartContainer>
+            <div className="flex items-center justify-center h-64 rounded-xl border border-white/5 bg-white/5 text-slate-400 text-xs font-mono">
+              Belum ada data revenue — hubungkan data monetisasi nyata terlebih dahulu.
+            </div>
           </div>
 
           <div className="mt-2 pt-4 border-t border-white/10 grid grid-cols-3 gap-2 text-center text-[10px] font-mono">
             <div className="bg-white/5 p-2 rounded-xl">
               <span className="text-slate-500 block">Work Time Saved</span>
-              <strong className="text-cyan-400 text-xs">-95% Work</strong>
+              <strong className="text-cyan-400 text-xs">—</strong>
             </div>
             <div className="bg-white/5 p-2 rounded-xl">
               <span className="text-slate-500 block">CTR Increase</span>
-              <strong className="text-emerald-400 text-xs">+{((channel?.ctr || 6.8) * 1.15 - (channel?.ctr || 6.8)).toFixed(1)}% CTR</strong>
+              <strong className="text-emerald-400 text-xs">—</strong>
             </div>
             <div className="bg-white/5 p-2 rounded-xl">
               <span className="text-slate-500 block">Watchtime gain</span>
-              <strong className="text-indigo-400 text-xs">+20% views</strong>
+              <strong className="text-indigo-400 text-xs">—</strong>
             </div>
           </div>
         </div>

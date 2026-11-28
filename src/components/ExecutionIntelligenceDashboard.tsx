@@ -232,7 +232,7 @@ export default function ExecutionIntelligenceDashboard() {
             <Gauge className="w-5 h-5 text-indigo-500" />
           </div>
           <p className="text-3xl font-extrabold text-slate-900">
-            {metrics ? `${metrics.executionScore}%` : "94.5%"}
+            {metrics ? `${metrics.executionScore}%` : "—"}
           </p>
           <div className="mt-2 text-xs text-emerald-600 font-semibold flex items-center gap-1">
             <Activity className="w-3.5 h-3.5" /> High Precision Target Achieved
@@ -245,7 +245,7 @@ export default function ExecutionIntelligenceDashboard() {
             <Activity className="w-5 h-5 text-emerald-500" />
           </div>
           <p className="text-3xl font-extrabold text-slate-900">
-            {metrics ? `${metrics.executionHealth}%` : "96.0%"}
+            {metrics ? `${metrics.executionHealth}%` : "—"}
           </p>
           <div className="mt-2 text-xs text-emerald-600 font-semibold">
             All background routines active
@@ -258,7 +258,7 @@ export default function ExecutionIntelligenceDashboard() {
             <Layers className="w-5 h-5 text-sky-500" />
           </div>
           <p className="text-3xl font-extrabold text-slate-900">
-            {metrics ? metrics.completedJobs + metrics.runningJobs + metrics.failedJobs : 2}
+            {metrics ? metrics.completedJobs + metrics.runningJobs + metrics.failedJobs : "—"}
           </p>
           <div className="mt-2 text-xs text-slate-500">
             Active: {metrics?.runningJobs || 0} | Queued: {metrics?.queueSize || 0}
@@ -368,17 +368,17 @@ export default function ExecutionIntelligenceDashboard() {
             
             <div className="flex justify-between items-center text-sm">
               <span className="text-slate-500">Telemetry CPU Cost</span>
-              <span className="font-semibold text-slate-700">{metrics ? `${metrics.cpuCostPercent}%` : "12.4%"}</span>
+              <span className="font-semibold text-slate-700">{metrics ? `${metrics.cpuCostPercent}%` : "—"}</span>
             </div>
             
             <div className="flex justify-between items-center text-sm">
               <span className="text-slate-500">RAM Allocated</span>
-              <span className="font-semibold text-slate-700">{metrics ? `${metrics.memoryCostMb} MB` : "142 MB"}</span>
+              <span className="font-semibold text-slate-700">{metrics ? `${metrics.memoryCostMb} MB` : "—"}</span>
             </div>
 
             <div className="flex justify-between items-center text-sm">
               <span className="text-slate-500">Cumulative AI Tokens</span>
-              <span className="font-semibold text-slate-700">{metrics ? metrics.aiTokenCost.toLocaleString() : "15,400"}</span>
+              <span className="font-semibold text-slate-700">{metrics ? metrics.aiTokenCost.toLocaleString() : "—"}</span>
             </div>
           </div>
         </div>

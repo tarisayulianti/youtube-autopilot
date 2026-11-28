@@ -26,22 +26,13 @@ export interface FinancialForecast {
 export class ForecastManager {
   private static instance: ForecastManager;
   private eventDispatcher = EventDispatcher.getInstance();
-  private latestForecast: FinancialForecast;
+  // K4 — DULU: forecast default karangan (projectedRevenue 2.400.000,
+  // projectedExpenses 1.400.000, runway 43,4 bulan, ARR 2.800.000)
+  // langsung tersedia begitu singleton dibuat. Sekarang: null sampai
+  // generateForecast() dipanggil dengan angka nyata.
+  private latestForecast: FinancialForecast | null = null;
 
-  private constructor() {
-    this.latestForecast = {
-      id: 'fc-default',
-      horizonMonths: 12,
-      projectedRevenue: 2400000,
-      projectedExpenses: 1400000,
-      projectedNetCashFlow: 1000000,
-      monthlyBurnRate: 115000,
-      runwayMonths: 43.4,
-      arrProjection: 2800000,
-      mrrProjection: 233333,
-      generatedAt: new Date()
-    };
-  }
+  private constructor() {}
 
   public static getInstance(): ForecastManager {
     if (!ForecastManager.instance) {
@@ -52,8 +43,11 @@ export class ForecastManager {
 
   /**
    * Generates a forward financial forecast model.
+   * K4 — DULU: parameter default karangan (kas 5.000.000, MRR 125.000,
+   * expense 115.000/bulan) sehingga forecast bisa dibuat tanpa data nyata.
+   * Sekarang semua input wajib diisi pemanggil dari data nyata.
    */
-  public async generateForecast(currentCashBalance = 5000000, monthlyMRR = 125000, monthlyExpense = 115000, horizonMonths = 12): Promise<FinancialForecast> {
+  public async generateForecast(currentCashBalance: number, monthlyMRR: number, monthlyExpense: number, horizonMonths = 12): Promise<FinancialForecast> {
     const netMonthlyCashFlow = monthlyMRR - monthlyExpense;
     const projectedRevenue = monthlyMRR * horizonMonths * 1.2; // 20% growth factor
     const projectedExpenses = monthlyExpense * horizonMonths * 1.05; // 5% cost escalation
@@ -87,7 +81,7 @@ export class ForecastManager {
     return forecast;
   }
 
-  public getLatestForecast(): FinancialForecast {
-    return { ...this.latestForecast };
+  public getLatestForecast(): FinancialForecast | null {
+    return this.latestForecast ? { ...this.latestForecast } : null;
   }
 }

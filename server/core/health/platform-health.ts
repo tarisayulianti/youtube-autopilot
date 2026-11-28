@@ -18,7 +18,8 @@
  * - klaim worker/queue/graph diambil dari getter nyata (getWorkerHealth,
  *   publishingQueue dari getDB, GraphHealthManager.checkHealth,
  *   getSchedulerHealth).
- * - model Gemini = "gemini-2.5-flash" (K1, sama seperti server/gemini.ts).
+ * - model Gemini = "gemini-3.5-flash-lite" (K1, sama seperti server/gemini.ts;
+ *   migrasi 28 Nov 2026 dari "gemini-2.5-flash" yang pensiun Oktober 2026).
  * Sisa klaim deskriptif yang belum terverifikasi sumbernya (mis.
  * "Real Monetization Ledger", "IN_SYNC", "ENFORCED", "-14 LUFS")
  * dibiarkan apa adanya dan dicatat di laporan T9 — bukan dihapus diam-diam.
@@ -125,8 +126,8 @@ export async function getPlatformProductionHealth(): Promise<PlatformProductionH
     details: {
       sdk: mockActive ? "Local Deterministic Simulation" : "@google/genai",
       // T9: model asli yang dipakai server/gemini.ts (K1) adalah
-      // gemini-2.5-flash — "gemini-3.7-flash" tidak dipakai di mana pun.
-      model: mockActive ? "Mock (Simulasi Lokal)" : "gemini-2.5-flash",
+      // gemini-3.5-flash-lite — "gemini-3.7-flash" tidak dipakai di mana pun.
+      model: mockActive ? "Mock (Simulasi Lokal)" : "gemini-3.5-flash-lite",
       apiKeyConfigured: hasGeminiKey,
       // T9: kuota tidak pernah dicek — "OPERATIONAL" adalah klaim.
       quotaStatus: mockActive ? "BYPASSED_ZERO_COST" : "NOT_CHECKED"

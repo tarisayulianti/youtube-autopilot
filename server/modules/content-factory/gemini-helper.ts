@@ -4,7 +4,8 @@ import { isMockSimulationActive } from "../../core/runtime/simulation-mode.js";
 // Model default yang valid dan terverifikasi. "gemini-4-hydrogen" TIDAK ADA di
 // katalog Gemini — nilai lama itu membuat semua panggilan content-factory
 // gagal (lalu diam-diam mengembalikan null). Bisa di-override lewat env GEMINI_MODEL.
-export const DEFAULT_GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+// Migrasi 28 Nov 2026: "gemini-2.5-flash" pensiun Oktober 2026 → "gemini-3.5-flash-lite".
+export const DEFAULT_GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 export function getAiClient(): GoogleGenAI | null {
   if (isMockSimulationActive()) {

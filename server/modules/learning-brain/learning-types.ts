@@ -59,17 +59,21 @@ export interface BrainPatternValidation {
   patternTitle: string;
   executed: boolean;
   actualResult: string;
-  predictionError: number; // e.g., deviation percent
-  accuracyScore: number; // 0 to 100
+  // K4 — null = tidak ada prediksi numerik pola ini yang bisa diukur
+  // galatnya (dulu: Math.random() dan default karangan 12.5/87.5).
+  predictionError: number | null; // e.g., deviation percent
+  accuracyScore: number | null; // 0 to 100
   validatedAt: string;
 }
 
 export interface BrainScore {
-  accuracy: number;
-  confidence: number;
-  freshness: number;
-  drift: number;
-  health: number;
+  // K4 — null = belum ada data untuk mengukur komponen ini (dulu: default
+  // karangan 88.5/11.2/82/100). health null bila salah satu komponen null.
+  accuracy: number | null;
+  confidence: number | null;
+  freshness: number | null;
+  drift: number | null;
+  health: number | null;
   calculatedAt: string;
 }
 

@@ -3,26 +3,16 @@ import { getPredictionComparisons, saveErrorDiagnostics, ErrorDiagnostics, getEr
 /**
  * ERROR ENGINE
  * Computes deep model diagnostics including accuracy metrics, model stability, and confidence drift.
+ * K4 (28 Nov 2026): bila belum ada perbandingan prediksi-vs-aktual, kembalikan
+ * null dan JANGAN simpan diagnostik karangan (dulu: 91.5/8.5/92.4/89.8/88.5/
+ * 94.2/90.0/93.5/-0.8/+0.4 ditulis ke DB sebagai seolah-olah terukur).
  */
-export function generateModelErrorDiagnostics(): ErrorDiagnostics {
+export function generateModelErrorDiagnostics(): ErrorDiagnostics | null {
   const comparisons = getPredictionComparisons();
 
   if (comparisons.length === 0) {
-    const defaultDiagnostics: ErrorDiagnostics = {
-      calculatedAt: new Date().toISOString(),
-      overallPredictionError: 8.5,
-      predictionAccuracy: 91.5,
-      ctrAccuracy: 92.4,
-      retentionAccuracy: 89.8,
-      revenueAccuracy: 88.5,
-      rpmAccuracy: 94.2,
-      confidenceAccuracy: 90.0,
-      modelStability: 93.5,
-      confidenceDrift: -0.8,
-      predictionDrift: +0.4
-    };
-    saveErrorDiagnostics(defaultDiagnostics);
-    return defaultDiagnostics;
+    console.warn('[ERROR ENGINE] No prediction comparisons yet — refusing to fabricate diagnostics (INSUFFICIENT_DATA).');
+    return null;
   }
 
   let totalAccuracy = 0;

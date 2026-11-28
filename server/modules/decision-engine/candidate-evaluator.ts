@@ -2,6 +2,8 @@ export interface CandidateInputPayload {
   candidateId: string;
   jobId?: string;
   topic: string;
+  // Kategori video (dipakai model T4 untuk memilih sampel riwayat; kosong = seluruh channel).
+  category?: string;
   targetKeywords?: string[];
   trendScore?: number;
   researchSummary?: string;

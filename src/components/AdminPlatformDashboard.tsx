@@ -249,7 +249,7 @@ export default function AdminPlatformDashboard() {
                 <div className="p-5 bg-slate-900/80 border border-slate-800 rounded-xl">
                   <span className="text-slate-400 text-xs font-semibold uppercase tracking-wider block">Total SaaS Tenants</span>
                   <div className="mt-2 text-3xl font-extrabold text-white">
-                    {data?.overview?.metrics?.totalTenants || 2}
+                    {data?.overview?.metrics?.totalTenants ?? "—"}
                   </div>
                   <span className="text-xs text-emerald-400 mt-1 block">100% Operational Status</span>
                 </div>
@@ -257,7 +257,7 @@ export default function AdminPlatformDashboard() {
                 <div className="p-5 bg-slate-900/80 border border-slate-800 rounded-xl">
                   <span className="text-slate-400 text-xs font-semibold uppercase tracking-wider block">Active Licenses</span>
                   <div className="mt-2 text-3xl font-extrabold text-white">
-                    {data?.overview?.metrics?.activeLicenses || 1}
+                    {data?.overview?.metrics?.activeLicenses ?? "—"}
                   </div>
                   <span className="text-xs text-sky-400 mt-1 block">500 Total Seats Granted</span>
                 </div>
@@ -273,7 +273,7 @@ export default function AdminPlatformDashboard() {
                 <div className="p-5 bg-slate-900/80 border border-slate-800 rounded-xl">
                   <span className="text-slate-400 text-xs font-semibold uppercase tracking-wider block">Support SLA Queue</span>
                   <div className="mt-2 text-3xl font-extrabold text-amber-400">
-                    {data?.overview?.metrics?.openSupportTickets || 1}
+                    {data?.overview?.metrics?.openSupportTickets ?? "—"}
                   </div>
                   <span className="text-xs text-amber-300 mt-1 block">Active Tickets Under SLA</span>
                 </div>

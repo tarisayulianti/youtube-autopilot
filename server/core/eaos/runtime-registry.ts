@@ -76,7 +76,7 @@ export class RuntimeRegistry {
       if (metrics.memoryUsageBytes !== undefined) {
         record.healthMetrics.memoryUsageBytes = metrics.memoryUsageBytes;
       }
-      if (metrics.cpuUsagePercent !== undefined) {
+      if (metrics.cpuUsagePercent !== undefined && metrics.cpuUsagePercent !== null) {
         record.healthMetrics.cpuUsagePercent = metrics.cpuUsagePercent;
       }
       if (metrics.errorInc) {

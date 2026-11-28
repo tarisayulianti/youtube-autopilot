@@ -24,18 +24,28 @@ export function BusinessIntelligenceDashboard() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [analyzing, setAnalyzing] = useState(false);
+  const [noData, setNoData] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const fetchDashboard = async () => {
+    setNoData(false);
+    setErrorMsg(null);
     try {
       const res = await fetch('/api/business/dashboard');
-      if (res.ok) {
-        const json = await res.json();
-        if (json.success) {
-          setData(json.data);
-        }
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.success) {
+        setData(json.data);
+      } else {
+        // 503 INSUFFICIENT_DATA: belum ada data bisnis nyata — bukan error loading.
+        setData(null);
+        setNoData(true);
+        setErrorMsg(json?.message || 'Belum ada data bisnis nyata.');
       }
     } catch (e) {
       console.error('Failed to fetch business intelligence data', e);
+      setData(null);
+      setNoData(true);
+      setErrorMsg('Gagal memuat data bisnis. Coba lagi.');
     } finally {
       setLoading(false);
     }
@@ -57,11 +67,42 @@ export function BusinessIntelligenceDashboard() {
     }
   };
 
-  if (loading || !data) {
+  if (loading) {
     return (
       <div className="bg-slate-900 border border-slate-800 rounded-xl p-8 flex items-center justify-center text-slate-400">
         <RefreshCw className="w-6 h-6 animate-spin mr-3 text-emerald-400" />
         Loading Autonomous Business Intelligence Engine Cockpit...
+      </div>
+    );
+  }
+
+  if (noData || !data) {
+    return (
+      <div className="bg-slate-950 text-slate-100 rounded-xl border border-slate-800 p-6 space-y-4 font-sans">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
+          <div>
+            <h2 className="text-2xl font-bold text-white mt-2 flex items-center gap-2">
+              <Briefcase className="w-7 h-7 text-emerald-400" />
+              Autonomous Business Intelligence Cockpit
+            </h2>
+            <p className="text-sm text-slate-400 mt-1">
+              Executive financial intelligence, ARR forecasting, profit metrics, market insights & CEO recommendations.
+            </p>
+          </div>
+          <button
+            onClick={handleRunAnalysis}
+            disabled={analyzing}
+            className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm rounded-lg shadow-sm transition-all flex items-center gap-2 disabled:opacity-50 shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${analyzing ? 'animate-spin' : ''}`} />
+            {analyzing ? 'Analyzing Business State...' : 'Run Business Analysis'}
+          </button>
+        </div>
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-8 text-center">
+          <p className="text-lg font-semibold text-white">Belum ada data</p>
+          <p className="text-sm text-slate-400 mt-2">{errorMsg || 'Belum ada data bisnis nyata untuk ditampilkan.'}</p>
+          <p className="text-xs text-slate-500 mt-1">Hubungkan sumber data pendapatan dan audiens terlebih dahulu, lalu jalankan analisis lagi.</p>
+        </div>
       </div>
     );
   }
@@ -121,12 +162,12 @@ export function BusinessIntelligenceDashboard() {
               <span>BUSINESS SCORE</span>
               <Award className="w-4 h-4 text-emerald-400" />
             </div>
-            <div className="text-4xl font-extrabold text-white mt-3">{businessScore} <span className="text-base font-normal text-emerald-400">/ 100</span></div>
+            <div className="text-4xl font-extrabold text-white mt-3">{businessScore ?? '—'} <span className="text-base font-normal text-emerald-400">/ 100</span></div>
             <p className="text-xs text-slate-400 mt-1">Overall Business Solvency & Growth Index</p>
           </div>
           <div className="mt-4 pt-3 border-t border-emerald-500/20 flex justify-between text-xs font-mono text-emerald-300">
-            <span>TREND: {trends?.businessOverallTrend}</span>
-            <span>PROFITABILITY: 86.8%</span>
+            <span>TREND: {trends?.businessOverallTrend ?? '—'}</span>
+            <span>PROFITABILITY: {profitability?.grossMarginPct != null ? `${profitability.grossMarginPct}%` : '—'}</span>
           </div>
         </div>
 
@@ -136,10 +177,10 @@ export function BusinessIntelligenceDashboard() {
             <span>ANNUAL RUN RATE (ARR)</span>
             <DollarSign className="w-4 h-4 text-emerald-400" />
           </div>
-          <div className="text-2xl font-bold text-white mt-3">${financials?.arrUSD?.toLocaleString()}</div>
+          <div className="text-2xl font-bold text-white mt-3">{financials?.arrUSD != null ? `$${financials.arrUSD.toLocaleString()}` : '—'}</div>
           <div className="flex items-center gap-1 text-xs text-emerald-400 mt-1 font-mono">
             <ArrowUpRight className="w-3.5 h-3.5" />
-            <span>MRR: ${financials?.mrrUSD?.toLocaleString()} (+{financials?.revenueGrowthPct}%)</span>
+            <span>MRR: {financials?.mrrUSD != null ? `$${financials.mrrUSD.toLocaleString()}` : '—'} ({financials?.revenueGrowthPct != null ? `+${financials.revenueGrowthPct}%` : '—'})</span>
           </div>
           <p className="text-xs text-slate-500 mt-2">Projected 12-month ARR trajectory</p>
         </div>
@@ -150,10 +191,10 @@ export function BusinessIntelligenceDashboard() {
             <span>NET MONTHLY PROFIT</span>
             <TrendingUp className="w-4 h-4 text-indigo-400" />
           </div>
-          <div className="text-2xl font-bold text-white mt-3">${profitability?.netProfitUSD?.toLocaleString()}</div>
+          <div className="text-2xl font-bold text-white mt-3">{profitability?.netProfitUSD != null ? `$${profitability.netProfitUSD.toLocaleString()}` : '—'}</div>
           <div className="flex items-center gap-1 text-xs text-indigo-400 mt-1 font-mono">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Margin: {profitability?.grossMarginPct}% | ROI: {profitability?.roiPct}%</span>
+            <span>Margin: {profitability?.grossMarginPct ?? '—'}% | ROI: {profitability?.roiPct ?? '—'}%</span>
           </div>
           <p className="text-xs text-slate-500 mt-2">Monthly net profit after compute costs</p>
         </div>
@@ -164,9 +205,9 @@ export function BusinessIntelligenceDashboard() {
             <span>MONTHLY COMPUTE EXPENSE</span>
             <PieChart className="w-4 h-4 text-amber-400" />
           </div>
-          <div className="text-2xl font-bold text-white mt-3">${costs?.totalExpenseUSD?.toLocaleString()}</div>
+          <div className="text-2xl font-bold text-white mt-3">{costs?.totalExpenseUSD != null ? `$${costs.totalExpenseUSD.toLocaleString()}` : '—'}</div>
           <div className="text-xs text-slate-400 mt-1 font-mono">
-            <span>Cost/Video: ${costs?.costPerVideoUSD?.toFixed(2)}</span>
+            <span>Cost/Video: {costs?.costPerVideoUSD != null ? `$${costs.costPerVideoUSD.toFixed(2)}` : '—'}</span>
           </div>
           <p className="text-xs text-slate-500 mt-2">AI tokens, GPU render & storage spend</p>
         </div>
@@ -193,7 +234,7 @@ export function BusinessIntelligenceDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60 text-slate-200">
-                {forecasts?.projections?.map((f: any, idx: number) => (
+                {forecasts?.projections?.length ? forecasts.projections.map((f: any, idx: number) => (
                   <tr key={idx} className="hover:bg-slate-800/30">
                     <td className="py-2.5 font-bold text-emerald-400">{f.days} Days</td>
                     <td className="py-2.5">${f.revenue?.expected?.toLocaleString()} <span className="text-slate-500 text-[10px]">(${f.revenue?.bestCase?.toLocaleString()})</span></td>
@@ -201,7 +242,9 @@ export function BusinessIntelligenceDashboard() {
                     <td className="py-2.5">+{f.subscribers?.expected?.toLocaleString()}</td>
                     <td className="py-2.5 text-indigo-400">{f.confidenceIntervalPct}%</td>
                   </tr>
-                ))}
+                )) : (
+                  <tr><td colSpan={5} className="py-2.5 text-center text-slate-400">Belum ada data</td></tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -216,28 +259,28 @@ export function BusinessIntelligenceDashboard() {
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div className="bg-slate-950 border border-slate-800 p-3 rounded-lg">
               <span className="text-slate-400">vs Previous Week</span>
-              <p className="text-lg font-bold text-emerald-400 mt-1">+{benchmarks?.vsPreviousWeekPct}%</p>
+              <p className="text-lg font-bold text-emerald-400 mt-1">{benchmarks?.vsPreviousWeekPct != null ? `+${benchmarks.vsPreviousWeekPct}%` : '—'}</p>
             </div>
             <div className="bg-slate-950 border border-slate-800 p-3 rounded-lg">
               <span className="text-slate-400">vs Previous Month</span>
-              <p className="text-lg font-bold text-emerald-400 mt-1">+{benchmarks?.vsPreviousMonthPct}%</p>
+              <p className="text-lg font-bold text-emerald-400 mt-1">{benchmarks?.vsPreviousMonthPct != null ? `+${benchmarks.vsPreviousMonthPct}%` : '—'}</p>
             </div>
             <div className="bg-slate-950 border border-slate-800 p-3 rounded-lg">
               <span className="text-slate-400">vs Previous Quarter</span>
-              <p className="text-lg font-bold text-emerald-400 mt-1">+{benchmarks?.vsPreviousQuarterPct}%</p>
+              <p className="text-lg font-bold text-emerald-400 mt-1">{benchmarks?.vsPreviousQuarterPct != null ? `+${benchmarks.vsPreviousQuarterPct}%` : '—'}</p>
             </div>
             <div className="bg-slate-950 border border-slate-800 p-3 rounded-lg">
               <span className="text-slate-400">vs Previous Year</span>
-              <p className="text-lg font-bold text-emerald-400 mt-1">+{benchmarks?.vsPreviousYearPct}%</p>
+              <p className="text-lg font-bold text-emerald-400 mt-1">{benchmarks?.vsPreviousYearPct != null ? `+${benchmarks.vsPreviousYearPct}%` : '—'}</p>
             </div>
           </div>
 
           <div className="bg-slate-950 border border-slate-800 p-3 rounded-lg text-xs space-y-2">
             <div className="flex justify-between text-slate-300">
               <span className="text-slate-500">Top Performing Video:</span>
-              <span className="font-semibold text-emerald-400">${benchmarks?.bestPerformingVideoRevenueUSD}</span>
+              <span className="font-semibold text-emerald-400">{benchmarks?.bestPerformingVideoRevenueUSD != null ? `$${benchmarks.bestPerformingVideoRevenueUSD}` : '—'}</span>
             </div>
-            <p className="text-slate-400 text-[11px] font-mono">{benchmarks?.bestPerformingVideoTitle}</p>
+            <p className="text-slate-400 text-[11px] font-mono">{benchmarks?.bestPerformingVideoTitle ?? 'Belum ada data'}</p>
           </div>
         </div>
 
@@ -277,15 +320,15 @@ export function BusinessIntelligenceDashboard() {
           <div className="mt-4 pt-4 border-t border-slate-800 grid grid-cols-3 gap-2 text-center text-xs font-mono">
             <div className="bg-slate-950 p-2 rounded border border-slate-800">
               <span className="text-slate-500 text-[10px]">Returning Viewers</span>
-              <p className="font-bold text-white mt-0.5">{audience?.returningViewersPct}%</p>
+              <p className="font-bold text-white mt-0.5">{audience?.returningViewersPct ?? '—'}%</p>
             </div>
             <div className="bg-slate-950 p-2 rounded border border-slate-800">
               <span className="text-slate-500 text-[10px]">Avg Session</span>
-              <p className="font-bold text-white mt-0.5">{audience?.avgSessionTimeMinutes}m</p>
+              <p className="font-bold text-white mt-0.5">{audience?.avgSessionTimeMinutes ?? '—'}m</p>
             </div>
             <div className="bg-slate-950 p-2 rounded border border-slate-800">
               <span className="text-slate-500 text-[10px]">Loyalty Score</span>
-              <p className="font-bold text-emerald-400 mt-0.5">{audience?.audienceLoyaltyScore}/100</p>
+              <p className="font-bold text-emerald-400 mt-0.5">{audience?.audienceLoyaltyScore ?? '—'}/100</p>
             </div>
           </div>
         </div>
@@ -299,7 +342,7 @@ export function BusinessIntelligenceDashboard() {
           <div className="space-y-3 text-xs">
             <div className="flex justify-between items-center bg-slate-950 p-3 rounded border border-slate-800">
               <span className="text-slate-300">Estimated Niche Market Share:</span>
-              <span className="font-mono font-bold text-emerald-400">{market?.marketSharePct}%</span>
+              <span className="font-mono font-bold text-emerald-400">{market?.marketSharePct ?? '—'}%</span>
             </div>
 
             <div>
@@ -335,7 +378,7 @@ export function BusinessIntelligenceDashboard() {
           Autonomous Business Intelligence Recommendations
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {recommendations?.map((r: any) => (
+          {recommendations?.length ? recommendations.map((r: any) => (
             <div key={r.id} className="bg-slate-950 border border-slate-800 rounded-lg p-4 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-slate-200 text-sm">{r.title}</span>
@@ -345,10 +388,12 @@ export function BusinessIntelligenceDashboard() {
               <p className="text-xs text-slate-400">Impact: {r.expectedImpact}</p>
               <div className="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] font-mono text-slate-500">
                 <span>Priority: {r.priority}</span>
-                <span>Est Revenue: +${r.estimatedRevenueIncreaseUSD}/mo</span>
+                <span>Est Revenue: {r.estimatedRevenueIncreaseUSD != null ? `+$${r.estimatedRevenueIncreaseUSD}/mo` : '—'}</span>
               </div>
             </div>
-          ))}
+          )) : (
+            <p className="text-sm text-slate-400 col-span-full">Belum ada data</p>
+          )}
         </div>
       </div>
 

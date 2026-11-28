@@ -83,7 +83,7 @@ A phased, non-destructive implementation plan to bring the Autonomous Publishing
 *   **Delivery Deliverables**:
     1.  Create a secure raw asset directory scanner `/data/uploads/` on the server.
     2.  Integrate server-side `ffmpeg` hooks to read file attributes (audio/video parameters, speech-to-text transcripts).
-    3.  Connect the server-side Gemini API (`gemini-2.5-flash` via the `@google/genai` SDK) to parse transcripts, generate high-performing title suggestions, and write optimized descriptions with low-competition tags.
+    3.  Connect the server-side Gemini API (`gemini-3.5-flash-lite` via the `@google/genai` SDK) to parse transcripts, generate high-performing title suggestions, and write optimized descriptions with low-competition tags.
 
 ### Sprint C3.1.3: A/B Testing API & Winner Selection
 *   **Objective**: Map the A/B testing cockpit to actual YouTube metadata swap routines.

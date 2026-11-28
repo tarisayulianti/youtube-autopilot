@@ -17,19 +17,34 @@ export function comparePredictionsWithActuals(): PredictionComparison[] {
 
     const pred = decision.prediction;
 
-    const differences: MetricDifference[] = [
-      calculateMetricDifference('views', pred.expectedViews?.expected || 25000, actual.views),
-      calculateMetricDifference('ctr', pred.expectedCTR?.expected || 8.5, actual.ctr),
-      calculateMetricDifference('retention', pred.expectedRetention?.expected || 60.0, actual.retention),
-      calculateMetricDifference('watchTime', pred.expectedWatchTime?.expected || 8.5, actual.averageWatchTime),
-      calculateMetricDifference('rpm', pred.expectedRPM || 6.5, actual.rpm),
-      calculateMetricDifference('revenue', pred.expectedRevenue?.expected || 160.0, actual.revenue),
-      calculateMetricDifference('subscribers', pred.expectedSubscriberGrowth?.expected || 300, actual.subscribers),
-      calculateMetricDifference('likes', pred.expectedEngagement?.expected ? (pred.expectedViews.expected * (pred.expectedEngagement.expected / 200)) : actual.likes, actual.likes),
-      calculateMetricDifference('comments', pred.expectedComments?.expected || 100, actual.comments),
-      calculateMetricDifference('shares', pred.expectedShares?.expected || 250, actual.shares),
-      calculateMetricDifference('impressions', pred.expectedViews?.expected ? (pred.expectedViews.expected / 0.08) : actual.impressions, actual.impressions)
-    ];
+    // K4 (28 Nov 2026): DULU tiap metrik tanpa nilai prediksi memakai
+    // fallback karangan (views 25000, CTR 8.5, retention 60, watchTime 8.5,
+    // RPM 6.5, revenue 160, subs 300, comments 100, shares 250) — dan
+    // likes/impressions membandingkan aktual dengan dirinya sendiri
+    // (error 0 palsu). Sekarang: metrik tanpa prediksi dilewati — tidak ada
+    // perbandingan tanpa kedua sisi yang nyata.
+    const differences: MetricDifference[] = [];
+    const pushDiff = (metricName: string, predicted: number | undefined | null, actual: number) => {
+      if (predicted === undefined || predicted === null) return;
+      differences.push(calculateMetricDifference(metricName, predicted, actual));
+    };
+    pushDiff('views', pred.expectedViews?.expected, actual.views);
+    pushDiff('ctr', pred.expectedCTR?.expected, actual.ctr);
+    pushDiff('retention', pred.expectedRetention?.expected, actual.retention);
+    pushDiff('watchTime', pred.expectedWatchTime?.expected, actual.averageWatchTime);
+    pushDiff('rpm', pred.expectedRPM, actual.rpm);
+    pushDiff('revenue', pred.expectedRevenue?.expected, actual.revenue);
+    pushDiff('subscribers', pred.expectedSubscriberGrowth?.expected, actual.subscribers);
+    pushDiff('comments', pred.expectedComments?.expected, actual.comments);
+    pushDiff('shares', pred.expectedShares?.expected, actual.shares);
+    if (pred.expectedEngagement?.expected && pred.expectedViews?.expected) {
+      pushDiff('likes', pred.expectedViews.expected * (pred.expectedEngagement.expected / 200), actual.likes);
+    }
+    if (pred.expectedViews?.expected) {
+      pushDiff('impressions', pred.expectedViews.expected / 0.08, actual.impressions);
+    }
+
+    if (differences.length === 0) continue;
 
     // Compute average percentage error across metrics
     const avgPercentageError = differences.reduce((sum, d) => sum + d.percentageError, 0) / differences.length;

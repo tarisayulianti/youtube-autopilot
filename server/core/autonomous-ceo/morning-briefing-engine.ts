@@ -1,5 +1,3 @@
-import { EnterpriseStateStore } from "../state/enterprise-state-store.js";
-
 export interface MorningBriefing {
   date: string;
   headline: string;
@@ -9,18 +7,15 @@ export interface MorningBriefing {
 
 export class MorningBriefingEngine {
   public static generateBriefing(): MorningBriefing {
-    const state = EnterpriseStateStore.getInstance().getCurrentState();
-    
+    // K4 (28 Nov 2026): headline/metrik lama adalah karangan
+    // ("All systems are operational", "$4,200", "1,250") tanpa sumber data.
+    // Tanpa data nyata, briefing jujur: tidak ada metrik.
     return {
       date: new Date().toISOString(),
-      headline: "Good morning. All systems are operational.",
-      keyMetrics: [
-        { name: "Projected Revenue", value: "$4,200", trend: "UP" },
-        { name: "Active Users", value: "1,250", trend: "UP" }
-      ],
+      headline: "Good morning. Belum ada data — hubungkan akun agar briefing berisi data nyata.",
+      keyMetrics: [],
       priorities: [
-        "Review new subscription pricing strategy",
-        "Approve engineering capacity plan"
+        "Hubungkan akun Google/YouTube dan isi kunci API agar briefing berisi data nyata."
       ]
     };
   }

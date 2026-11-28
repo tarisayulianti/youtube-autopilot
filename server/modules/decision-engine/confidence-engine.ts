@@ -37,8 +37,12 @@ export function calculateCandidateConfidence(
   const trendStability = Math.min(100, Math.max(40, (input.trendScore || 75) + 5));
 
   // 3. Prediction Variance Confidence
-  // Smaller spread between minimum and maximum views -> higher confidence score
-  const viewRangeRatio = (prediction.expectedViews.maximum - prediction.expectedViews.minimum) / prediction.expectedViews.expected;
+  // Smaller spread between minimum and maximum views -> higher confidence score.
+  // Views dari T4 selalu berupa angka bila prediksi ada; ?? 0 hanya penjaga tipe.
+  const viewMax = prediction.expectedViews.maximum ?? prediction.expectedViews.expected ?? 0;
+  const viewMin = prediction.expectedViews.minimum ?? prediction.expectedViews.expected ?? 0;
+  const viewExpected = prediction.expectedViews.expected ?? 0;
+  const viewRangeRatio = viewExpected > 0 ? (viewMax - viewMin) / viewExpected : 0;
   const predictionVariance = Math.min(100, Math.max(30, Math.round(100 - viewRangeRatio * 20)));
 
   // 4. Metadata Quality (0-100)

@@ -1,5 +1,3 @@
-import { EnterpriseStateStore } from "../state/enterprise-state-store.js";
-
 export interface EveningReport {
   date: string;
   summary: string;
@@ -9,14 +7,14 @@ export interface EveningReport {
 
 export class EveningReportEngine {
   public static generateReport(): EveningReport {
+    // K4 (28 Nov 2026): ringkasan lama adalah karangan ("100% SLA adherence",
+    // "14.2k telemetry events", 2 pending decisions) tanpa sumber data.
+    // Tanpa data nyata, laporan jujur: tidak ada tugas tercatat.
     return {
       date: new Date().toISOString(),
-      summary: "Daily operations concluded with 100% SLA adherence.",
-      completedTasks: [
-        "Ingested 14.2k telemetry events",
-        "Calculated daily trust score"
-      ],
-      pendingDecisions: 2
+      summary: "Daily operations concluded. Belum ada data — tidak ada tugas tercatat.",
+      completedTasks: [],
+      pendingDecisions: 0
     };
   }
 }

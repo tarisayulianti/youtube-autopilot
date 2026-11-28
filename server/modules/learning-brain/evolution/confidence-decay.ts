@@ -53,9 +53,10 @@ export function applyDecayToConfidence(originalConfidence: number, dateStr: stri
 
 /**
  * Calculates the average freshness ratio (0-100) based on age list of patterns.
+ * K4 — null bila tidak ada pola sama sekali (dulu: 100 — "segar" tanpa data).
  */
-export function calculateOverallFreshnessRatio(dates: string[]): number {
-  if (dates.length === 0) return 100;
+export function calculateOverallFreshnessRatio(dates: string[]): number | null {
+  if (dates.length === 0) return null;
   
   const sumCoefficients = dates.reduce((acc, date) => {
     return acc + calculateDecayCoefficient(date);

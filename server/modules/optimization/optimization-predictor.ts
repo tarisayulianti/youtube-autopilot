@@ -18,15 +18,10 @@ export class OptimizationPredictor {
    */
   public static forecastRisks(): DegradedMetricRisk[] {
     const profiles = optDb.profiles;
+    // HONESTY (K4): with fewer than 2 profiles there is no trend to forecast.
+    // Previously this returned a fabricated default risk (4.5% / 45 min).
     if (profiles.length < 2) {
-      return [
-        {
-          metric: "Gemini Orchestration Pipeline",
-          predictedDegradationPercent: 4.5,
-          timeToBottleneckMinutes: 45,
-          riskFactor: "LOW",
-        },
-      ];
+      return [];
     }
 
     const latest = profiles[profiles.length - 1];
@@ -35,8 +30,11 @@ export class OptimizationPredictor {
     const risks: DegradedMetricRisk[] = [];
 
     // Analyze trend for Gemini Latency
-    const geminiDrift = latest.geminiLatencyMs - previous.geminiLatencyMs;
-    if (geminiDrift > 0) {
+    const geminiDrift =
+      latest.geminiLatencyMs !== null && previous.geminiLatencyMs !== null
+        ? latest.geminiLatencyMs - previous.geminiLatencyMs
+        : null;
+    if (geminiDrift !== null && geminiDrift > 0 && previous.geminiLatencyMs) {
       const pctIncrease = (geminiDrift / previous.geminiLatencyMs) * 100;
       risks.push({
         metric: "Gemini API Response Latency",
@@ -47,8 +45,11 @@ export class OptimizationPredictor {
     }
 
     // Analyze trend for Queue Congestion
-    const congestionDrift = latest.queueCongestionRatio - previous.queueCongestionRatio;
-    if (congestionDrift > 0) {
+    const congestionDrift =
+      latest.queueCongestionRatio !== null && previous.queueCongestionRatio !== null
+        ? latest.queueCongestionRatio - previous.queueCongestionRatio
+        : null;
+    if (congestionDrift !== null && congestionDrift > 0) {
       risks.push({
         metric: "Priority Execution Dispatcher congestion",
         predictedDegradationPercent: Number((congestionDrift * 150).toFixed(1)),
@@ -57,16 +58,9 @@ export class OptimizationPredictor {
       });
     }
 
-    // If no specific degradations are rising, provide generic expected baseline growth drift
-    if (risks.length === 0) {
-      risks.push({
-        metric: "Standard Container Context Allocation",
-        predictedDegradationPercent: 1.2,
-        timeToBottleneckMinutes: 90,
-        riskFactor: "LOW",
-      });
-    }
-
+    // HONESTY (K4): no generic baseline risk when nothing is degrading.
+    // Previously this pushed a fabricated "Standard Container Context
+    // Allocation" risk (1.2% / 90 min) so the list was never empty.
     return risks;
   }
 }

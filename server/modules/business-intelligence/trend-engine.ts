@@ -1,21 +1,9 @@
-import { TrendHistoryRecord, saveTrendRecord } from './business-db.js';
+import { TrendHistoryRecord } from './business-db.js';
 
-export function analyzeBusinessTrends(): TrendHistoryRecord {
-  const trendRecord: TrendHistoryRecord = {
-    id: `trd-${Date.now()}`,
-    timestamp: new Date().toISOString(),
-    growthTrend: 'EXPONENTIAL',
-    revenueTrend: 'UP',
-    audienceTrend: 'UP',
-    ctrTrend: 'UP',
-    retentionTrend: 'STABLE',
-    uploadTrend: 'UP',
-    publishingTrend: 'UP',
-    decisionAccuracyTrend: 'UP',
-    learningAccuracyTrend: 'UP',
-    businessOverallTrend: 'EXCELLENT'
-  };
-
-  saveTrendRecord(trendRecord);
-  return trendRecord;
+// TIDAK ADA sumber data tren nyata di app ini. Sebelumnya fungsi ini
+// mengembalikan tren hardcode karangan (growthTrend EXPONENTIAL,
+// businessOverallTrend EXCELLENT, dst) dan menyimpannya ke DB.
+// Sampai ada sumber data nyata, kembalikan null dan jangan simpan apa pun.
+export function analyzeBusinessTrends(): TrendHistoryRecord | null {
+  return null;
 }

@@ -316,7 +316,7 @@ export default function DeveloperPortalDashboard() {
                 <BarChart3 className="w-5 h-5 text-emerald-400" />
               </div>
               <div className="mt-2 text-2xl font-bold text-white">{analytics?.totalRequests || 0}</div>
-              <p className="mt-1 text-xs text-slate-400">Avg Latency: {analytics?.avgLatencyMs || 28}ms</p>
+              <p className="mt-1 text-xs text-slate-400">Avg Latency: {analytics?.avgLatencyMs != null ? `${analytics.avgLatencyMs}ms` : "—"}</p>
             </div>
           </div>
 
@@ -656,8 +656,8 @@ export default function DeveloperPortalDashboard() {
                       <td className="p-3 font-mono text-xs text-slate-400">{d.id}</td>
                       <td className="p-3 font-mono text-xs text-purple-400">{d.event}</td>
                       <td className="p-3">
-                        <span className="px-2 py-0.5 rounded text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                          {d.statusCode} OK
+                        <span className={`px-2 py-0.5 rounded text-xs border ${d.success && d.statusCode ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30" : "bg-slate-500/20 text-slate-400 border-slate-500/30"}`}>
+                          {d.success && d.statusCode ? `${d.statusCode} OK` : "Not sent"}
                         </span>
                       </td>
                       <td className="p-3 text-xs text-slate-400">{d.durationMs}ms</td>

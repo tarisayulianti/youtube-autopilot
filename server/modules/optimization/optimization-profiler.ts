@@ -1,8 +1,16 @@
 /**
  * @file optimization-profiler.ts
  * @description Ingests real-time system latency metrics and formats performance profiles.
+ *
+ * HONESTY (K4): previously EVERY field was fabricated (fixed base + Math.random()
+ * noise: CPU 35+15, Gemini 1600+400ms, Imagen 3800+800ms, FPS 25+10, ...).
+ * Now only CPU (from os.loadavg) and RAM used (from os freemem/totalmem) are
+ * measured. All other fields are null (no probe exists for them) — never
+ * invented constants. To make them real, wire actual samplers (e.g. record
+ * Gemini call durations, FFmpeg render timings, queue depths).
  */
 
+import os from "os";
 import { optDb, PerformanceProfile } from "./optimization-db";
 
 export class OptimizationProfiler {
@@ -10,26 +18,31 @@ export class OptimizationProfiler {
    * Samples live variables to synthesize a comprehensive system performance profile
    */
   public static gatherSystemProfile(): PerformanceProfile {
-    // Dynamically calculate based on current active trends and random small noise to simulate real fluctuations
-    const baseCpu = 35.0;
-    const baseRam = 1200;
-    const baseLatency = 120;
+    const cpus = os.cpus();
+    const loadAvg = os.loadavg();
+    const cpuUtilizationPercent: number | null =
+      cpus.length > 0 && Number.isFinite(loadAvg[0])
+        ? Math.min(99.9, Math.round((loadAvg[0] / cpus.length) * 100 * 10) / 10)
+        : null;
+    const ramUtilizationMb: number | null = Math.round(
+      (os.totalmem() - os.freemem()) / (1024 * 1024)
+    );
 
     const profile: PerformanceProfile = {
-      cpuUtilizationPercent: Number((baseCpu + (Math.random() * 15)).toFixed(2)),
-      ramUtilizationMb: Math.floor(baseRam + (Math.random() * 250)),
-      diskIoKbPs: Math.floor(1000 + (Math.random() * 400)),
-      databaseLatencyMs: Number((3.5 + (Math.random() * 2.5)).toFixed(2)),
-      apiLatencyMs: Math.floor(baseLatency + (Math.random() * 30)),
-      geminiLatencyMs: Math.floor(1600 + (Math.random() * 400)),
-      imagenLatencyMs: Math.floor(3800 + (Math.random() * 800)),
-      elevenLabsLatencyMs: Math.floor(800 + (Math.random() * 300)),
-      ffmpegRenderingSpeedFps: Number((25.0 + (Math.random() * 10)).toFixed(1)),
-      workflowThroughputTps: Number((7.0 + (Math.random() * 4)).toFixed(2)),
-      queueCongestionRatio: Number((Math.random() * 0.25).toFixed(3)),
-      agentUtilizationPercent: Number((60.0 + (Math.random() * 20)).toFixed(1)),
-      planningEfficiencyScore: Number((85.0 + (Math.random() * 12)).toFixed(1)),
-      executionEfficiencyScore: Number((88.0 + (Math.random() * 10)).toFixed(1)),
+      cpuUtilizationPercent,
+      ramUtilizationMb,
+      diskIoKbPs: null, // no disk-I/O probe exists
+      databaseLatencyMs: null, // no DB latency sampler exists
+      apiLatencyMs: null, // no API latency sampler exists
+      geminiLatencyMs: null, // no Gemini call timing is recorded
+      imagenLatencyMs: null, // no Imagen call timing is recorded
+      elevenLabsLatencyMs: null, // no ElevenLabs call timing is recorded
+      ffmpegRenderingSpeedFps: null, // no render timing is recorded
+      workflowThroughputTps: null, // no throughput counter exists
+      queueCongestionRatio: null, // no queue reader is wired in
+      agentUtilizationPercent: null, // not measured
+      planningEfficiencyScore: null, // no planning efficiency model exists
+      executionEfficiencyScore: null, // no execution efficiency model exists
       timestamp: new Date().toISOString(),
     };
 

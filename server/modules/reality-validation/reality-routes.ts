@@ -11,7 +11,7 @@ router.get('/report', async (req, res) => {
   try {
     const db = getRealityDB();
     
-    // Proactively trigger watchdog to seed database
+    // Proactively trigger watchdog audit (tidak lagi men-seed data).
     RealityWatchdog.runWatchdogAudit();
 
     let latest = db.reality_audits[0];
@@ -55,10 +55,11 @@ router.get('/accuracy', async (req, res) => {
     const db = getRealityDB();
     const latest = db.reality_audits[0];
     res.json({
-      accuracyScore: latest ? latest.realityAccuracyScore : 0,
-      confidenceScore: latest ? latest.realityConfidenceScore : 0,
-      reliabilityScore: latest ? latest.realityReliabilityScore : 0,
-      overallIndex: latest ? latest.overallRealityIndex : 0,
+      // null = belum ada audit/validasi nyata (bukan 0 karangan).
+      accuracyScore: latest ? latest.realityAccuracyScore : null,
+      confidenceScore: latest ? latest.realityConfidenceScore : null,
+      reliabilityScore: latest ? latest.realityReliabilityScore : null,
+      overallIndex: latest ? latest.overallRealityIndex : null,
       validationsCount: db.prediction_validations.length
     });
   } catch (err: any) {

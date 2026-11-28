@@ -25,11 +25,19 @@ export interface CompleteStrategicCockpitData {
   latestReport: ReturnType<typeof generateCEOReport>;
 }
 
-export function runFullStrategicAnalysis(): CompleteStrategicCockpitData {
+// Bila performa channel null (riwayat video usable < 3), seluruh analisis
+// strategis tidak punya basis data -> return null dan JANGAN memanggil
+// engine lain (agar tidak ada snapshot/forecast/laporan yang tersimpan
+// dari data yang tidak cukup). Route membalas 503 INSUFFICIENT_DATA.
+export function runFullStrategicAnalysis(): CompleteStrategicCockpitData | null {
   console.log('[INFO] Starting Strategic Intelligence Engine Full Business Analysis...');
-  
+
   const score = calculateChannelStrategicScore();
   const perf = analyzeChannelPerformance('MONTHLY');
+  if (perf === null) {
+    console.log('[WARN] Strategic analysis aborted: insufficient video history (need >= 3 videos with views > 0).');
+    return null;
+  }
   const kpis = generateKPISet('MONTHLY');
   const growth = generateGrowthForecast('1_MONTH');
   const niches = analyzeNichePerformance();
@@ -41,7 +49,7 @@ export function runFullStrategicAnalysis(): CompleteStrategicCockpitData {
   const decisions = generateExecutiveDecisions();
   const report = generateCEOReport('MONTHLY');
 
-  console.log('[SUCCESS] Strategic Intelligence Engine Business Analysis Complete. Channel Score:', score.overallScore);
+  console.log('[SUCCESS] Strategic Intelligence Engine Business Analysis Complete.');
 
   return {
     analyzedAt: new Date().toISOString(),

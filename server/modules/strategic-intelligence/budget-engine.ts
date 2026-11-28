@@ -1,16 +1,12 @@
 import { BudgetAllocationPlan } from './strategy-db.js';
 
-export function calculateBudgetAllocation(): BudgetAllocationPlan {
-  return {
-    period: 'CURRENT_MONTH',
-    totalBudgetUSD: 1250.00,
-    renderingBudgetUSD: 450.00,
-    publishingBudgetUSD: 100.00,
-    aiGenerationBudgetUSD: 300.00,
-    thumbnailBudgetUSD: 150.00,
-    voiceBudgetUSD: 150.00,
-    storageBudgetUSD: 100.00,
-    recommendation: 'INCREASE',
-    notes: 'Reallocate +$200 from storage optimization directly to AI Generation & Rendering pipelines to capture high RPM seasonal opportunities.'
-  };
+// Rencana alokasi anggaran.
+// Sebelumnya total $1.250/bulan beserta pembagiannya (rendering $450,
+// AI $300, dst.) dan rekomendasi "Reallocate +$200 from storage" semuanya
+// hardcode tanpa sumber anggaran nyata apa pun. Tidak ada data anggaran,
+// biaya aktual, maupun batas belanja di DB, sehingga alokasi TIDAK BISA
+// dihitung secara jujur. Fungsi ini mengembalikan null (belum ada data)
+// sampai ada sumber anggaran yang nyata. JANGAN isi angka karangan di sini.
+export function calculateBudgetAllocation(): BudgetAllocationPlan | null {
+  return null;
 }

@@ -1,74 +1,74 @@
 import { NichePerformanceItem } from './strategy-db.js';
+import { getDB } from '../../db.js';
+import { median, MIN_SAMPLE_SIZE } from '../youtube/prediction-model.js';
 
+// Performa per kategori (niche) HANYA dari riwayat video nyata (db.videos).
+// Sebelumnya daftar 6 niche beserta videoCount, avgViews, avgCTR, avgRPM,
+// totalRevenue, dan growthRate semuanya hardcode (mis. "AI & Automation
+// Workflows" 18 video, $8.50 RPM, +28.4%) — tidak ada satu pun yang
+// berasal dari data. Sekarang:
+// - videoCount = jumlah video usable kategori itu; avgViews = rata-rata
+//   views video kategori itu; avgCTR = median CTR video kategori itu.
+// - avgRPM/totalRevenue = null (tidak ada data revenue); growthRate = null
+//   (tidak ada data periode sebelumnya).
+// - status/recommendation hanya peringkat RELATIF di dalam data sendiri:
+//   kategori dengan avgViews tertinggi = BEST_PERFORMING / INCREASE,
+//   sisanya STABLE / MAINTAIN. Bukan klaim pasar.
+// - Bila video usable < 3 -> kembalikan [] (data belum cukup).
 export function analyzeNichePerformance(): NichePerformanceItem[] {
-  const niches: NichePerformanceItem[] = [
-    {
-      nicheName: 'AI & Automation Workflows',
-      videoCount: 18,
-      avgViews: 185000,
-      avgCTR: 9.4,
-      avgRPM: 8.50,
-      totalRevenue: 14152.50,
-      status: 'BEST_PERFORMING',
-      recommendation: 'INCREASE',
-      growthRate: 28.4
-    },
-    {
-      nicheName: 'Personal Finance & Wealth',
-      videoCount: 14,
-      avgViews: 142000,
-      avgCTR: 8.6,
-      avgRPM: 12.20,
-      totalRevenue: 24229.20,
-      status: 'EVERGREEN',
-      recommendation: 'INCREASE',
-      growthRate: 19.8
-    },
-    {
-      nicheName: 'Developer Tech Stack & SaaS',
-      videoCount: 22,
-      avgViews: 98000,
-      avgCTR: 7.2,
-      avgRPM: 6.80,
-      totalRevenue: 14638.40,
-      status: 'EMERGING',
-      recommendation: 'MAINTAIN',
-      growthRate: 14.5
-    },
-    {
-      nicheName: 'General Productivity Tips',
-      videoCount: 12,
-      avgViews: 42000,
-      avgCTR: 5.1,
-      avgRPM: 3.20,
-      totalRevenue: 1612.80,
-      status: 'DECLINING',
-      recommendation: 'REDUCE',
-      growthRate: -8.2
-    },
-    {
-      nicheName: 'Casual Gaming Walkthroughs',
-      videoCount: 8,
-      avgViews: 18000,
-      avgCTR: 4.2,
-      avgRPM: 1.80,
-      totalRevenue: 259.20,
-      status: 'DECLINING',
-      recommendation: 'STOP',
-      growthRate: -15.4
-    },
-    {
-      nicheName: 'Enterprise AI Strategy & B2B',
-      videoCount: 5,
-      avgViews: 110000,
-      avgCTR: 8.9,
-      avgRPM: 18.40,
-      totalRevenue: 10120.00,
-      status: 'EMERGING',
-      recommendation: 'EXPLORE_NEW',
-      growthRate: 42.1
-    }
-  ];
+  const db = getDB();
+  const videos = db.videos || [];
+  const usable = videos.filter(
+    (v) => typeof v.views === 'number' && Number.isFinite(v.views) && (v.views as number) > 0
+  );
 
-  return niches;
+  if (usable.length < MIN_SAMPLE_SIZE) {
+    return [];
+  }
+
+  const byCategory = new Map<string, typeof usable>();
+  for (const v of usable) {
+    const key = v.category || 'Tanpa kategori';
+    const list = byCategory.get(key) || [];
+    list.push(v);
+    byCategory.set(key, list);
+  }
+
+  let topName: string | null = null;
+  let topAvgViews = -1;
+  const items: NichePerformanceItem[] = [];
+  for (const [nicheName, list] of byCategory) {
+    const avgViews = Math.round(
+      list.reduce((sum, v) => sum + (v.views as number), 0) / list.length
+    );
+    const ctrs = list
+      .map((v) => v.ctr)
+      .filter((n): n is number => typeof n === 'number' && Number.isFinite(n));
+    const ctrMedian = median(ctrs);
+    if (avgViews > topAvgViews) {
+      topAvgViews = avgViews;
+      topName = nicheName;
+    }
+    items.push({
+      nicheName,
+      videoCount: list.length,
+      avgViews,
+      avgCTR: ctrMedian === null ? null : Math.round(ctrMedian * 10) / 10,
+      avgRPM: null, // tidak ada data revenue per kategori
+      totalRevenue: null, // tidak ada data revenue per kategori
+      status: 'STABLE',
+      recommendation: 'MAINTAIN',
+      growthRate: null // tidak ada data periode sebelumnya
+    });
+  }
+
+  // Peringkat relatif di dalam data sendiri (bukan klaim pasar).
+  for (const item of items) {
+    if (item.nicheName === topName) {
+      item.status = 'BEST_PERFORMING';
+      item.recommendation = 'INCREASE';
+    }
+  }
+
+  return items;
 }

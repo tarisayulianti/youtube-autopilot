@@ -22,7 +22,10 @@ export class OptimizationAnalyzer {
     const findings: AnalyzedInefficiency[] = [];
 
     // 1. Analyze Gemini Latency (> 1900ms is considered elevated)
-    if (profile.geminiLatencyMs > 1900) {
+    // HONESTY (K4): null = not measured -> no finding (was compared against
+    // fabricated profiler values; null > 1900 is false in JS but the guard
+    // keeps the intent explicit and type-safe).
+    if (profile.geminiLatencyMs !== null && profile.geminiLatencyMs > 1900) {
       findings.push({
         subsystem: "Gemini Orchestration Pipeline",
         metric: "Gemini API Latency",
@@ -34,7 +37,7 @@ export class OptimizationAnalyzer {
     }
 
     // 2. Analyze Queue Congestion (> 0.18 ratio)
-    if (profile.queueCongestionRatio > 0.18) {
+    if (profile.queueCongestionRatio !== null && profile.queueCongestionRatio > 0.18) {
       findings.push({
         subsystem: "Execution Priority Queue",
         metric: "Queue Congestion Ratio",
@@ -46,7 +49,7 @@ export class OptimizationAnalyzer {
     }
 
     // 3. CPU Utilization (exceeding 48.0% base)
-    if (profile.cpuUtilizationPercent > 48.0) {
+    if (profile.cpuUtilizationPercent !== null && profile.cpuUtilizationPercent > 48.0) {
       findings.push({
         subsystem: "Core Container Scheduler",
         metric: "CPU Utilization",
@@ -58,7 +61,7 @@ export class OptimizationAnalyzer {
     }
 
     // 4. FFmpeg rendering speed (< 26 fps is sluggish)
-    if (profile.ffmpegRenderingSpeedFps < 26.0) {
+    if (profile.ffmpegRenderingSpeedFps !== null && profile.ffmpegRenderingSpeedFps < 26.0) {
       findings.push({
         subsystem: "FFmpeg Rendering Engine",
         metric: "Transcoding Speed (FPS)",

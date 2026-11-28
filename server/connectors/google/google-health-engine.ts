@@ -119,7 +119,9 @@ export class GoogleHealthEngine {
       refreshHealth,
       quotaHealth,
       lastSyncAt: session.lastSyncedAt || session.connectedAt,
-      latencyMs: latencyMs || Math.floor(Math.random() * 80) + 40, // standard latency
+      // K4 — latensi hanya bila benar-benar diukur oleh pemanggil; dulu:
+      // Math.random()*80+40 (40–120 ms karangan) bila tidak ada pengukuran.
+      latencyMs,
       riskScore,
       errors,
       warnings,

@@ -44,13 +44,15 @@ export interface ExecutionRun {
 }
 
 export interface ExecutionMetrics {
-  successRate: number;        // Completed / Run count (percent)
-  approvalRate: number;       // Approved / (Approved + Rejected) (percent)
-  executionAccuracy: number;  // 0-100 scale showing target error vs expected
-  avgPredictedLift: number;   
-  avgActualLift: number;
-  executionReliabilityScore: number; // 0-100
-  autopilotConfidenceScore: number;  // 0-100
+  // K4 — null = belum ada data untuk menghitung metrik ini (mis. belum ada
+  // action yang diproses). DULU: default karangan 95/88/92/14.6/14.9.
+  successRate: number | null;        // Completed / Run count (percent)
+  approvalRate: number | null;       // Approved / (Approved + Rejected) (percent)
+  executionAccuracy: number | null;  // 0-100 scale showing target error vs expected
+  avgPredictedLift: number | null;
+  avgActualLift: number | null;
+  executionReliabilityScore: number | null; // 0-100
+  autopilotConfidenceScore: number | null;  // 0-100
   totalPending: number;
   totalApproved: number;
   totalExecuting: number;

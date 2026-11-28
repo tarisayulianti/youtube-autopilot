@@ -13,11 +13,23 @@ export interface ExecutionReadinessLobe {
 /**
  * auditExecutionReadiness
  * Compiles simulated or tracked execution telemetry logs to output an Execution Readiness Lobe rating.
+ * K4 — null bila metrik eksekusi belum bisa dihitung (belum ada action
+ * yang diproses): jangan mengarang skor kesiapan dari default.
  */
-export function auditExecutionReadiness(): ExecutionReadinessLobe {
+export function auditExecutionReadiness(): ExecutionReadinessLobe | null {
   let metrics = getExecutionDB().execution_metrics;
   if (!metrics) {
     metrics = updateRunningMetrics();
+  }
+
+  // K4 — tanpa successRate / reliability / approvalRate yang nyata,
+  // tidak ada skor kesiapan yang bisa dihitung.
+  if (
+    metrics.successRate === null ||
+    metrics.executionReliabilityScore === null ||
+    metrics.approvalRate === null
+  ) {
+    return null;
   }
 
   // Calculate detailed parameters

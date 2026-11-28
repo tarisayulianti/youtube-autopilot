@@ -14,12 +14,13 @@ export interface PredictionRecord {
 export interface ActualOutcome {
   outcomeId: string;
   timestamp: string;
-  actualCTR: number;
-  actualRetention: number;
-  actualWatchTime: number;
-  actualSubscribers: number;
-  actualViews: number;
-  actualImpressions: number;
+  // null = tidak ada data nyata untuk metrik ini (bukan angka default karangan).
+  actualCTR: number | null;
+  actualRetention: number | null;
+  actualWatchTime: number | null;
+  actualSubscribers: number | null;
+  actualViews: number | null;
+  actualImpressions: number | null;
 }
 
 export interface PredictionValidation {
@@ -27,14 +28,15 @@ export interface PredictionValidation {
   predictionId: string;
   timestamp: string;
   sourceModule: string;
-  ctrError: number;        // percentage absolute error of prediction (e.g. 5.4%)
-  retentionError: number;  // absolute error
-  watchTimeError: number;  // absolute error
-  subscriberError: number; // absolute error
-  viewsError: number;      // absolute error
-  confidenceError: number;  // delta error
-  validationAccuracy: number; // overall accuracy score for this validation (0-100)
-  predictionReliability: number; // weighted reliability (0-100)
+  // null = pasangan prediksi vs aktual tidak tersedia untuk metrik ini.
+  ctrError: number | null;        // percentage absolute error of prediction (e.g. 5.4%)
+  retentionError: number | null;  // absolute error
+  watchTimeError: number | null;  // absolute error
+  subscriberError: number | null; // absolute error
+  viewsError: number | null;      // absolute error
+  confidenceError: number | null;  // delta error (null = tidak ada baseline validasi yang sah)
+  validationAccuracy: number | null; // overall accuracy score for this validation (0-100)
+  predictionReliability: number | null; // weighted reliability (0-100)
   penaltyApplied: boolean;
   rewardApplied: boolean;
 }
@@ -63,12 +65,13 @@ export interface DriftEvent {
 export interface RealityAuditReport {
   auditId: string;
   timestamp: string;
-  realityAccuracyScore: number;   // 0-100 metric based on validations
-  realityConfidenceScore: number; // 0-100
-  realityFreshnessScore: number;  // 0-100
-  realityDriftScore: number;      // 0-100 (high score means low drift)
-  realityReliabilityScore: number;// 0-100
-  overallRealityIndex: number;    // overall blended index 0-100
+  // null = belum ada validasi/data untuk menghitung skor ini (bukan 93/91/95 karangan).
+  realityAccuracyScore: number | null;   // 0-100 metric based on validations
+  realityConfidenceScore: number | null; // 0-100
+  realityFreshnessScore: number | null;  // 0-100
+  realityDriftScore: number | null;      // 0-100 (high score means low drift)
+  realityReliabilityScore: number | null;// 0-100
+  overallRealityIndex: number | null;    // overall blended index 0-100
 }
 
 export interface RealityValidationDB {

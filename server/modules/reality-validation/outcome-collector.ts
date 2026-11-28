@@ -1,50 +1,54 @@
 import { getRealityDB, saveRealityDB } from './reality-db.js';
 import { ActualOutcome } from './reality-types.js';
 import { getDB } from '../../db.js';
+import { median } from '../youtube/prediction-model.js';
 
 /**
  * outcome-collector
- * Analyzes latest real-time YouTube, Snapshots and Synchronizer data tables, fallback seeding if none exist.
+ * Menghitung outcome aktual dari video-video channel yang tersinkron
+ * (median CTR, retensi, durasi tonton, views). TIDAK ada angka default,
+ * TIDAK ada "wiggle" acak: metrik tanpa data nyata = null. Mengembalikan
+ * null (dan tidak menyimpan apa pun) bila tidak ada satu pun video dengan
+ * metrik yang bisa dipakai.
  */
-export function collectActualOutcome(): ActualOutcome {
+export function collectActualOutcome(): ActualOutcome | null {
   const db = getRealityDB();
   const rootDb = getDB() as any;
 
-  let actualCTR = 7.1;
-  let actualRetention = 52.5;
-  let actualWatchTime = 320;
-  let actualSubscribers = 125;
-  let actualViews = 9100;
-  let actualImpressions = 130000;
+  const videos = (rootDb.videos || []) as Array<{
+    views?: number | null;
+    ctr?: number | null;
+    averageViewDuration?: number | null;
+    averagePercentageViewed?: number | null;
+  }>;
 
-  // Retrieve metrics from existing videos list if populated
-  const videos = rootDb.videos || [];
-  if (videos.length > 0) {
-    const validMetrics = videos.filter((v: any) => v.analytics && typeof v.analytics.ctr === 'number');
-    if (validMetrics.length > 0) {
-      // Calculate averaged video metrics
-      const sumCtr = validMetrics.reduce((acc: number, cur: any) => acc + cur.analytics.ctr, 0);
-      actualCTR = parseFloat((sumCtr / validMetrics.length).toFixed(2));
-      const sumViews = validMetrics.reduce((acc: number, cur: any) => acc + (cur.analytics.views || 0), 0);
-      actualViews = Math.round(sumViews / validMetrics.length);
-    }
+  const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+
+  const ctrs = videos.map((v) => v.ctr).filter(num);
+  const retentions = videos.map((v) => v.averagePercentageViewed).filter(num);
+  const durations = videos.map((v) => v.averageViewDuration).filter(num);
+  const views = videos.map((v) => v.views).filter(num).filter((v) => v > 0);
+
+  // Tidak ada satu pun metrik nyata → tidak ada outcome (bukan outcome karangan).
+  if (ctrs.length === 0 && retentions.length === 0 && durations.length === 0 && views.length === 0) {
+    return null;
   }
 
-  // Wiggle index to simulate natural real-time analytics volatility
-  const wiggle = (val: number, range: number) => {
-    const rand = (Math.random() * range) - (range / 2);
-    return parseFloat(Math.max(1, val + rand).toFixed(2));
-  };
+  const actualCTR = median(ctrs);
+  const actualRetention = median(retentions);
+  const actualWatchTime = median(durations);
+  const actualViews = median(views);
 
   const outcome: ActualOutcome = {
     outcomeId: `outcome-${Date.now()}`,
     timestamp: new Date().toISOString(),
-    actualCTR: wiggle(actualCTR, 1.2),
-    actualRetention: wiggle(actualRetention, 4),
-    actualWatchTime: Math.round(wiggle(actualWatchTime, 40)),
-    actualSubscribers: Math.round(wiggle(actualSubscribers, 15)),
-    actualViews: Math.round(wiggle(actualViews, 800)),
-    actualImpressions: Math.round(wiggle(actualImpressions, 15000))
+    actualCTR: actualCTR === null ? null : Math.round(actualCTR * 100) / 100,
+    actualRetention: actualRetention === null ? null : Math.round(actualRetention * 100) / 100,
+    actualWatchTime: actualWatchTime === null ? null : Math.round(actualWatchTime),
+    // Tidak ada data subscriber gain / impressions per video di VideoData.
+    actualSubscribers: null,
+    actualViews: actualViews === null ? null : Math.round(actualViews),
+    actualImpressions: null
   };
 
   db.actual_outcomes.unshift(outcome);

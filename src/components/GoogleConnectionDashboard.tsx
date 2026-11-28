@@ -89,23 +89,17 @@ export default function GoogleConnectionDashboard() {
   const [activeSubTab, setActiveSubTab] = useState<"incidents" | "audits">("incidents");
   // S2: modal konfirmasi disconnect (pengganti window.confirm).
   const [confirmDisconnectOpen, setConfirmDisconnectOpen] = useState(false);
-  const [pingJitter, setPingJitter] = useState<number>(124);
-
-  // Simulate subtle real-time jitter in API latency metrics
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setPingJitter(prev => {
-        const delta = Math.floor(Math.random() * 9) - 4; // +/- 4ms
-        return Math.max(95, Math.min(145, prev + delta));
-      });
-    }, 4000);
-    return () => clearInterval(interval);
-  }, []);
+  // HONESTY (K4): API latency is measured from the real status fetch below
+  // (was a random walk starting at 124ms, jittered +/-4ms every 4s).
+  // null = not measured yet.
+  const [apiLatencyMs, setApiLatencyMs] = useState<number | null>(null);
 
   // Load status and profile from endpoints
   const loadData = async () => {
     try {
+      const t0 = performance.now();
       const statusJson = await dedupedFetch("/api/connectors/google/status");
+      setApiLatencyMs(Math.round(performance.now() - t0));
       if (statusJson) {
         setStatus(statusJson);
 
@@ -425,7 +419,7 @@ export default function GoogleConnectionDashboard() {
                     </div>
                     <div className="min-w-0">
                       <span className="text-[9px] text-slate-500 font-mono block uppercase">API Latency</span>
-                      <span className="text-xs font-bold text-slate-200 font-mono">{pingJitter}ms</span>
+                      <span className="text-xs font-bold text-slate-200 font-mono">{apiLatencyMs != null ? `${apiLatencyMs}ms` : "—"}</span>
                     </div>
                   </div>
 
@@ -463,13 +457,13 @@ export default function GoogleConnectionDashboard() {
 
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                        <span>Space Used: {((enterpriseState?.google?.drive?.usedBytes || 4.8 * 1024 * 1024 * 1024) / (1024 * 1024 * 1024)).toFixed(1)} GB</span>
-                        <span>Total Limit: {((enterpriseState?.google?.drive?.storageQuotaBytes || 15 * 1024 * 1024 * 1024) / (1024 * 1024 * 1024)).toFixed(0)} GB</span>
+                        <span>Space Used: {enterpriseState?.google?.drive?.usedBytes != null ? `${(enterpriseState.google.drive.usedBytes / (1024 * 1024 * 1024)).toFixed(1)} GB` : "—"}</span>
+                        <span>Total Limit: {enterpriseState?.google?.drive?.storageQuotaBytes != null ? `${(enterpriseState.google.drive.storageQuotaBytes / (1024 * 1024 * 1024)).toFixed(0)} GB` : "—"}</span>
                       </div>
                       <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
                         <div 
                           className="h-full bg-blue-500 rounded-full" 
-                          style={{ width: `${Math.round(((enterpriseState?.google?.drive?.usedBytes || 4.8 * 1024 * 1024 * 1024) / (enterpriseState?.google?.drive?.storageQuotaBytes || 15 * 1024 * 1024 * 1024)) * 100)}%` }}
+                          style={{ width: `${enterpriseState?.google?.drive?.usedBytes != null && enterpriseState?.google?.drive?.storageQuotaBytes ? Math.round((enterpriseState.google.drive.usedBytes / enterpriseState.google.drive.storageQuotaBytes) * 100) : 0}%` }}
                         ></div>
                       </div>
                     </div>
@@ -477,15 +471,15 @@ export default function GoogleConnectionDashboard() {
                     <div className="grid grid-cols-3 gap-2 pt-1 font-mono text-center">
                       <div className="bg-white/5 p-2 rounded border border-white/5">
                         <span className="text-[9px] text-slate-500 uppercase block leading-none">Total Files</span>
-                        <span className="text-xs font-bold text-slate-300 mt-1 block">{enterpriseState?.google?.drive?.totalFilesCount || 1450}</span>
+                        <span className="text-xs font-bold text-slate-300 mt-1 block">{enterpriseState?.google?.drive?.totalFilesCount ?? "—"}</span>
                       </div>
                       <div className="bg-white/5 p-2 rounded border border-white/5">
                         <span className="text-[9px] text-slate-500 uppercase block leading-none">Shared</span>
-                        <span className="text-xs font-bold text-slate-300 mt-1 block">{enterpriseState?.google?.drive?.sharedFilesCount || 320}</span>
+                        <span className="text-xs font-bold text-slate-300 mt-1 block">{enterpriseState?.google?.drive?.sharedFilesCount ?? "—"}</span>
                       </div>
                       <div className="bg-white/5 p-2 rounded border border-white/5">
                         <span className="text-[9px] text-slate-500 uppercase block leading-none">Modified 7d</span>
-                        <span className="text-xs font-bold text-slate-300 mt-1 block">{enterpriseState?.google?.drive?.recentActivityCount || 18}</span>
+                        <span className="text-xs font-bold text-slate-300 mt-1 block">{enterpriseState?.google?.drive?.recentActivityCount ?? "—"}</span>
                       </div>
                     </div>
                   </div>
@@ -504,16 +498,16 @@ export default function GoogleConnectionDashboard() {
                     <div className="grid grid-cols-2 gap-3 pt-1 font-mono">
                       <div className="bg-white/5 p-2.5 rounded border border-white/5 flex flex-col justify-between">
                         <span className="text-[9px] text-slate-500 uppercase">Today's Meetings</span>
-                        <span className="text-lg font-bold text-emerald-400 mt-1">{enterpriseState?.google?.calendar?.todayEventsCount || 4} Events</span>
+                        <span className="text-lg font-bold text-emerald-400 mt-1">{enterpriseState?.google?.calendar?.todayEventsCount ?? "—"} Events</span>
                       </div>
                       <div className="bg-white/5 p-2.5 rounded border border-white/5 flex flex-col justify-between">
                         <span className="text-[9px] text-slate-500 uppercase">Free/Busy Blocks</span>
-                        <span className="text-lg font-bold text-slate-300 mt-1">{enterpriseState?.google?.calendar?.freeBusyBlocksCount || 6} blocks</span>
+                        <span className="text-lg font-bold text-slate-300 mt-1">{enterpriseState?.google?.calendar?.freeBusyBlocksCount ?? "—"} blocks</span>
                       </div>
                     </div>
 
                     <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 pt-1">
-                      <span>Monitored Calendars: <strong className="text-slate-200">{enterpriseState?.google?.calendar?.totalCalendarsCount || 3}</strong></span>
+                      <span>Monitored Calendars: <strong className="text-slate-200">{enterpriseState?.google?.calendar?.totalCalendarsCount ?? "—"}</strong></span>
                       <span>Hours: <strong className="text-slate-200">09:00 - 17:00</strong></span>
                     </div>
                   </div>
@@ -532,11 +526,11 @@ export default function GoogleConnectionDashboard() {
                     <div className="bg-white/5 p-3 rounded border border-white/5 flex items-center justify-between font-mono">
                       <div>
                         <span className="text-[9px] text-slate-500 uppercase block">Active Spreadsheets</span>
-                        <span className="text-lg font-bold text-yellow-400">{enterpriseState?.google?.sheets?.spreadsheetCount || 42} docs</span>
+                        <span className="text-lg font-bold text-yellow-400">{enterpriseState?.google?.sheets?.spreadsheetCount ?? "—"} docs</span>
                       </div>
                       <div className="text-right text-[10px] text-slate-400 space-y-1">
-                        <div>Owned by me: <strong className="text-slate-200">{enterpriseState?.google?.sheets?.ownedByMeCount || 28}</strong></div>
-                        <div>Shared with me: <strong className="text-slate-200">{enterpriseState?.google?.sheets?.sharedWithMeCount || 14}</strong></div>
+                        <div>Owned by me: <strong className="text-slate-200">{enterpriseState?.google?.sheets?.ownedByMeCount ?? "—"}</strong></div>
+                        <div>Shared with me: <strong className="text-slate-200">{enterpriseState?.google?.sheets?.sharedWithMeCount ?? "—"}</strong></div>
                       </div>
                     </div>
 
@@ -561,27 +555,27 @@ export default function GoogleConnectionDashboard() {
                       <div className="bg-white/5 p-2.5 rounded border border-white/5 flex flex-col justify-between">
                         <span className="text-[9px] text-slate-500 uppercase">Inbox Messages</span>
                         <span className="text-base font-bold text-slate-300 mt-1">
-                          {enterpriseState?.google?.gmail?.inboxCount || 845} mails
+                          {enterpriseState?.google?.gmail?.inboxCount ?? "—"} mails
                         </span>
                       </div>
                       <div className="bg-white/5 p-2.5 rounded border border-white/5 flex flex-col justify-between">
                         <span className="text-[9px] text-slate-500 uppercase">Unread in Box</span>
                         <span className={`text-base font-bold mt-1 ${
-                          (enterpriseState?.google?.gmail?.unreadCount || 14) > 0 ? "text-amber-400 animate-pulse" : "text-emerald-400"
+                          ((enterpriseState?.google?.gmail?.unreadCount ?? 0) > 0 ? "text-amber-400 animate-pulse" : "text-emerald-400")
                         }`}>
-                          {enterpriseState?.google?.gmail?.unreadCount || 14} unread
+                          {enterpriseState?.google?.gmail?.unreadCount ?? "—"} unread
                         </span>
                       </div>
                     </div>
 
                     <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 pt-1 border-t border-white/5">
                       <div className="flex gap-2">
-                        <span>Sent: <strong>{enterpriseState?.google?.gmail?.sentCount || 1250}</strong></span>
-                        <span>Drafts: <strong>{enterpriseState?.google?.gmail?.draftsCount || 8}</strong></span>
-                        <span>Spam: <strong className="text-rose-400">{enterpriseState?.google?.gmail?.spamCount || 4}</strong></span>
+                        <span>Sent: <strong>{enterpriseState?.google?.gmail?.sentCount ?? "—"}</strong></span>
+                        <span>Drafts: <strong>{enterpriseState?.google?.gmail?.draftsCount ?? "—"}</strong></span>
+                        <span>Spam: <strong className="text-rose-400">{enterpriseState?.google?.gmail?.spamCount ?? "—"}</strong></span>
                       </div>
                       <span className="text-[9px] text-slate-500">
-                        {((enterpriseState?.google?.gmail?.storageUsageBytes || 340 * 1024 * 1024) / (1024 * 1024)).toFixed(0)} MB storage
+                        {enterpriseState?.google?.gmail?.storageUsageBytes != null ? `${(enterpriseState.google.gmail.storageUsageBytes / (1024 * 1024)).toFixed(0)} MB` : "—"} storage
                       </span>
                     </div>
                   </div>

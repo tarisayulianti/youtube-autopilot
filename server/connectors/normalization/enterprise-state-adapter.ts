@@ -322,257 +322,193 @@ export interface EnterpriseState {
 // ============================================================================
 
 export class EnterpriseStateAdapter {
+  /**
+   * K4 — Baseline KOSONG ("belum ada data"), BUKAN perusahaan fiktif.
+   * DULU: state ini berisi metrik perusahaan karangan (MRR 1.450.000,
+   * 24 karyawan, 24.500 subscriber YouTube, profil Google palsu
+   * "Yusup Iyus", angka GA4/GSC/GitHub/Cloudflare/Stripe/Supabase)
+   * yang tampil sebagai data nyata di semua konsumen state
+   * (EnterpriseStateStore, merge(), dashboard, briefing).
+   * SEKARANG: semua besaran terukur = 0, semua daftar = [], semua
+   * sub-state konektor opsional = tidak ada (undefined). Angka 0 di
+   * sini artinya "belum ada data dari konektor", bukan hasil ukur.
+   * Tipe EnterpriseState memakai `number` non-nullable, jadi null
+   * tidak dimungkinkan tanpa refactor puluhan file — itu dicatat
+   * sebagai SISA, bukan dipaksakan di sini. Nilai hanya berubah
+   * menjadi nyata lewat merge() saat konektor mengirim entity asli.
+   */
   private static defaultState: EnterpriseState = {
     stateId: "ent_state_baseline",
     timestamp: new Date().toISOString(),
-    globalHealthScore: 0.85,
+    globalHealthScore: 0,
     finance: {
       currency: "USD",
       revenue: {
-        totalGrossRevenueYTD: 1450000 * 6,
-        monthlyRecurringRevenueMRR: 1450000,
-        annualRecurringRevenueARR: 1450000 * 12,
-        quarterlyTargetAchievementPercent: 94.5,
-        yearOverYearGrowthPercent: 12.8,
+        totalGrossRevenueYTD: 0,
+        monthlyRecurringRevenueMRR: 0,
+        annualRecurringRevenueARR: 0,
+        quarterlyTargetAchievementPercent: 0,
+        yearOverYearGrowthPercent: 0,
       },
       cost: {
-        totalCostBasisYTD: 950000 * 6,
-        customerAcquisitionCostCAC: 450,
-        costOfGoodsSoldCOGS: 250000,
-        overheadOperationalCost: 400000,
-        rAndDCostBasis: 300000,
-        marketingSpendMonthly: 85000,
+        totalCostBasisYTD: 0,
+        customerAcquisitionCostCAC: 0,
+        costOfGoodsSoldCOGS: 0,
+        overheadOperationalCost: 0,
+        rAndDCostBasis: 0,
+        marketingSpendMonthly: 0,
       },
       profitability: {
-        grossMarginPercent: 82.5,
-        netProfitMarginPercent: 34.4,
-        ebitdaUSD: 500000,
-        burnRateMonthlyUSD: 950000,
-        runwayMonths: 18,
+        grossMarginPercent: 0,
+        netProfitMarginPercent: 0,
+        ebitdaUSD: 0,
+        burnRateMonthlyUSD: 0,
+        runwayMonths: 0,
       },
     },
     marketing: {
       traffic: {
-        monthlyActiveVisitors: 125000,
-        organicSearchSharePercent: 42.0,
-        paidAdSharePercent: 35.0,
-        referralTrafficSharePercent: 23.0,
-        averageBounceRatePercent: 45.5,
-        averageSessionDurationSeconds: 184,
+        monthlyActiveVisitors: 0,
+        organicSearchSharePercent: 0,
+        paidAdSharePercent: 0,
+        referralTrafficSharePercent: 0,
+        averageBounceRatePercent: 0,
+        averageSessionDurationSeconds: 0,
       },
       channels: {
-        youtubeSubscriberCount: 24500,
-        youtubeTotalViews30d: 85000,
-        youtubeWatchTimeHours30d: 3200,
-        socialMediaFollowersCount: 45000,
-        newsletterSubscriberCount: 12500,
-        newsletterOpenRatePercent: 28.4,
+        youtubeSubscriberCount: 0,
+        youtubeTotalViews30d: 0,
+        youtubeWatchTimeHours30d: 0,
+        socialMediaFollowersCount: 0,
+        newsletterSubscriberCount: 0,
+        newsletterOpenRatePercent: 0,
       },
       acquisition: {
-        leadConversionRatePercent: 2.8,
-        costPerLeadUSD: 45,
-        marketingQualifiedLeadsMQLs: 1850,
-        salesQualifiedLeadsSQLs: 420,
+        leadConversionRatePercent: 0,
+        costPerLeadUSD: 0,
+        marketingQualifiedLeadsMQLs: 0,
+        salesQualifiedLeadsSQLs: 0,
       },
     },
     sales: {
       pipeline: {
-        totalPipelineValueUSD: 5400000,
-        weightedPipelineValueUSD: 1850000,
-        averageSalesCycleDays: 45,
-        winRatePercent: 24.5,
-        averageDealSizeUSD: 15000,
+        totalPipelineValueUSD: 0,
+        weightedPipelineValueUSD: 0,
+        averageSalesCycleDays: 0,
+        winRatePercent: 0,
+        averageDealSizeUSD: 0,
       },
       revenue: {
-        closedWonARRThisMonth: 120000,
-        newLogoCountThisMonth: 8,
-        expansionRevenueThisMonthUSD: 24000,
-        contractionRevenueThisMonthUSD: 5000,
-        churnedRevenueThisMonthUSD: 12000,
+        closedWonARRThisMonth: 0,
+        newLogoCountThisMonth: 0,
+        expansionRevenueThisMonthUSD: 0,
+        contractionRevenueThisMonthUSD: 0,
+        churnedRevenueThisMonthUSD: 0,
       },
     },
     product: {
       engagement: {
-        dailyActiveUsersDAU: 18500,
-        monthlyActiveUsersMAU: 62000,
-        dauToMauRatioPercent: 29.8,
-        averageUserRetentionDay30Percent: 42.5,
-        featureAdoptionRates: { dashboard: 92.5, analytics: 64.0 },
+        dailyActiveUsersDAU: 0,
+        monthlyActiveUsersMAU: 0,
+        dauToMauRatioPercent: 0,
+        averageUserRetentionDay30Percent: 0,
+        featureAdoptionRates: {},
       },
       performance: {
-        applicationApdexScore: 0.94,
-        crashFreeUsersPercent: 99.85,
-        pageLoadTime95thPercentileSeconds: 1.45,
+        applicationApdexScore: 0,
+        crashFreeUsersPercent: 0,
+        pageLoadTime95thPercentileSeconds: 0,
       },
     },
     engineering: {
       delivery: {
-        deploymentFrequencyDaily: 4.2,
-        leadTimeForChangesDays: 2.1,
-        changeFailureRatePercent: 3.5,
-        meanTimeToRestoreMTTRMinutes: 45,
+        deploymentFrequencyDaily: 0,
+        leadTimeForChangesDays: 0,
+        changeFailureRatePercent: 0,
+        meanTimeToRestoreMTTRMinutes: 0,
       },
       activity: {
-        activePullRequestsCount: 14,
-        mergedPullRequestsCount30d: 112,
-        openIssuesCount: 48,
-        averageCodeReviewTimeHours: 4.5,
+        activePullRequestsCount: 0,
+        mergedPullRequestsCount30d: 0,
+        openIssuesCount: 0,
+        averageCodeReviewTimeHours: 0,
       },
       health: {
-        codeTestCoveragePercent: 82.4,
-        technicalDebtBacklogRatioPercent: 12.5,
-        securityVulnerabilitiesCount: { critical: 0, high: 1, medium: 4, low: 12 },
+        codeTestCoveragePercent: 0,
+        technicalDebtBacklogRatioPercent: 0,
+        securityVulnerabilitiesCount: { critical: 0, high: 0, medium: 0, low: 0 },
       },
     },
     infrastructure: {
       availability: {
-        overallSystemUptimePercent: 99.98,
-        apiResponseTimeAvgMs: 124,
-        errorRate4xxAnd5xxPercent: 0.08,
+        overallSystemUptimePercent: 0,
+        apiResponseTimeAvgMs: 0,
+        errorRate4xxAnd5xxPercent: 0,
       },
       utilization: {
-        averageCpuUtilizationPercent: 42.5,
-        averageMemoryUtilizationPercent: 64.0,
-        diskSpaceUsedPercent: 38.5,
-        networkBandwidthUsageGbps: 1.2,
+        averageCpuUtilizationPercent: 0,
+        averageMemoryUtilizationPercent: 0,
+        diskSpaceUsedPercent: 0,
+        networkBandwidthUsageGbps: 0,
       },
       cost: {
-        cloudSpendCurrentMonthUSD: 14200,
-        forecastedCloudSpendUSD: 14500,
-        idleResourceWastedSpendUSD: 1800,
+        cloudSpendCurrentMonthUSD: 0,
+        forecastedCloudSpendUSD: 0,
+        idleResourceWastedSpendUSD: 0,
       },
     },
     customers: {
       satisfaction: {
-        netPromoterScoreNPS: 54,
-        customerSatisfactionScoreCSAT: 88,
-        customerEffortScoreCES: 2.4,
+        netPromoterScoreNPS: 0,
+        customerSatisfactionScoreCSAT: 0,
+        customerEffortScoreCES: 0,
       },
       support: {
-        openTicketsCount: 34,
-        averageFirstResponseTimeMinutes: 18.5,
-        averageResolutionTimeMinutes: 144,
-        escalationRatePercent: 4.2,
+        openTicketsCount: 0,
+        averageFirstResponseTimeMinutes: 0,
+        averageResolutionTimeMinutes: 0,
+        escalationRatePercent: 0,
       },
       retention: {
-        customerChurnRateMonthlyPercent: 1.2,
-        netRevenueRetentionNRRPercent: 114.5,
-        grossRevenueRetentionGRRPercent: 97.8,
-        customerLifetimeValueLTVUSD: 85000,
+        customerChurnRateMonthlyPercent: 0,
+        netRevenueRetentionNRRPercent: 0,
+        grossRevenueRetentionGRRPercent: 0,
+        customerLifetimeValueLTVUSD: 0,
       },
     },
     growth: {
       headcount: {
-        totalEmployees: 24,
-        operationalFTEMax: 8.0,
-        engineeringFTEMax: 12.0,
-        marketingFTEMax: 6.0,
-        financeFTEMax: 4.0,
+        totalEmployees: 0,
+        operationalFTEMax: 0,
+        engineeringFTEMax: 0,
+        marketingFTEMax: 0,
+        financeFTEMax: 0,
       },
     },
     kpis: {
+      // Target default (bukan hasil ukur): ambang yang dituju, bukan klaim tercapai.
       globalUptimeTargetPercent: 99.95,
       customerSatisfactionTargetCSAT: 85,
     },
-    risks: [
-      { id: "risk_001", category: "operational", severity: "LOW", description: "Unassigned FTE role limits" },
-    ],
-    opportunities: [
-      { id: "opp_001", category: "marketing", impactScore: 8.5, description: "Expand YouTube distribution channels" },
-    ],
-    aiInsights: [
-      { id: "insight_001", summary: "Strong unit margins", recommendation: "Re-allocate 1.0 marketing FTE", confidence: 0.90 },
-    ],
+    // K4 — DULU: satu risiko/opportunity/insight karangan ("Strong unit
+    // margins", confidence 0.90). Sekarang kosong: belum ada temuan nyata.
+    risks: [],
+    opportunities: [],
+    aiInsights: [],
     metadata: {
       compiledAt: new Date().toISOString(),
       version: "1.0.0",
-      connectorIdsInvolved: ["baseline_system"],
+      // Belum ada konektor yang menyumbang data.
+      connectorIdsInvolved: [],
     },
-    google: {
-      profile: {
-        id: "g-id-777888999",
-        displayName: "Yusup Iyus",
-        email: "iyusyusup.a@gmail.com",
-        avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=60",
-        locale: "en",
-        timezone: "America/Los_Angeles",
-      },
-      drive: {
-        storageQuotaBytes: 15 * 1024 * 1024 * 1024,
-        usedBytes: 4.8 * 1024 * 1024 * 1024,
-        totalFilesCount: 1450,
-        sharedFilesCount: 320,
-        recentActivityCount: 18,
-        lastSyncedAt: new Date().toISOString(),
-      },
-      calendar: {
-        todayEventsCount: 4,
-        upcomingMeetingsCount: 12,
-        freeBusyBlocksCount: 6,
-        totalCalendarsCount: 3,
-        workingHours: {
-          start: "09:00",
-          end: "17:00",
-        },
-      },
-      gmail: {
-        inboxCount: 845,
-        unreadCount: 14,
-        sentCount: 1250,
-        draftsCount: 8,
-        spamCount: 4,
-        storageUsageBytes: 340 * 1024 * 1024,
-      },
-      sheets: {
-        spreadsheetCount: 42,
-        ownedByMeCount: 28,
-        sharedWithMeCount: 14,
-        lastModifiedTimestamp: new Date().toISOString(),
-      },
-    },
-    googleAnalytics4: {
-      activeUsers: 850,
-      bounceRate: 42.1,
-      sessions: 1250,
-      pageViews: 4200,
-      conversions: 85,
-      lastSyncedAt: new Date().toISOString(),
-    },
-    googleSearchConsole: {
-      clicks: 340,
-      impressions: 12500,
-      averagePosition: 12.4,
-      ctr: 2.7,
-      lastSyncedAt: new Date().toISOString(),
-    },
-    githubEnterprise: {
-      commits: 145,
-      pullRequests: 12,
-      issues: 34,
-      workflowsSuccessRate: 98.5,
-      lastSyncedAt: new Date().toISOString(),
-    },
-    cloudflareEnterprise: {
-      requestsCount: 245000,
-      cachedPercent: 82.4,
-      bandwidthBytes: 15 * 1024 * 1024 * 1024,
-      threatsBlocked: 1420,
-      lastSyncedAt: new Date().toISOString(),
-    },
-    stripeEnterprise: {
-      mrr: 145000,
-      grossVolume: 1250000,
-      activeSubscriptions: 420,
-      churnRate: 1.2,
-      lastSyncedAt: new Date().toISOString(),
-    },
-    supabaseEnterprise: {
-      databaseSize: 1.2 * 1024 * 1024 * 1024,
-      rowsCount: 4500000,
-      activeConnections: 12,
-      apiLatencyMs: 14,
-      lastSyncedAt: new Date().toISOString(),
-    },
+    // K4 — DULU: profil Google palsu ("Yusup Iyus", g-id-777888999,
+    // iyusyusup.a@gmail.com) + angka Drive/Gmail/Calendar/Sheets dan
+    // sub-state GA4/GSC/GitHub/Cloudflare/Stripe/Supabase karangan
+    // (mis. Stripe grossVolume 1.250.000). Semua field ini opsional di
+    // EnterpriseState: dihapus sampai konektor asli mengisinya lewat
+    // merge(). Menghapusnya aman — merge() membangun ulang tiap
+    // sub-state dari entity konektor, dan tidak ada konsumen yang
+    // mengasumsikan sub-state ini selalu ada.
   };
 
   /**
@@ -758,15 +694,23 @@ export class EnterpriseStateAdapter {
     nextState.metadata.compiledAt = nextState.timestamp;
     nextState.metadata.connectorIdsInvolved = Array.from(involvedConnectors);
 
-    // Compute updated global health score from composite parameters
-    nextState.globalHealthScore = parseFloat(
-      (
-        (nextState.infrastructure.availability.overallSystemUptimePercent / 100 +
-          (100 - nextState.marketing.traffic.averageBounceRatePercent) / 100 +
-          (100 - nextState.customers.retention.customerChurnRateMonthlyPercent) / 100) /
-        3
-      ).toFixed(2)
-    );
+    // Compute updated global health score from composite parameters.
+    // K4 — bila belum ada sinyal liveness yang terukur sama sekali
+    // (uptime 0 = belum ada data infrastruktur), skor kesehatan = 0.
+    // Rumus lama menghasilkan 0.67 dari input kosong (0 uptime +
+    // 0 bounce + 0 churn), seolah sistem "cukup sehat" tanpa data.
+    const hasLivenessSignal =
+      nextState.infrastructure.availability.overallSystemUptimePercent > 0;
+    nextState.globalHealthScore = hasLivenessSignal
+      ? parseFloat(
+          (
+            (nextState.infrastructure.availability.overallSystemUptimePercent / 100 +
+              (100 - nextState.marketing.traffic.averageBounceRatePercent) / 100 +
+              (100 - nextState.customers.retention.customerChurnRateMonthlyPercent) / 100) /
+            3
+          ).toFixed(2)
+        )
+      : 0;
 
     return nextState;
   }
@@ -776,25 +720,29 @@ export class EnterpriseStateAdapter {
    * expected by the simulation, sandbox, and self-optimization models.
    */
   public static toSectorState(state: EnterpriseState): EnterpriseSectorState {
+    // K4 — DULU: FTE teralokasi karangan (7.0/11.5/3.0/2.5) dan
+    // governanceScore 88 tanpa sumber. Sekarang 0 = belum ada data.
+    // Tidak ada konsumen toSectorState di repo saat ini, jadi aman.
     return {
       revenueMonthlyUSD: state.finance.revenue.monthlyRecurringRevenueMRR,
       costsMonthlyUSD: state.finance.profitability.burnRateMonthlyUSD,
-      operationalFTEAllocated: 7.0,
+      operationalFTEAllocated: 0,
       operationalFTEMax: state.growth.headcount.operationalFTEMax,
-      engineeringFTEAllocated: 11.5,
+      engineeringFTEAllocated: 0,
       engineeringFTEMax: state.growth.headcount.engineeringFTEMax,
-      marketingFTEAllocated: 3.0,
+      marketingFTEAllocated: 0,
       marketingFTEMax: state.growth.headcount.marketingFTEMax,
-      financeFTEAllocated: 2.5,
+      financeFTEAllocated: 0,
       financeFTEMax: state.growth.headcount.financeFTEMax,
-      governanceScore: 88,
+      governanceScore: 0,
       infrastructureLatencyMS: state.infrastructure.availability.apiResponseTimeAvgMs,
       conversionRatePercent: state.marketing.acquisition.leadConversionRatePercent,
     };
   }
 
   /**
-   * Creates a default baseline state instance for clean storage seeding.
+   * Creates an empty baseline state instance for clean storage seeding.
+   * Semua besaran terukur = 0 / kosong sampai konektor mengirim data nyata.
    */
   public static getBaseline(): EnterpriseState {
     return { ...this.defaultState };

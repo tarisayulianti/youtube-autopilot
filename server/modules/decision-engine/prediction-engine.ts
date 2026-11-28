@@ -1,15 +1,24 @@
 import { CandidateInputPayload, CandidateEvaluationResult } from './candidate-evaluator.js';
+import { buildHistoricalEstimate } from '../youtube/prediction-model.js';
+import { getDB } from '../../db.js';
 
 export interface PredictionMetric {
-  expected: number;
-  minimum: number;
-  maximum: number;
-  confidenceInterval: string; // e.g. "95%"
+  // null = tidak ada dasar historis untuk metrik ini (bukan 0, bukan karangan).
+  expected: number | null;
+  minimum: number | null;
+  maximum: number | null;
+  // 'IQR' = rentang antarkuartil riwayat; '—' = tidak ada data.
+  confidenceInterval: string;
 }
 
 export interface DecisionPredictionResult {
   candidateId: string;
   predictedAt: string;
+  // Jumlah video riwayat yang dipakai sebagai sampel (model T4).
+  sampleSize: number;
+  sampleScope: 'category' | 'channel';
+  // Penjelasan rumus dalam Bahasa Indonesia (dari model T4).
+  method: string;
   expectedViews: PredictionMetric;
   expectedCTR: PredictionMetric;          // in %
   expectedRetention: PredictionMetric;    // in %
@@ -23,124 +32,87 @@ export interface DecisionPredictionResult {
   expectedImpressionGrowth: PredictionMetric; // in %
 }
 
+/** Metrik tanpa dasar historis: semua field null, bukan angka karangan. */
+function nullMetric(): PredictionMetric {
+  return { expected: null, minimum: null, maximum: null, confidenceInterval: '—' };
+}
+
 /**
- * PREDICTION ENGINE
- * Predictive machine learning estimation engine projecting 11 performance metrics
- * complete with 95% confidence intervals (minimum, expected, maximum).
+ * PREDICTION ENGINE (model T4 — jujur)
+ * Estimasi performa kandidat HANYA dari median + rentang antarkuartil (IQR)
+ * riwayat video channel sendiri (buildHistoricalEstimate). Tidak ada rumus
+ * skor, tidak ada bonus kata kunci, tidak ada Math.random, tidak ada klaim
+ * "95% confidence interval". Metrik tanpa dasar historis (retensi, RPM,
+ * revenue, subscriber, komentar, share, impression growth) = null.
+ * Mengembalikan null bila data riwayat belum cukup (< 3 video usable).
  */
 export function predictCandidatePerformance(
   input: CandidateInputPayload,
-  evaluation: CandidateEvaluationResult
-): DecisionPredictionResult {
-  const score = evaluation.weightedScore; // 0-100
-  const topic = (input.topic || '').toLowerCase();
+  _evaluation: CandidateEvaluationResult
+): DecisionPredictionResult | null {
+  const db = getDB() as any;
+  const videos = (db?.videos || []) as Parameters<typeof buildHistoricalEstimate>[0];
+  const estimate = buildHistoricalEstimate(videos, input.category || '');
 
-  // Baseline calculations scaled by weighted candidate quality score
-  const baseViews = Math.round(15000 + (score / 100) * 85000); // 15,000 to 100,000
-  const expectedViewsVal = topic.includes('ai') || topic.includes('breakthrough')
-    ? Math.round(baseViews * 1.35)
-    : baseViews;
+  // Catatan TS: cek eksplisit `=== true` agar narrowing discriminated union bekerja.
+  if (estimate.insufficientData === true) {
+    return null;
+  }
 
   const viewsMetric: PredictionMetric = {
-    expected: expectedViewsVal,
-    minimum: Math.round(expectedViewsVal * 0.45),
-    maximum: Math.round(expectedViewsVal * 2.10),
-    confidenceInterval: '95%'
+    expected: estimate.predictedViews,
+    minimum: estimate.viewsRangeLow,
+    maximum: estimate.viewsRangeHigh,
+    confidenceInterval: 'IQR'
   };
 
-  // CTR (3.5% to 14.5%)
-  const expectedCTRVal = Number((4.5 + (evaluation.scores.virality / 100) * 8.0).toFixed(2));
   const ctrMetric: PredictionMetric = {
-    expected: expectedCTRVal,
-    minimum: Number((expectedCTRVal * 0.60).toFixed(2)),
-    maximum: Number((expectedCTRVal * 1.55).toFixed(2)),
-    confidenceInterval: '95%'
+    expected: estimate.predictedCtr,
+    minimum: estimate.ctrRangeLow,
+    maximum: estimate.ctrRangeHigh,
+    confidenceInterval: 'IQR'
   };
 
-  // Retention (35% to 75%)
-  const expectedRetentionVal = Number((42.0 + (evaluation.scores.topicQuality / 100) * 28.0).toFixed(2));
-  const retentionMetric: PredictionMetric = {
-    expected: expectedRetentionVal,
-    minimum: Number((expectedRetentionVal * 0.70).toFixed(2)),
-    maximum: Number((expectedRetentionVal * 1.30).toFixed(2)),
-    confidenceInterval: '95%'
-  };
+  // Retensi: tidak ada data retensi per video di riwayat yang dipakai model
+  // T4 untuk prediksi kandidat → null (bukan rumus dari skor).
+  const retentionMetric: PredictionMetric = nullMetric();
 
-  // Watch Time (minutes)
-  const expectedWatchTimeVal = Number((3.5 + (expectedRetentionVal / 100) * 8.0).toFixed(1));
-  const watchTimeMetric: PredictionMetric = {
-    expected: expectedWatchTimeVal,
-    minimum: Number((expectedWatchTimeVal * 0.50).toFixed(1)),
-    maximum: Number((expectedWatchTimeVal * 1.80).toFixed(1)),
-    confidenceInterval: '95%'
-  };
+  // Watch time T4 dalam detik (median views x median durasi tonton) → menit.
+  const watchTimeMetric: PredictionMetric = estimate.predictedWatchTime === null
+    ? nullMetric()
+    : {
+        expected: Math.round((estimate.predictedWatchTime / 60) * 10) / 10,
+        minimum: null,
+        maximum: null,
+        confidenceInterval: 'IQR'
+      };
 
-  // RPM ($12 to $38 for tech/AI niche)
-  const expectedRPMVal = Number((14.0 + (evaluation.scores.monetizationPotential / 100) * 22.0).toFixed(2));
-  const rpmMetric: PredictionMetric = {
-    expected: expectedRPMVal,
-    minimum: Number((expectedRPMVal * 0.75).toFixed(2)),
-    maximum: Number((expectedRPMVal * 1.40).toFixed(2)),
-    confidenceInterval: '95%'
-  };
+  // RPM, revenue, subscriber growth: tidak ada data historisnya → null.
+  const rpmMetric: PredictionMetric = nullMetric();
+  const revenueMetric: PredictionMetric = nullMetric();
+  const subMetric: PredictionMetric = nullMetric();
 
-  // Revenue = (Expected Views / 1000) * Expected RPM
-  const expectedRevenueVal = Number(((viewsMetric.expected / 1000) * rpmMetric.expected).toFixed(2));
-  const revenueMetric: PredictionMetric = {
-    expected: expectedRevenueVal,
-    minimum: Number(((viewsMetric.minimum / 1000) * rpmMetric.minimum).toFixed(2)),
-    maximum: Number(((viewsMetric.maximum / 1000) * rpmMetric.maximum).toFixed(2)),
-    confidenceInterval: '95%'
-  };
+  // Engagement: median (likes+comments+shares)/views riwayat; tanpa rentang IQR.
+  const engagementMetric: PredictionMetric = estimate.predictedEngagement === null
+    ? nullMetric()
+    : {
+        expected: estimate.predictedEngagement,
+        minimum: null,
+        maximum: null,
+        confidenceInterval: 'IQR'
+      };
 
-  // Subscriber Growth
-  const expectedSubVal = Math.round(viewsMetric.expected * 0.012);
-  const subMetric: PredictionMetric = {
-    expected: expectedSubVal,
-    minimum: Math.round(viewsMetric.minimum * 0.008),
-    maximum: Math.round(viewsMetric.maximum * 0.022),
-    confidenceInterval: '95%'
-  };
-
-  // Engagement Rate %
-  const expectedEngVal = Number((5.5 + (evaluation.scores.virality / 100) * 6.5).toFixed(2));
-  const engagementMetric: PredictionMetric = {
-    expected: expectedEngVal,
-    minimum: Number((expectedEngVal * 0.60).toFixed(2)),
-    maximum: Number((expectedEngVal * 1.50).toFixed(2)),
-    confidenceInterval: '95%'
-  };
-
-  // Comments
-  const expectedCommentsVal = Math.round(viewsMetric.expected * 0.006);
-  const commentsMetric: PredictionMetric = {
-    expected: expectedCommentsVal,
-    minimum: Math.round(viewsMetric.minimum * 0.003),
-    maximum: Math.round(viewsMetric.maximum * 0.015),
-    confidenceInterval: '95%'
-  };
-
-  // Shares
-  const expectedSharesVal = Math.round(viewsMetric.expected * 0.004);
-  const sharesMetric: PredictionMetric = {
-    expected: expectedSharesVal,
-    minimum: Math.round(viewsMetric.minimum * 0.001),
-    maximum: Math.round(viewsMetric.maximum * 0.012),
-    confidenceInterval: '95%'
-  };
-
-  // Impression Growth %
-  const expectedImpVal = Number((120.0 + score * 3.5).toFixed(1));
-  const impressionGrowthMetric: PredictionMetric = {
-    expected: expectedImpVal,
-    minimum: Number((expectedImpVal * 0.40).toFixed(1)),
-    maximum: Number((expectedImpVal * 2.50).toFixed(1)),
-    confidenceInterval: '95%'
-  };
+  // Komentar, share, impression growth: tidak ada data historisnya → null.
+  const commentsMetric: PredictionMetric = nullMetric();
+  const sharesMetric: PredictionMetric = nullMetric();
+  const impressionGrowthMetric: PredictionMetric = nullMetric();
 
   return {
     candidateId: input.candidateId,
     predictedAt: new Date().toISOString(),
+    sampleSize: estimate.sampleSize,
+    sampleScope: estimate.sampleScope,
+    method: estimate.method,
     expectedViews: viewsMetric,
     expectedCTR: ctrMetric,
     expectedRetention: retentionMetric,

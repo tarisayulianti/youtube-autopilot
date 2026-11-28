@@ -6,12 +6,15 @@ export interface RiskMatrixItem {
   riskFactor: string;
   severity: 'LOW' | 'MEDIUM' | 'HIGH';
   likelihood: string;
-  impactScore: number;
+  // null = tidak ada data untuk mengukur dampak (bukan 42/28/54 karangan).
+  impactScore: number | null;
 }
 
 export interface SimulationScoreReport {
-  accuracyEstimate: number; // e.g. 92.4%
-  opportunityGapEstimate: number; // e.g. 31.8%
+  // null = akurasi simulasi tidak pernah diukur (bukan 90 + ... karangan).
+  accuracyEstimate: number | null; // e.g. 92.4%
+  // null = gap CTR tidak terukur.
+  opportunityGapEstimate: number | null; // e.g. 31.8%
   learningImpactEstimate: string; // descriptive
   riskMatrix: RiskMatrixItem[];
 }
@@ -20,38 +23,40 @@ export function evaluateSimulationScore(
   original: SimulationPrediction,
   best: SimulationPrediction
 ): SimulationScoreReport {
-  
-  // 1. Accuracy estimate calibrated base on active acceptance weights
-  const accuracyEstimate = parseFloat((90.0 + (original.acceptanceProbability * 5.0)).toFixed(1));
 
-  // 2. Opportunity gap estimate: compare the best expected CTR vs original CTR
-  const ctrDelta = best.ctr - original.ctr;
-  const rawGap = original.ctr > 0 ? (ctrDelta / original.ctr) * 100 : 0;
-  const opportunityGapEstimate = parseFloat(Math.max(0, rawGap).toFixed(1));
+  // 1. Accuracy estimate: TIDAK ADA pengukuran akurasi simulasi vs kenyataan → null.
+  const accuracyEstimate: number | null = null;
 
-  // 3. Risk production matrix
+  // 2. Opportunity gap estimate: compare the best expected CTR vs original CTR (null bila CTR tak terukur).
+  const ctrDelta = (best.ctr !== null && original.ctr !== null) ? best.ctr - original.ctr : null;
+  const rawGap = (ctrDelta !== null && original.ctr !== null && original.ctr > 0) ? (ctrDelta / original.ctr) * 100 : null;
+  const opportunityGapEstimate = rawGap === null ? null : parseFloat(Math.max(0, rawGap).toFixed(1));
+
+  // 3. Risk production matrix — impact tidak terukur → null.
   const riskMatrix: RiskMatrixItem[] = [
     {
       riskFactor: 'Severe clickbait titles triggering high negative audience aversion',
       severity: 'MEDIUM',
       likelihood: 'Low likelihood due to high educational target weights',
-      impactScore: 42
+      impactScore: null
     },
     {
       riskFactor: 'Format fatigue / Tutorial saturation drift over sequential upload logs',
       severity: 'LOW',
       likelihood: 'Moderate if weekly schedule continues unchanged',
-      impactScore: 28
+      impactScore: null
     },
     {
       riskFactor: 'Off-hours push delays leading to long initial traction deficits',
       severity: 'MEDIUM',
       likelihood: 'Low likelihood if UTC midnight launches are avoided',
-      impactScore: 54
+      impactScore: null
     }
   ];
 
-  const learningImpactEstimate = `The Counterfactual Engine estimated an incremental CTR gain opportunity of +${opportunityGapEstimate}%. Fed back ${riskMatrix.length} new structural rules into memory schemas.`;
+  const learningImpactEstimate = opportunityGapEstimate === null
+    ? `The Counterfactual Engine could not measure an incremental CTR gain opportunity (no historical CTR baseline). Fed back ${riskMatrix.length} new structural rules into memory schemas.`
+    : `The Counterfactual Engine estimated an incremental CTR gain opportunity of +${opportunityGapEstimate}%. Fed back ${riskMatrix.length} new structural rules into memory schemas.`;
 
   return {
     accuracyEstimate,
@@ -72,9 +77,14 @@ export function evaluateSimulationScore(
 export function feedSimulationsIntoLearningLoop(
   originalTitle: string,
   bestTitle: string,
-  gapPercent: number,
-  accuracyEst: number
+  gapPercent: number | null,
+  accuracyEst: number | null
 ): void {
+  // Hasil simulasi yang tidak terukur (gap/akurasi null) TIDAK dimasukkan ke
+  // learning loop sebagai "aturan tervalidasi" — itu mengarang data belajar.
+  if (gapPercent === null || accuracyEst === null) {
+    return;
+  }
   try {
     const brainDB = getLearningBrainDB();
 
@@ -89,7 +99,8 @@ export function feedSimulationsIntoLearningLoop(
       frequencyCount: 1,
       confidenceScore: Math.round(accuracyEst),
       impactScore: Math.round(gapPercent),
-      isRuleValidated: true,
+      // Aturan dari SIMULASI, bukan dari pengukuran nyata → tidak tervalidasi.
+      isRuleValidated: false,
       createdAt: new Date().toISOString()
     } as any);
 
@@ -128,9 +139,17 @@ export function feedSimulationsIntoLearningLoop(
     const scores = getTwinScores();
     if (scores.length > 0) {
       const active = scores[0];
-      active.accuracy = parseFloat(Math.min(99.0, active.accuracy + 0.1).toFixed(1));
-      active.predictionQuality = parseFloat(Math.min(99.0, active.predictionQuality + 0.2).toFixed(1));
-      active.twinHealthScore = Math.round((active.accuracy + active.freshness + active.consistency + active.predictionQuality) / 4);
+      if (active.accuracy !== null) {
+        active.accuracy = parseFloat(Math.min(99.0, active.accuracy + 0.1).toFixed(1));
+      }
+      if (active.predictionQuality !== null) {
+        active.predictionQuality = parseFloat(Math.min(99.0, active.predictionQuality + 0.2).toFixed(1));
+      }
+      const measured = [active.accuracy, active.freshness, active.consistency, active.predictionQuality]
+        .filter((s): s is number => s !== null);
+      active.twinHealthScore = measured.length > 0
+        ? Math.round(measured.reduce((a, b) => a + b, 0) / measured.length)
+        : null;
       saveTwinScores([active]);
     }
   } catch (err) {

@@ -44,13 +44,14 @@ interface ExecutionAction {
 }
 
 interface ExecutionMetrics {
-  successRate: number;
-  approvalRate: number;
-  executionAccuracy: number;
-  avgPredictedLift: number;
-  avgActualLift: number;
-  executionReliabilityScore: number;
-  autopilotConfidenceScore: number;
+  // K4 — null = belum ada data untuk menghitung metrik ini.
+  successRate: number | null;
+  approvalRate: number | null;
+  executionAccuracy: number | null;
+  avgPredictedLift: number | null;
+  avgActualLift: number | null;
+  executionReliabilityScore: number | null;
+  autopilotConfidenceScore: number | null;
   totalPending: number;
   totalApproved: number;
   totalExecuting: number;
@@ -314,44 +315,44 @@ export default function ExecutionCenterDashboard() {
           <div className="bg-slate-900/40 border border-white/10 p-4 rounded-xl space-y-1">
             <span className="text-[10px] font-mono text-slate-500 uppercase">Execution Reliability</span>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-mono font-black text-white">{metrics.executionReliabilityScore}/100</span>
+              <span className="text-2xl font-mono font-black text-white">{metrics.executionReliabilityScore ?? "—"}/100</span>
               <span className="text-[10px] font-mono text-emerald-400">Target Met</span>
             </div>
             <div className="w-full bg-slate-850 h-1 rounded-full overflow-hidden mt-1">
-              <div className="h-full bg-emerald-500" style={{ width: `${metrics.executionReliabilityScore}%` }} />
+              <div className="h-full bg-emerald-500" style={{ width: `${metrics.executionReliabilityScore ?? 0}%` }} />
             </div>
           </div>
 
           <div className="bg-slate-900/40 border border-white/10 p-4 rounded-xl space-y-1">
             <span className="text-[10px] font-mono text-slate-500 uppercase">Process Success Rate</span>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-mono font-black text-white">{metrics.successRate}%</span>
+              <span className="text-2xl font-mono font-black text-white">{metrics.successRate ?? "—"}%</span>
               <span className="text-[10px] font-mono text-slate-400">({metrics.totalCompleted} completed)</span>
             </div>
             <div className="w-full bg-slate-850 h-1 rounded-full overflow-hidden mt-1">
-              <div className="h-full bg-indigo-500" style={{ width: `${metrics.successRate}%` }} />
+              <div className="h-full bg-indigo-500" style={{ width: `${metrics.successRate ?? 0}%` }} />
             </div>
           </div>
 
           <div className="bg-slate-900/40 border border-white/10 p-4 rounded-xl space-y-1">
             <span className="text-[10px] font-mono text-slate-500 uppercase">Human Approval Acceptance</span>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-mono font-black text-white">{metrics.approvalRate}%</span>
+              <span className="text-2xl font-mono font-black text-white">{metrics.approvalRate ?? "—"}%</span>
               <span className="text-[10px] font-mono text-indigo-400">High stability</span>
             </div>
             <div className="w-full bg-slate-850 h-1 rounded-full overflow-hidden mt-1">
-              <div className="h-full bg-indigo-400" style={{ width: `${metrics.approvalRate}%` }} />
+              <div className="h-full bg-indigo-400" style={{ width: `${metrics.approvalRate ?? 0}%` }} />
             </div>
           </div>
 
           <div className="bg-slate-900/40 border border-white/10 p-4 rounded-xl space-y-1">
             <span className="text-[10px] font-mono text-slate-500 uppercase">Av. Growth Impact Delta</span>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-mono font-black text-white">+{metrics.avgActualLift}%</span>
-              <span className="text-[10px] font-mono text-slate-500">vs Predicted: +{metrics.avgPredictedLift}%</span>
+              <span className="text-2xl font-mono font-black text-white">+{metrics.avgActualLift ?? "—"}%</span>
+              <span className="text-[10px] font-mono text-slate-500">vs Predicted: +{metrics.avgPredictedLift ?? "—"}%</span>
             </div>
             <div className="w-full bg-slate-850 h-1 rounded-full overflow-hidden mt-1">
-              <div className="h-full bg-purple-500" style={{ width: `${Math.min(100, Math.round((metrics.avgActualLift/25)*100))}%` }} />
+              <div className="h-full bg-purple-500" style={{ width: `${metrics.avgActualLift == null ? 0 : Math.min(100, Math.round((metrics.avgActualLift/25)*100))}%` }} />
             </div>
           </div>
 

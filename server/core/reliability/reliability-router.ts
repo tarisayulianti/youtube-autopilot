@@ -46,12 +46,10 @@ router.get("/incidents", (req: Request, res: Response) => {
 });
 
 router.get("/history", (req: Request, res: Response) => {
-  // Mock historical trends
-  const history = Array.from({ length: 14 }).map((_, i) => ({
-    date: new Date(Date.now() - (13 - i) * 86400000).toISOString().split("T")[0],
-    score: 0.85 + Math.random() * 0.14
-  }));
-  res.json(history);
+  // No historical reliability series is stored anywhere. Previously this
+  // returned 14 days of invented scores (0.85 + Math.random() * 0.14).
+  // Return the honest empty series instead of a fabricated trend.
+  res.json([]);
 });
 
 router.get("/report", async (req: Request, res: Response) => {

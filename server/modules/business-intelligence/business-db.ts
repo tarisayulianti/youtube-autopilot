@@ -192,10 +192,10 @@ export interface BusinessHealthLog {
   engineStatus: 'HEALTHY' | 'WARNING' | 'CRITICAL';
   analyticsStatus: 'OPERATIONAL' | 'CALIBRATING';
   forecastStatus: 'CALIBRATED' | 'DEGRADED';
-  financialStatus: 'SOLVENT' | 'DEFICIT';
+  financialStatus: 'SOLVENT' | 'DEFICIT' | 'UNKNOWN';
   recommendationStatus: 'ACTIVE' | 'IDLE';
   databaseStatus: 'CONNECTED' | 'DISCONNECTED';
-  lastAnalysisDurationMs: number;
+  lastAnalysisDurationMs: number | null; // null bila tidak ada durasi terukur
 }
 
 // PERSISTENCE GETTERS & SETTERS (Append-only & Versioned)

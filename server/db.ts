@@ -365,85 +365,44 @@ const defaultDB: DatabaseStructure = {
       titleBlueprint: "How to Build a [Complex AI Module] from Scratch"
     }
   ],
-  competitors: [
-    {
-      id: "comp-001",
-      name: "ByteSize Architect",
-      handle: "@bytesize_architect",
-      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=60",
-      subscribers: 382000,
-      views: 7420000,
-      topTopics: ["Next.js 16", "Supabase", "Cursor IDE Hacks", "Rust for Web"],
-      gapScore: 78,
-      opportunityGap: "We lack high-performing content regarding Next.js frameworks. Huge viewer search volume identified."
-    },
-    {
-      id: "comp-002",
-      name: "Code Whisperer Pro",
-      handle: "@code_whisperer",
-      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=60",
-      subscribers: 195000,
-      views: 3120000,
-      topTopics: ["Python Automation", "LLM APIs", "Ollama Local Setup", "Docker"],
-      gapScore: 62,
-      opportunityGap: "Their local Ollama videos are average quality, but attract massive organic views. Outstanding opportunity for a polished TypeScript Ollama system tutorial."
-    }
-  ],
-  trends: [
-    {
-      keyword: "Gemini 3.5 Live API",
-      category: "Tech",
-      trendScore: 94,
-      momentum: "up",
-      searchVolume: "240k searches",
-      trendingVideos: ["Live API Voice Tutorial", "Building Real-Time Translators"]
-    },
-    {
-      keyword: "Scale-to-Zero PostgreSQL",
-      category: "Finance",
-      trendScore: 82,
-      momentum: "up",
-      searchVolume: "85k searches",
-      trendingVideos: ["DB Hosting Hacks", "Zero Cost FullStack Guide"]
-    },
-    {
-      keyword: "Multi-Agent System Frameworks",
-      category: "Tech",
-      trendScore: 89,
-      momentum: "up",
-      searchVolume: "160k searches",
-      trendingVideos: ["Autonomous Developer Agent Setup", "Multi-Agent VS Chain of Thought"]
-    },
-    {
-      keyword: "AI Coding Assistant Fatigue",
-      category: "Lifestyle",
-      trendScore: 75,
-      momentum: "stable",
-      searchVolume: "62k searches",
-      trendingVideos: ["Why I stopped using AI Copilot", "Can AI actually write a library?"]
-    }
-  ],
+  // K4/T4 — DULU: kompetitor fiktif dengan subscribers/views karangan
+  // (382.000/7,42 jt dan 195.000/3,12 jt) yang tidak berasal dari API
+  // mana pun. Sekarang: kosong — kompetitor hanya muncul setelah riset
+  // kompetitor nyata (vidIQ/YouTube API). Jangan isi angka karangan.
+  competitors: [],
+  // K4/T4 — DULU: tren fiktif (trendScore 94/82/89/75, "240k searches",
+  // dst) yang tidak berasal dari data pencarian nyata. Sekarang: kosong —
+  // tren hanya muncul dari sumber nyata (YouTube Trending / vidIQ).
+  // simulateMockAnalysis() dulu menimpa daftar ini dengan mock; jalur
+  // itu sudah dihapus.
+  trends: [],
+  // K4/T4 — DULU: predictedViews 145.000/110.000/85.000, predictedCtr
+  // 8.9/8.1/7.6, predictedEngagement 92/88/84, dan score 96/91/86 —
+  // semuanya karangan (tidak diturunkan dari riwayat). Sekarang angka
+  // prediksi = median riwayat 4 video contoh (sama seperti pred-001/002):
+  // views 106.900, CTR 7,8%, engagement 8,9%. score: null — tidak ada
+  // model penilaian rekomendasi. Judul/alasan tetap ide contoh.
   recommendations: [
     {
       id: "rec-001",
       title: "Building an Autonomous Agent that Writes App Store Code on Autopilot",
-      reason: "Combines high Trend Score of Multi-Agent Systems (89) with your audience's clear preference for actual step-by-step building blueprint videos.",
+      reason: "Topik multi-agent system sedang banyak dibahas di komunitas developer; format blueprint langkah-demi-langkah sesuai dengan video berkinerja terbaik channel ini.",
       targetDuration: "14:20",
-      predictedCtr: 8.9,
-      predictedViews: 145000,
-      predictedEngagement: 92,
-      score: 96,
+      predictedCtr: 7.8,
+      predictedViews: 106900,
+      predictedEngagement: 8.9,
+      score: null,
       category: "Tech"
     },
     {
       id: "rec-002",
       title: "The $0.00 Modern SaaS Stack for Indie Hackers in 2026",
-      reason: "Direct response to 'scale-to-zero database' trend. Taps your second-best video hook (0-cost database) for maximum ctr prediction.",
+      reason: "Topik database scale-to-zero menarik bagi developer indie; video hook 0-cost database adalah salah satu yang berkinerja terbaik di channel ini.",
       targetDuration: "17:10",
-      predictedCtr: 8.1,
-      predictedViews: 110000,
-      predictedEngagement: 88,
-      score: 91,
+      predictedCtr: 7.8,
+      predictedViews: 106900,
+      predictedEngagement: 8.9,
+      score: null,
       category: "Finance"
     },
     {
@@ -451,10 +410,10 @@ const defaultDB: DatabaseStructure = {
       title: "I Replaced My Python Dev Agent with an Ultra-Fast TypeScript Service",
       reason: "High viewer interest in Ollama and server-side TS. Taps current AI developer assistant performance concerns.",
       targetDuration: "11:45",
-      predictedCtr: 7.6,
-      predictedViews: 85000,
-      predictedEngagement: 84,
-      score: 86,
+      predictedCtr: 7.8,
+      predictedViews: 106900,
+      predictedEngagement: 8.9,
+      score: null,
       category: "Tech"
     }
   ],
@@ -538,8 +497,11 @@ const defaultDB: DatabaseStructure = {
     {
       id: "alert-001",
       platform: "discord",
-      endpoint: "https://discord.com/api/webhooks/dummy-id-12345",
-      enabled: true,
+      // HONESTY (K4): no real alert webhook is configured. Previously this
+      // seeded an enabled alert pointing at a dummy Discord webhook URL.
+      // Disabled with an empty endpoint until the user configures a real one.
+      endpoint: "",
+      enabled: false,
       events: {
         ctrDrop: true,
         retentionDrop: true,

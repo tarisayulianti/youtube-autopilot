@@ -29,17 +29,19 @@ import {
 
 interface ReliabilityProfile {
   connectorId: string;
-  confidenceScore: number;
+  // HONESTY (K4): null = input tidak pernah diukur (backend tidak lagi
+  // mengarang latensi/drift/duplikat dengan Math.random()). UI menampilkan "—".
+  confidenceScore: number | null;
   freshnessScore: number;
-  latencyScore: number;
-  completenessScore: number;
-  consistencyScore: number;
-  integrityScore: number;
+  latencyScore: number | null;
+  completenessScore: number | null;
+  consistencyScore: number | null;
+  integrityScore: number | null;
   availability: number;
   schemaVersion: string;
-  clockDriftMs: number;
-  duplicateCount: number;
-  missingDataCount: number;
+  clockDriftMs: number | null;
+  duplicateCount: number | null;
+  missingDataCount: number | null;
   lastEvaluatedAt: string;
 }
 
@@ -53,7 +55,7 @@ interface Incident {
 }
 
 interface ReliabilitySummary {
-  overallReliabilityScore: number;
+  overallReliabilityScore: number | null;
   timestamp: string;
   connectorCount: number;
   incidentCount: number;
@@ -101,11 +103,17 @@ export default function EnterpriseDataReliabilityDashboard() {
     return <Database className="w-5 h-5 text-slate-400" />;
   };
 
-  const getScoreColor = (score: number) => {
+  const getScoreColor = (score: number | null) => {
+    if (score === null || score === undefined) return "text-slate-400";
     if (score >= 0.9) return "text-emerald-400";
     if (score >= 0.7) return "text-amber-400";
     return "text-rose-400";
   };
+
+  // null = belum ada data → "—" (bukan 0.0% yang menyesatkan).
+  const pct = (score: number | null, digits = 1) =>
+    score === null || score === undefined ? "—" : `${(score * 100).toFixed(digits)}%`;
+  const barWidth = (score: number | null) => `${(score ?? 0) * 100}%`;
 
   if (loading && !summary) {
     return (
@@ -147,8 +155,8 @@ export default function EnterpriseDataReliabilityDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <div className="p-5 rounded-2xl bg-white/5 border border-white/10 flex flex-col justify-between">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 font-mono">Overall Confidence</span>
-          <span className={`text-4xl font-extrabold tracking-tighter mt-2 ${getScoreColor(summary?.overallReliabilityScore || 0)}`}>
-            {((summary?.overallReliabilityScore || 0) * 100).toFixed(1)}%
+          <span className={`text-4xl font-extrabold tracking-tighter mt-2 ${getScoreColor(summary?.overallReliabilityScore ?? null)}`}>
+            {summary?.overallReliabilityScore != null ? `${(summary.overallReliabilityScore * 100).toFixed(1)}%` : "—"}
           </span>
         </div>
         <div className="p-5 rounded-2xl bg-white/5 border border-white/10 flex flex-col justify-between">
@@ -166,7 +174,7 @@ export default function EnterpriseDataReliabilityDashboard() {
         <div className="p-5 rounded-2xl bg-white/5 border border-white/10 flex flex-col justify-between">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 font-mono">Evaluation Time</span>
           <span className="text-sm font-bold text-slate-300 mt-2 font-mono">
-            {new Date(summary?.timestamp || Date.now()).toLocaleTimeString()}
+            {summary?.timestamp ? new Date(summary.timestamp).toLocaleTimeString() : "—"}
           </span>
         </div>
       </div>
@@ -197,6 +205,9 @@ export default function EnterpriseDataReliabilityDashboard() {
                 </LineChart>
               </ResponsiveContainer>
             </MeasurableChartContainer>
+            {history.length === 0 && (
+              <p className="text-[11px] text-slate-500 mt-2 font-mono">Belum ada data riwayat — tidak ada seri historis yang tersimpan.</p>
+            )}
           </div>
         </div>
 
@@ -247,7 +258,7 @@ export default function EnterpriseDataReliabilityDashboard() {
                   <div>
                     <h4 className="text-xs font-bold text-slate-200">{c.connectorId}</h4>
                     <span className={`text-[10px] font-mono uppercase tracking-wider ${getScoreColor(c.confidenceScore)}`}>
-                      Score: {(c.confidenceScore * 100).toFixed(1)}%
+                      Score: {pct(c.confidenceScore)}
                     </span>
                   </div>
                 </div>
@@ -258,30 +269,30 @@ export default function EnterpriseDataReliabilityDashboard() {
                 <div>
                   <div className="flex justify-between text-[9px] font-mono mb-1 text-slate-400 uppercase tracking-widest">
                     <span>Integrity</span>
-                    <span>{(c.integrityScore * 100).toFixed(0)}%</span>
+                    <span>{pct(c.integrityScore, 0)}</span>
                   </div>
                   <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                    <div className={`h-full ${getScoreColor(c.integrityScore).replace("text-", "bg-")}`} style={{ width: `${c.integrityScore * 100}%` }}></div>
+                    <div className={`h-full ${getScoreColor(c.integrityScore).replace("text-", "bg-")}`} style={{ width: barWidth(c.integrityScore) }}></div>
                   </div>
                 </div>
 
                 <div>
                   <div className="flex justify-between text-[9px] font-mono mb-1 text-slate-400 uppercase tracking-widest">
                     <span>Freshness</span>
-                    <span>{(c.freshnessScore * 100).toFixed(0)}%</span>
+                    <span>{pct(c.freshnessScore, 0)}</span>
                   </div>
                   <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                    <div className={`h-full ${getScoreColor(c.freshnessScore).replace("text-", "bg-")}`} style={{ width: `${c.freshnessScore * 100}%` }}></div>
+                    <div className={`h-full ${getScoreColor(c.freshnessScore).replace("text-", "bg-")}`} style={{ width: barWidth(c.freshnessScore) }}></div>
                   </div>
                 </div>
 
                 <div>
                   <div className="flex justify-between text-[9px] font-mono mb-1 text-slate-400 uppercase tracking-widest">
                     <span>Completeness</span>
-                    <span>{(c.completenessScore * 100).toFixed(0)}%</span>
+                    <span>{pct(c.completenessScore, 0)}</span>
                   </div>
                   <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                    <div className={`h-full ${getScoreColor(c.completenessScore).replace("text-", "bg-")}`} style={{ width: `${c.completenessScore * 100}%` }}></div>
+                    <div className={`h-full ${getScoreColor(c.completenessScore).replace("text-", "bg-")}`} style={{ width: barWidth(c.completenessScore) }}></div>
                   </div>
                 </div>
               </div>
@@ -289,15 +300,15 @@ export default function EnterpriseDataReliabilityDashboard() {
               <div className="mt-4 pt-4 border-t border-white/5 grid grid-cols-2 gap-2 text-[10px] font-mono">
                 <div className="flex flex-col">
                   <span className="text-slate-500">Clock Drift</span>
-                  <span className={c.clockDriftMs > 1000 ? "text-amber-400" : "text-slate-300"}>{Math.round(c.clockDriftMs)}ms</span>
+                  <span className={(c.clockDriftMs ?? 0) > 1000 ? "text-amber-400" : "text-slate-300"}>{c.clockDriftMs != null ? `${Math.round(c.clockDriftMs)}ms` : "—"}</span>
                 </div>
                 <div className="flex flex-col">
                   <span className="text-slate-500">Duplicates</span>
-                  <span className={c.duplicateCount > 0 ? "text-amber-400" : "text-slate-300"}>{c.duplicateCount}</span>
+                  <span className={(c.duplicateCount ?? 0) > 0 ? "text-amber-400" : "text-slate-300"}>{c.duplicateCount ?? "—"}</span>
                 </div>
                 <div className="flex flex-col">
                   <span className="text-slate-500">Missing Data</span>
-                  <span className={c.missingDataCount > 0 ? "text-amber-400" : "text-slate-300"}>{c.missingDataCount}</span>
+                  <span className={(c.missingDataCount ?? 0) > 0 ? "text-amber-400" : "text-slate-300"}>{c.missingDataCount ?? "—"}</span>
                 </div>
                 <div className="flex flex-col">
                   <span className="text-slate-500">Schema</span>

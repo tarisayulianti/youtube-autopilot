@@ -1,9 +1,14 @@
 import { CreatorStyle } from './channel-twin-types.js';
 import { getDB } from '../../db.js';
 
-export function inferCreatorStyle(): CreatorStyle {
+export function inferCreatorStyle(): CreatorStyle | null {
   const db = getDB();
   const videos = db.videos || [];
+
+  // Tidak ada video → tidak ada gaya yang bisa disimpulkan (bukan fallback 55 / 0.60 / ...).
+  if (videos.length === 0) {
+    return null;
+  }
 
   let totalTitleLength = 0;
   let numericTitleCount = 0;
@@ -37,15 +42,17 @@ export function inferCreatorStyle(): CreatorStyle {
     }
   }
 
-  // Base estimations if video count is empty
-  const avgTitleLength = sampleSize > 0 ? Math.round(totalTitleLength / sampleSize) : 55;
-  const numericTitleUsageRatio = sampleSize > 0 ? parseFloat((numericTitleCount / sampleSize).toFixed(2)) : 0.60;
-  const emotionalWordFrequency = sampleSize > 0 ? parseFloat((emotionalWordCount / sampleSize).toFixed(2)) : 0.45;
-  const curiosityGapFrequency = sampleSize > 0 ? parseFloat((curiosityGapCount / sampleSize).toFixed(2)) : 0.70;
-  
-  // High contrast indicator profiles tend to indicate low to moderate text overlay density
-  const thumbnailTextDensity = 0.35; // stable, non-cluttered
-  const uploadCadence = 'Weekly';
+  // Dihitung dari judul video nyata.
+  const avgTitleLength = Math.round(totalTitleLength / sampleSize);
+  const numericTitleUsageRatio = parseFloat((numericTitleCount / sampleSize).toFixed(2));
+  const emotionalWordFrequency = parseFloat((emotionalWordCount / sampleSize).toFixed(2));
+  const curiosityGapFrequency = parseFloat((curiosityGapCount / sampleSize).toFixed(2));
+
+  // Densitas teks thumbnail: tidak ada sumber datanya → null (bukan 0.35 karangan).
+  const thumbnailTextDensity: number | null = null;
+
+  // Kadensi upload dari selisih tanggal publikasi nyata (median gap hari).
+  const uploadCadence = inferUploadCadence(videos);
 
   return {
     avgTitleLength,
@@ -55,4 +62,23 @@ export function inferCreatorStyle(): CreatorStyle {
     thumbnailTextDensity,
     uploadCadence
   };
+}
+
+/** Kadensi dari median jeda antar tanggal publikasi; null bila < 2 tanggal valid. */
+function inferUploadCadence(videos: Array<{ publishedAt?: string }>): string | null {
+  const times = videos
+    .map((v) => (v.publishedAt ? new Date(v.publishedAt).getTime() : NaN))
+    .filter((t) => Number.isFinite(t))
+    .sort((a, b) => a - b);
+  if (times.length < 2) return null;
+  const gaps: number[] = [];
+  for (let i = 1; i < times.length; i++) {
+    gaps.push((times[i] - times[i - 1]) / (1000 * 60 * 60 * 24));
+  }
+  gaps.sort((a, b) => a - b);
+  const medianGap = gaps[Math.floor(gaps.length / 2)];
+  if (medianGap <= 1.5) return 'Daily';
+  if (medianGap <= 10) return 'Weekly';
+  if (medianGap <= 40) return 'Monthly';
+  return 'Irregular';
 }

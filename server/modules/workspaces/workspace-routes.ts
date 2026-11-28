@@ -37,7 +37,12 @@ router.get(["/workspaces/organizations", "/api/workspaces/organizations"], (req,
 // POST /api/workspaces/organizations
 router.post(["/workspaces/organizations", "/api/workspaces/organizations"], (req, res) => {
   const { name, ownerEmail, plan } = req.body;
-  const org = organizationEngine.createOrganization(name || "New Organization", ownerEmail || "owner@example.com", plan);
+  // HONESTY (K4): previously a missing ownerEmail silently became the fake
+  // "owner@example.com" and was stored as the org's payment email. Require it.
+  if (!ownerEmail || typeof ownerEmail !== "string" || !ownerEmail.includes("@")) {
+    return res.status(400).json({ success: false, error: "ownerEmail is required and must be a valid email address" });
+  }
+  const org = organizationEngine.createOrganization(name || "New Organization", ownerEmail, plan);
   res.json({ success: true, data: org });
 });
 

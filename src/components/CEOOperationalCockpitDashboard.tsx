@@ -92,6 +92,13 @@ export default function CEOOperationalCockpitDashboard() {
     }
   };
 
+  // HONESTY (K4): a metric with no measured value renders "—" (Belum ada
+  // data), never a hardcoded fallback constant. The /api/metrics,
+  // /api/performance and /api/reliability backends now return null for
+  // anything they do not actually measure.
+  const show = (v: any, suffix = "") =>
+    v === null || v === undefined ? "—" : `${v}${suffix}`;
+
   return (
     <div className="space-y-6 text-slate-100">
       {/* Header Banner */}
@@ -104,7 +111,7 @@ export default function CEOOperationalCockpitDashboard() {
                 Sprint C6.2 — Reliability Core
               </span>
               <span className="px-2.5 py-0.5 text-xs font-mono font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                HEALTH: 100% OPERATIONAL
+                HEALTH: {healthV2?.status ?? "—"}
               </span>
             </div>
             <h1 className="text-2xl font-black text-white mt-2 flex items-center gap-2">
@@ -138,11 +145,11 @@ export default function CEOOperationalCockpitDashboard() {
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="text-3xl font-extrabold text-white mt-2">
-            {reliability?.availabilityPercentage || 99.98}%
+            {show(reliability?.availabilityPercentage, "%")}
           </div>
           <div className="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-800 font-mono">
-            <span>SLA Target: 99.90%</span>
-            <span className="text-emerald-400 font-bold">SLA COMPLIANT</span>
+            <span>SLA Target: {show(reliability?.slaCompliance?.targetUptimePercentage, "%")}</span>
+            <span className="text-emerald-400 font-bold">{reliability?.slaCompliance?.status ?? "—"}</span>
           </div>
         </div>
 
@@ -153,11 +160,11 @@ export default function CEOOperationalCockpitDashboard() {
             <Zap className="w-4 h-4 text-cyan-400" />
           </div>
           <div className="text-3xl font-extrabold text-white mt-2">
-            {performance?.apiResponseTimeMs?.p95 || 68.2} <span className="text-sm font-normal text-slate-400">ms</span>
+            {show(performance?.apiResponseTimeMs?.p95)} <span className="text-sm font-normal text-slate-400">ms</span>
           </div>
           <div className="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-800 font-mono">
-            <span>P50: {performance?.apiResponseTimeMs?.p50 || 24.5}ms</span>
-            <span>P99: {performance?.apiResponseTimeMs?.p99 || 112}ms</span>
+            <span>P50: {show(performance?.apiResponseTimeMs?.p50)}ms</span>
+            <span>P99: {show(performance?.apiResponseTimeMs?.p99)}ms</span>
           </div>
         </div>
 
@@ -168,11 +175,11 @@ export default function CEOOperationalCockpitDashboard() {
             <Cpu className="w-4 h-4 text-indigo-400" />
           </div>
           <div className="text-3xl font-extrabold text-white mt-2">
-            {metrics?.workers?.utilizationPercentage || 50}%
+            {show(metrics?.workers?.utilizationPercentage, "%")}
           </div>
           <div className="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-800 font-mono">
-            <span>Active Jobs: {metrics?.queues?.activeJobs || 3}</span>
-            <span>Queue Depth: {metrics?.queues?.queueDepth || 4}</span>
+            <span>Active Jobs: {show(metrics?.queues?.activeJobs)}</span>
+            <span>Queue Depth: {show(metrics?.queues?.queueDepth)}</span>
           </div>
         </div>
 
@@ -183,11 +190,11 @@ export default function CEOOperationalCockpitDashboard() {
             <TrendingUp className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="text-3xl font-extrabold text-white mt-2">
-            {performance?.renderingThroughputFps?.p50 || 58.4} <span className="text-sm font-normal text-slate-400">FPS</span>
+            {show(performance?.renderingThroughputFps?.p50)} <span className="text-sm font-normal text-slate-400">FPS</span>
           </div>
           <div className="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-800 font-mono">
-            <span>Render Avg: {metrics?.durations?.renderDurationAvgSec || 42.8}s</span>
-            <span>Upload Avg: {metrics?.durations?.uploadDurationAvgSec || 18.2}s</span>
+            <span>Render Avg: {show(metrics?.durations?.renderDurationAvgSec, "s")}</span>
+            <span>Upload Avg: {show(metrics?.durations?.uploadDurationAvgSec, "s")}</span>
           </div>
         </div>
       </div>
@@ -204,7 +211,9 @@ export default function CEOOperationalCockpitDashboard() {
                 Subsystem Matrix v2
               </span>
               <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                16 ONLINE
+                {healthV2?.subsystemStatuses
+                  ? `${Object.values(healthV2.subsystemStatuses).filter((s) => s === "ONLINE").length} ONLINE`
+                  : "—"}
               </span>
             </h3>
 
@@ -217,6 +226,11 @@ export default function CEOOperationalCockpitDashboard() {
                   </span>
                 </div>
               ))}
+              {(!healthV2?.subsystemStatuses || Object.keys(healthV2.subsystemStatuses).length === 0) && (
+                <div className="p-4 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-lg">
+                  Belum ada data subsistem.
+                </div>
+              )}
             </div>
           </div>
 
@@ -355,9 +369,9 @@ export default function CEOOperationalCockpitDashboard() {
             <h3 className="text-sm font-bold text-white flex items-center justify-between mb-4">
               <span className="flex items-center gap-2">
                 <Radio className="w-4 h-4 text-emerald-400" />
-                Distributed Event Bus Stream (12 Subsystems)
+                Distributed Event Bus Stream
               </span>
-              <span className="text-xs font-mono text-emerald-400 font-bold">LIVE STREAMING</span>
+              <span className="text-xs font-mono text-emerald-400 font-bold">AUTO-REFRESH 10S</span>
             </h3>
 
             <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
@@ -399,7 +413,7 @@ export default function CEOOperationalCockpitDashboard() {
                   <div className="flex justify-between items-center">
                     <span className="font-bold font-mono text-amber-400">{inc.incidentId}</span>
                     <span className="text-[10px] text-slate-500 font-mono">
-                      Duration: {inc.durationMinutes || 2}m
+                      Duration: {show(inc.durationMinutes, "m")}
                     </span>
                   </div>
                   <div className="font-semibold text-slate-200">{inc.rootCause}</div>

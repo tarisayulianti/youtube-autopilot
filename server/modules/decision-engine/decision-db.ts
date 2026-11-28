@@ -32,17 +32,18 @@ export interface DecisionPredictionRecord {
   candidateId: string;
   predictedAt: string;
   metrics: {
-    expectedViews: { expected: number; minimum: number; maximum: number; confidenceInterval: string };
-    expectedCTR: { expected: number; minimum: number; maximum: number; confidenceInterval: string };
-    expectedRetention: { expected: number; minimum: number; maximum: number; confidenceInterval: string };
-    expectedWatchTime: { expected: number; minimum: number; maximum: number; confidenceInterval: string };
-    expectedRPM: { expected: number; minimum: number; maximum: number; confidenceInterval: string };
-    expectedRevenue: { expected: number; minimum: number; maximum: number; confidenceInterval: string };
-    expectedSubscriberGrowth: { expected: number; minimum: number; maximum: number; confidenceInterval: string };
-    expectedEngagement: { expected: number; minimum: number; maximum: number; confidenceInterval: string };
-    expectedComments: { expected: number; minimum: number; maximum: number; confidenceInterval: string };
-    expectedShares: { expected: number; minimum: number; maximum: number; confidenceInterval: string };
-    expectedImpressionGrowth: { expected: number; minimum: number; maximum: number; confidenceInterval: string };
+    // Field angka boleh null = tidak ada dasar historis (bukan 0, bukan karangan).
+    expectedViews: { expected: number | null; minimum: number | null; maximum: number | null; confidenceInterval: string };
+    expectedCTR: { expected: number | null; minimum: number | null; maximum: number | null; confidenceInterval: string };
+    expectedRetention: { expected: number | null; minimum: number | null; maximum: number | null; confidenceInterval: string };
+    expectedWatchTime: { expected: number | null; minimum: number | null; maximum: number | null; confidenceInterval: string };
+    expectedRPM: { expected: number | null; minimum: number | null; maximum: number | null; confidenceInterval: string };
+    expectedRevenue: { expected: number | null; minimum: number | null; maximum: number | null; confidenceInterval: string };
+    expectedSubscriberGrowth: { expected: number | null; minimum: number | null; maximum: number | null; confidenceInterval: string };
+    expectedEngagement: { expected: number | null; minimum: number | null; maximum: number | null; confidenceInterval: string };
+    expectedComments: { expected: number | null; minimum: number | null; maximum: number | null; confidenceInterval: string };
+    expectedShares: { expected: number | null; minimum: number | null; maximum: number | null; confidenceInterval: string };
+    expectedImpressionGrowth: { expected: number | null; minimum: number | null; maximum: number | null; confidenceInterval: string };
   };
 }
 
@@ -61,18 +62,21 @@ export interface DecisionStrategyRecord {
   selectedThumbnail: {
     winnerConcept: string;
     expectedCTR: number;
-    expectedLift: number;
+    // null = tidak ada dasar data untuk klaim lift.
+    expectedLift: number | null;
     needRegeneration: boolean;
     needABTest: boolean;
   };
   scriptDecision: {
-    hookRating: number;
-    storyFlowRating: number;
+    // null = tidak ada analisis naskah nyata yang mengukur nilai ini.
+    hookRating: number | null;
+    storyFlowRating: number | null;
     retentionRisk: string;
     action: 'ACCEPT' | 'IMPROVE' | 'REGENERATE';
   };
   voiceDecision: {
-    voiceQuality: number;
+    // null = tidak ada analisis audio nyata yang mengukur nilai ini.
+    voiceQuality: number | null;
     action: 'ACCEPT' | 'REGENERATE';
   };
 }

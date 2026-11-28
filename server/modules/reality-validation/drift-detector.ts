@@ -38,40 +38,25 @@ export function detectSystemDrift(): DriftEvent[] {
     db.drift_events.unshift(event);
   };
 
-  // Skip deep analyses if validations list size is too sparse
+  // Skip deep analyses if validations list size is too sparse:
+  // tidak ada drift yang bisa dideteksi tanpa minimal 2 validasi nyata —
+  // JANGAN membuat event drift baseline karangan.
   if (validations.length < 2) {
-    // Generate standard baseline drifts for dynamic display
-    addDrift(
-      'Prediction Drift',
-      'low',
-      'upward',
-      1.2,
-      12,
-      'Prediction accuracy maintains stable variance metrics.'
-    );
-    addDrift(
-      'Twin Drift',
-      'low',
-      'fluctuating',
-      0.8,
-      15,
-      'Digital Twin profile matching shows minor fluctuations (drift velocity: 0.8 pts/run).'
-    );
-    addDrift(
-      'Brain Drift',
-      'low',
-      'upward',
-      0.5,
-      8,
-      'Modular neural validation profiles represent highly congruent pattern survival rates.'
-    );
-  } else {
-    // Analyze active validations to observe real-time drift trend behavior
-    const lastVal = validations[0];
-    const prevVal = validations[1];
+    return driftEvents;
+  }
 
-    const errorDelta = (lastVal.ctrError + lastVal.retentionError + lastVal.watchTimeError) / 3 -
-                       (prevVal.ctrError + prevVal.retentionError + prevVal.watchTimeError) / 3;
+  // Analyze active validations to observe real-time drift trend behavior
+  const lastVal = validations[0];
+  const prevVal = validations[1];
+
+  const lastErrors = [lastVal.ctrError, lastVal.retentionError, lastVal.watchTimeError]
+    .filter((e): e is number => e !== null);
+  const prevErrors = [prevVal.ctrError, prevVal.retentionError, prevVal.watchTimeError]
+    .filter((e): e is number => e !== null);
+
+  if (lastErrors.length > 0 && prevErrors.length > 0) {
+    const errorDelta = (lastErrors.reduce((a, b) => a + b, 0) / lastErrors.length) -
+                       (prevErrors.reduce((a, b) => a + b, 0) / prevErrors.length);
 
     if (errorDelta > 5) {
       // Divergences accelerating
@@ -84,12 +69,16 @@ export function detectSystemDrift(): DriftEvent[] {
         `Prediction accuracy degraded by ${errorDelta.toFixed(2)}% in consecutive audits. Calibration loops initiated.`
       );
     }
+  }
 
-    // Evaluate Twin Drift
-    const twinValCount = validations.filter(v => v.sourceModule === 'Channel Twin').length;
-    if (twinValCount > 1) {
-      const twinVals = validations.filter(v => v.sourceModule === 'Channel Twin');
-      const twinDelta = twinVals[0].validationAccuracy - twinVals[1].validationAccuracy;
+  // Evaluate Twin Drift
+  const twinValCount = validations.filter(v => v.sourceModule === 'Channel Twin').length;
+  if (twinValCount > 1) {
+    const twinVals = validations.filter(v => v.sourceModule === 'Channel Twin');
+    const twinAcc0 = twinVals[0].validationAccuracy;
+    const twinAcc1 = twinVals[1].validationAccuracy;
+    if (twinAcc0 !== null && twinAcc1 !== null) {
+      const twinDelta = twinAcc0 - twinAcc1;
       if (twinDelta < -8) {
         addDrift(
           'Twin Drift',
@@ -101,12 +90,16 @@ export function detectSystemDrift(): DriftEvent[] {
         );
       }
     }
+  }
 
-    // Evaluate Brain pattern retention drift
-    const brainCount = validations.filter(v => v.sourceModule === 'Learning Brain').length;
-    if (brainCount > 1) {
-      const brainVals = validations.filter(v => v.sourceModule === 'Learning Brain');
-      const brainDelta = brainVals[0].validationAccuracy - brainVals[1].validationAccuracy;
+  // Evaluate Brain pattern retention drift
+  const brainCount = validations.filter(v => v.sourceModule === 'Learning Brain').length;
+  if (brainCount > 1) {
+    const brainVals = validations.filter(v => v.sourceModule === 'Learning Brain');
+    const brainAcc0 = brainVals[0].validationAccuracy;
+    const brainAcc1 = brainVals[1].validationAccuracy;
+    if (brainAcc0 !== null && brainAcc1 !== null) {
+      const brainDelta = brainAcc0 - brainAcc1;
       if (brainDelta < -10) {
         addDrift(
           'Brain Drift',

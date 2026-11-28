@@ -84,6 +84,15 @@ router.post('/evaluate', async (req, res) => {
     const result = await evaluateDecisionCandidate(inputPayload);
     setActiveCandidate(null);
 
+    // Data riwayat belum cukup untuk prediksi jujur (model T4) → 503, bukan angka karangan.
+    if (result === null) {
+      return res.status(503).json({
+        success: false,
+        error: 'INSUFFICIENT_DATA',
+        message: 'Belum ada data riwayat video yang cukup untuk membuat prediksi. Sinkronkan channel YouTube atau unggah video terlebih dahulu (minimal 3 video dengan views).'
+      });
+    }
+
     res.json({ success: true, result });
   } catch (err: any) {
     setActiveCandidate(null);
@@ -120,11 +129,19 @@ router.post('/regenerate', async (req, res) => {
     const updatedInput = {
       ...(existingResult.evaluationDetails?.input || {}),
       candidateId,
-      topic: existingResult.evaluationDetails?.topic || 'AI Innovation',
-      trendScore: 90 // Boosted trend score on regeneration
+      topic: existingResult.evaluationDetails?.topic || 'AI Innovation'
     };
 
     const newResult = await evaluateDecisionCandidate(updatedInput);
+
+    // Data riwayat belum cukup untuk prediksi jujur (model T4) → 503.
+    if (newResult === null) {
+      return res.status(503).json({
+        success: false,
+        error: 'INSUFFICIENT_DATA',
+        message: 'Belum ada data riwayat video yang cukup untuk membuat prediksi. Sinkronkan channel YouTube atau unggah video terlebih dahulu (minimal 3 video dengan views).'
+      });
+    }
 
     res.json({
       success: true,

@@ -4,31 +4,36 @@ export interface BusinessHealthTelemetry {
   engineStatus: 'HEALTHY' | 'WARNING' | 'CRITICAL';
   analyticsStatus: 'OPERATIONAL' | 'CALIBRATING';
   forecastStatus: 'CALIBRATED' | 'DEGRADED';
-  financialStatus: 'SOLVENT' | 'DEFICIT';
+  financialStatus: 'SOLVENT' | 'DEFICIT' | 'UNKNOWN';
   recommendationStatus: 'ACTIVE' | 'IDLE';
   databaseStatus: 'CONNECTED' | 'DISCONNECTED';
-  lastAnalysis: string;
+  lastAnalysis: string | null;
   runningJobs: number;
-  averageDurationMs: number;
+  averageDurationMs: number | null;
   version: string;
 }
 
-const startTime = Date.now();
-
+// Telemetri ini hanya status sistem, BUKAN angka bisnis. Sebelumnya berisi
+// klaim karangan: forecastStatus 'CALIBRATED', financialStatus 'SOLVENT',
+// recommendationStatus 'ACTIVE', dan averageDurationMs hardcode 42 —
+// padahal tidak ada analisis/forecast/revenue nyata yang pernah berjalan.
+// Sekarang: status yang tidak bisa dibuktikan dari data nyata dibuat jujur
+// (CALIBRATING / DEGRADED / UNKNOWN / IDLE), lastAnalysis null bila belum
+// pernah ada snapshot, dan averageDurationMs null (tidak ada durasi terukur).
 export function getBusinessHealthTelemetry(): BusinessHealthTelemetry {
   const snapshots = getBusinessSnapshots();
-  const lastAt = snapshots.length > 0 ? snapshots[snapshots.length - 1].snapshotAt : new Date().toISOString();
+  const lastAt = snapshots.length > 0 ? snapshots[snapshots.length - 1].snapshotAt : null;
 
   const telemetry: BusinessHealthTelemetry = {
     engineStatus: 'HEALTHY',
-    analyticsStatus: 'OPERATIONAL',
-    forecastStatus: 'CALIBRATED',
-    financialStatus: 'SOLVENT',
-    recommendationStatus: 'ACTIVE',
+    analyticsStatus: 'CALIBRATING',
+    forecastStatus: 'DEGRADED',
+    financialStatus: 'UNKNOWN',
+    recommendationStatus: 'IDLE',
     databaseStatus: 'CONNECTED',
     lastAnalysis: lastAt,
     runningJobs: 0,
-    averageDurationMs: 42,
+    averageDurationMs: null,
     version: '1.0.0-C5.5'
   };
 

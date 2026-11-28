@@ -40,14 +40,21 @@ export function runStrategyPermutations(
     sourceType: 'Baseline'
   };
   const baselinePrediction = predictScenarioOutcome(baselineScenario);
+  // Tanpa profil twin / data riwayat, simulasi tidak bisa jalan (null, bukan angka karangan).
+  if (baselinePrediction === null) {
+    return [];
+  }
   list.push({ scenario: baselineScenario, prediction: baselinePrediction });
 
   // Add all discrete base variations
   baseAlternativeScenarios.forEach(sc => {
-    list.push({
-      scenario: sc,
-      prediction: predictScenarioOutcome(sc)
-    });
+    const prediction = predictScenarioOutcome(sc);
+    if (prediction !== null) {
+      list.push({
+        scenario: sc,
+        prediction
+      });
+    }
   });
 
   // If we need more entries, permute them
@@ -81,10 +88,13 @@ export function runStrategyPermutations(
 
               // Prevent duplicates
               if (!list.some(item => item.scenario.title === t && item.scenario.thumbnailStyle === th && item.scenario.publishTime === tm)) {
-                list.push({
-                  scenario: permScenario,
-                  prediction: predictScenarioOutcome(permScenario)
-                });
+                const prediction = predictScenarioOutcome(permScenario);
+                if (prediction !== null) {
+                  list.push({
+                    scenario: permScenario,
+                    prediction
+                  });
+                }
               }
             }
           }
@@ -93,8 +103,8 @@ export function runStrategyPermutations(
     }
   }
 
-  // Sort by overall score descending
-  const sorted = list.sort((a,b) => b.prediction.overallScore - a.prediction.overallScore);
+  // Sort by overall score descending (null = tidak terukur, dihitung 0 untuk urutan).
+  const sorted = list.sort((a,b) => (b.prediction.overallScore ?? 0) - (a.prediction.overallScore ?? 0));
   
   // Slice to strict target N limit
   const finalResults = sorted.slice(0, limitN);

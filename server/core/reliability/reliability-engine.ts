@@ -1,6 +1,12 @@
 /**
  * @file reliability-engine.ts
  * @description Orchestrates the various reliability scoring engines to produce a unified reliability profile.
+ *
+ * HONESTY (K4): a sub-score is `null` when its input was never measured
+ * (unknown latency, unknown clock drift, unknown duplicates, no variance
+ * history) instead of a value derived from Math.random(). Freshness is still
+ * computed: it derives from the real last-sync time (never synced -> 0).
+ * Confidence is `null` when any component score is unknown.
  */
 
 import { ConfidenceEngine } from "./confidence-engine";
@@ -11,17 +17,17 @@ import { QualityEngine } from "./quality-engine";
 
 export interface ReliabilityProfile {
   connectorId: string;
-  confidenceScore: number;
+  confidenceScore: number | null;
   freshnessScore: number;
-  latencyScore: number;
-  completenessScore: number;
-  consistencyScore: number;
-  integrityScore: number;
+  latencyScore: number | null;
+  completenessScore: number | null;
+  consistencyScore: number | null;
+  integrityScore: number | null;
   availability: number;
   schemaVersion: string;
-  clockDriftMs: number;
-  duplicateCount: number;
-  missingDataCount: number;
+  clockDriftMs: number | null;
+  duplicateCount: number | null;
+  missingDataCount: number | null;
   lastEvaluatedAt: string;
 }
 
@@ -30,29 +36,43 @@ export class ReliabilityEngine {
     connectorId: string,
     lastSyncTime: string | null,
     syncIntervalMs: number,
-    latencyMs: number,
+    latencyMs: number | null,
     targetLatencyMs: number,
-    missingFields: number,
+    missingFields: number | null,
     totalFields: number,
-    variances: number[],
-    clockDriftMs: number,
-    duplicateCount: number,
+    variances: number[] | null,
+    clockDriftMs: number | null,
+    duplicateCount: number | null,
     schemaMismatch: boolean,
     availability: number
   ): ReliabilityProfile {
     const freshnessScore = FreshnessEngine.calculate(lastSyncTime, syncIntervalMs);
-    const latencyScore = QualityEngine.calculateLatencyScore(latencyMs, targetLatencyMs);
-    const completenessScore = QualityEngine.calculateCompleteness(missingFields, totalFields);
-    const consistencyScore = ConsistencyEngine.calculate(variances);
-    const integrityScore = IntegrityEngine.calculate(clockDriftMs, duplicateCount, schemaMismatch);
+    const latencyScore =
+      latencyMs === null ? null : QualityEngine.calculateLatencyScore(latencyMs, targetLatencyMs);
+    const completenessScore =
+      missingFields === null ? null : QualityEngine.calculateCompleteness(missingFields, totalFields);
+    const consistencyScore =
+      variances === null || variances.length === 0
+        ? null // no variance history: unknown, NOT perfect (was 1.0)
+        : ConsistencyEngine.calculate(variances);
+    const integrityScore =
+      clockDriftMs === null || duplicateCount === null
+        ? null
+        : IntegrityEngine.calculate(clockDriftMs, duplicateCount, schemaMismatch);
 
-    const confidenceScore = ConfidenceEngine.calculate(
-      freshnessScore,
-      latencyScore,
-      completenessScore,
-      consistencyScore,
-      integrityScore
-    );
+    const confidenceScore =
+      latencyScore === null ||
+      completenessScore === null ||
+      consistencyScore === null ||
+      integrityScore === null
+        ? null
+        : ConfidenceEngine.calculate(
+            freshnessScore,
+            latencyScore,
+            completenessScore,
+            consistencyScore,
+            integrityScore
+          );
 
     return {
       connectorId,

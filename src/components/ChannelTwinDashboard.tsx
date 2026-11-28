@@ -23,37 +23,38 @@ import {
 import TwinSimulationDashboard from './TwinSimulationDashboard';
 
 interface CreatorDna {
-  educationalTendency: number;
-  entertainmentTendency: number;
-  technicalDepth: number;
-  storytellingPreference: number;
-  authorityStyle: number;
-  controversyTolerance: number;
-  confidenceScore: number;
+  // null = tidak ada pola perilaku yang mengukur nilai ini.
+  educationalTendency: number | null;
+  entertainmentTendency: number | null;
+  technicalDepth: number | null;
+  storytellingPreference: number | null;
+  authorityStyle: number | null;
+  controversyTolerance: number | null;
+  confidenceScore: number | null;
 }
 
 interface CreatorRiskProfile {
-  riskTier: 'LOW RISK' | 'MEDIUM RISK' | 'HIGH RISK' | string;
-  riskScore: number;
-  titleRiskWeight: number;
-  thumbnailRiskWeight: number;
-  trendChasingWeight: number;
-  acceptanceRiskWeight: number;
-  confidenceScore: number;
+  riskTier: 'LOW RISK' | 'MEDIUM RISK' | 'HIGH RISK' | string | null;
+  riskScore: number | null;
+  titleRiskWeight: number | null;
+  thumbnailRiskWeight: number | null;
+  trendChasingWeight: number | null;
+  acceptanceRiskWeight: number | null;
+  confidenceScore: number | null;
 }
 
 interface CreatorStyle {
-  avgTitleLength: number;
-  numericTitleUsageRatio: number;
-  emotionalWordFrequency: number;
-  curiosityGapFrequency: number;
-  thumbnailTextDensity: number;
-  uploadCadence: string;
+  avgTitleLength: number | null;
+  numericTitleUsageRatio: number | null;
+  emotionalWordFrequency: number | null;
+  curiosityGapFrequency: number | null;
+  thumbnailTextDensity: number | null;
+  uploadCadence: string | null;
 }
 
 interface CreatorPreferences {
   topicPreferences: { topic: string; affinity: number }[];
-  thumbnailStyles: { style: string; affinity: number }[];
+  thumbnailStyles: { style: string; affinity: number | null }[];
   publishTimeAffinityList: { hour: number; affinity: number }[];
 }
 
@@ -74,18 +75,20 @@ interface ChannelTwinPrediction {
   thumbnailStyle: string;
   publishTime: string;
   acceptanceProbability: number;
-  expectedCTR: number;
-  expectedRetention: number;
-  twinConfidence: number;
+  // null = data riwayat belum cukup untuk prediksi ini.
+  expectedCTR: number | null;
+  expectedRetention: number | null;
+  twinConfidence: number | null;
   generatedAt: string;
 }
 
 interface TwinScore {
-  accuracy: number;
-  freshness: number;
-  consistency: number;
-  predictionQuality: number;
-  twinHealthScore: number;
+  // null = tidak ada keputusan/prediksi nyata untuk menghitung skor ini.
+  accuracy: number | null;
+  freshness: number | null;
+  consistency: number | null;
+  predictionQuality: number | null;
+  twinHealthScore: number | null;
   calculatedAt: string;
 }
 
@@ -129,15 +132,25 @@ export default function ChannelTwinDashboard() {
         fetch('/api/brain/decision-history')
       ]);
 
-      if (!profileRes.ok) throw new Error('Unresolved Channel Twin profile response state');
-      if (!scoresRes.ok) throw new Error('Failed to resolve calculation scoring weights');
+      // 503 INSUFFICIENT_DATA = belum ada data twin: bukan error, tampilkan "Belum ada data".
+      const noDataMsg = (await Promise.all([profileRes, scoresRes].map(async (r) => {
+        if (r.status === 503) {
+          const body = await r.clone().json().catch(() => null);
+          return body?.message || null;
+        }
+        return null;
+      }))).find(Boolean) || null;
+
+      if (!profileRes.ok && profileRes.status !== 503) throw new Error('Unresolved Channel Twin profile response state');
+      if (!scoresRes.ok && scoresRes.status !== 503) throw new Error('Failed to resolve calculation scoring weights');
       if (!predictionsRes.ok) throw new Error('Could not download sandbox prediction logs');
       if (!decisionsRes.ok) throw new Error('Could not fetch creator decision logs');
 
-      setProfile(await profileRes.json());
-      setScore(await scoresRes.json());
+      setProfile(profileRes.status === 503 ? null : await profileRes.json());
+      setScore(scoresRes.status === 503 ? null : await scoresRes.json());
       setPredictions(await predictionsRes.json());
       setDecisions(await decisionsRes.json());
+      if (noDataMsg) setErrorMsg(noDataMsg);
     } catch (err: any) {
       console.error(err);
       setErrorMsg(err.message || 'Failure syncing Channel Twin memory systems.');
@@ -158,7 +171,10 @@ export default function ChannelTwinDashboard() {
       const res = await fetch('/api/channel-twin/trigger-rebuild', {
         method: 'POST'
       });
-      if (!res.ok) throw new Error('Recalibration transaction failed');
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => null);
+        throw new Error(errBody?.message || 'Recalibration transaction failed');
+      }
       const data = await res.json();
       setProfile(data.profile);
       setScore(data.score);
@@ -193,7 +209,10 @@ export default function ChannelTwinDashboard() {
         })
       });
 
-      if (!res.ok) throw new Error('Simulation failed inside prediction sandbox');
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => null);
+        throw new Error(errBody?.message || 'Simulation failed inside prediction sandbox');
+      }
       const result = await res.json();
       setLatestPrediction(result);
       // Reload predictions pipeline list
@@ -313,7 +332,7 @@ export default function ChannelTwinDashboard() {
             
             <div className="text-center py-6">
               <div className="text-5xl font-mono font-bold text-white tracking-tight">
-                {score?.twinHealthScore || 89}%
+                {score?.twinHealthScore != null ? `${score.twinHealthScore}%` : "—"}
               </div>
               <div className="text-[11px] font-mono text-emerald-400 mt-2 flex items-center justify-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -325,19 +344,19 @@ export default function ChannelTwinDashboard() {
           <div className="border-t border-white/5 pt-4 space-y-3">
             <div className="flex justify-between items-center text-xs font-mono">
               <span className="text-slate-400">Decision Accuracy</span>
-              <span className="text-slate-200 font-bold">{score?.accuracy || 87.5}%</span>
+              <span className="text-slate-200 font-bold">{score?.accuracy != null ? `${score.accuracy}%` : "—"}</span>
             </div>
             <div className="flex justify-between items-center text-xs font-mono">
               <span className="text-slate-400">Signal Freshness</span>
-              <span className="text-slate-200 font-bold">{score?.freshness || 94.0}%</span>
+              <span className="text-slate-200 font-bold">{score?.freshness != null ? `${score.freshness}%` : "—"}</span>
             </div>
             <div className="flex justify-between items-center text-xs font-mono">
               <span className="text-slate-400">Design Consistency</span>
-              <span className="text-slate-200 font-bold">{score?.consistency || 89.2}%</span>
+              <span className="text-slate-200 font-bold">{score?.consistency != null ? `${score.consistency}%` : "—"}</span>
             </div>
             <div className="flex justify-between items-center text-xs font-mono">
               <span className="text-slate-400">Prediction Quality</span>
-              <span className="text-slate-200 font-bold">{score?.predictionQuality || 85.0}%</span>
+              <span className="text-slate-200 font-bold">{score?.predictionQuality != null ? `${score.predictionQuality}%` : "—"}</span>
             </div>
           </div>
         </div>
@@ -353,7 +372,7 @@ export default function ChannelTwinDashboard() {
               <p className="text-[10px] text-slate-400 font-mono mt-0.5">Underlying behavioral weights continuously gathered across choice memory.</p>
             </div>
             <span className="text-[10px] font-mono bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2 py-0.5 rounded uppercase font-bold">
-              Confidence {Math.round((profile?.creatorDna.confidenceScore || 0.8) * 100)}%
+              Confidence {profile?.creatorDna.confidenceScore != null ? `${Math.round(profile.creatorDna.confidenceScore * 100)}%` : "—"}
             </span>
           </div>
 
@@ -363,10 +382,10 @@ export default function ChannelTwinDashboard() {
               <div className="bg-slate-950/40 border border-white/5 p-4 rounded-xl space-y-1.5">
                 <div className="flex justify-between text-xs font-mono">
                   <span className="text-slate-300">Educational Orientation</span>
-                  <span className="text-indigo-400 font-bold">{(profile.creatorDna.educationalTendency * 100).toFixed(0)}%</span>
+                  <span className="text-indigo-400 font-bold">{profile.creatorDna.educationalTendency != null ? `${(profile.creatorDna.educationalTendency * 100).toFixed(0)}%` : "—"}</span>
                 </div>
                 <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-indigo-500 h-full rounded-full" style={{ width: `${profile.creatorDna.educationalTendency * 100}%` }}></div>
+                  <div className="bg-indigo-500 h-full rounded-full" style={{ width: `${(profile.creatorDna.educationalTendency ?? 0) * 100}%` }}></div>
                 </div>
                 <p className="text-[9px] text-slate-500 font-mono">Prefers technical depth over flash formats.</p>
               </div>
@@ -375,10 +394,10 @@ export default function ChannelTwinDashboard() {
               <div className="bg-slate-950/40 border border-white/5 p-4 rounded-xl space-y-1.5">
                 <div className="flex justify-between text-xs font-mono">
                   <span className="text-slate-300">Technical Explanations</span>
-                  <span className="text-indigo-400 font-bold">{(profile.creatorDna.technicalDepth * 100).toFixed(0)}%</span>
+                  <span className="text-indigo-400 font-bold">{profile.creatorDna.technicalDepth != null ? `${(profile.creatorDna.technicalDepth * 100).toFixed(0)}%` : "—"}</span>
                 </div>
                 <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-indigo-500 h-full rounded-full" style={{ width: `${profile.creatorDna.technicalDepth * 100}%` }}></div>
+                  <div className="bg-indigo-500 h-full rounded-full" style={{ width: `${(profile.creatorDna.technicalDepth ?? 0) * 100}%` }}></div>
                 </div>
                 <p className="text-[9px] text-slate-500 font-mono">Requires exact jargon & code references.</p>
               </div>
@@ -387,10 +406,10 @@ export default function ChannelTwinDashboard() {
               <div className="bg-slate-950/40 border border-white/5 p-4 rounded-xl space-y-1.5">
                 <div className="flex justify-between text-xs font-mono">
                   <span className="text-slate-300">Entertainment Tendency</span>
-                  <span className="text-indigo-400 font-bold">{(profile.creatorDna.entertainmentTendency * 100).toFixed(0)}%</span>
+                  <span className="text-indigo-400 font-bold">{profile.creatorDna.entertainmentTendency != null ? `${(profile.creatorDna.entertainmentTendency * 100).toFixed(0)}%` : "—"}</span>
                 </div>
                 <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-indigo-400 h-full rounded-full" style={{ width: `${profile.creatorDna.entertainmentTendency * 100}%` }}></div>
+                  <div className="bg-indigo-400 h-full rounded-full" style={{ width: `${(profile.creatorDna.entertainmentTendency ?? 0) * 100}%` }}></div>
                 </div>
                 <p className="text-[9px] text-slate-500 font-mono">Amount of casual dynamic humor / pace variations.</p>
               </div>
@@ -399,10 +418,10 @@ export default function ChannelTwinDashboard() {
               <div className="bg-slate-950/40 border border-white/5 p-4 rounded-xl space-y-1.5">
                 <div className="flex justify-between text-xs font-mono">
                   <span className="text-slate-300">Storytelling & Narrative</span>
-                  <span className="text-indigo-400 font-bold">{(profile.creatorDna.storytellingPreference * 100).toFixed(0)}%</span>
+                  <span className="text-indigo-400 font-bold">{profile.creatorDna.storytellingPreference != null ? `${(profile.creatorDna.storytellingPreference * 100).toFixed(0)}%` : "—"}</span>
                 </div>
                 <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-indigo-400 h-full rounded-full" style={{ width: `${profile.creatorDna.storytellingPreference * 100}%` }}></div>
+                  <div className="bg-indigo-400 h-full rounded-full" style={{ width: `${(profile.creatorDna.storytellingPreference ?? 0) * 100}%` }}></div>
                 </div>
                 <p className="text-[9px] text-slate-500 font-mono">Focuses on vulnerability, case problems & story arcs.</p>
               </div>
@@ -428,24 +447,24 @@ export default function ChannelTwinDashboard() {
                       ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' 
                       : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
                   }`}>
-                    {profile.riskProfile.riskTier}
+                    {profile.riskProfile.riskTier ?? "—"}
                   </span>
-                  <div className="text-3xl font-mono font-bold text-white mt-3">{profile.riskProfile.riskScore} / 100</div>
+                  <div className="text-3xl font-mono font-bold text-white mt-3">{profile.riskProfile.riskScore != null ? `${profile.riskProfile.riskScore} / 100` : "—"}</div>
                   <div className="text-[9px] font-mono text-slate-500 mt-1">Cumulative risk score</div>
                 </div>
 
                 <div className="space-y-2 text-[10px] font-mono text-slate-400">
                   <div className="flex justify-between">
                     <span>Title Clickbait risk:</span>
-                    <span className="text-slate-200">{(profile.riskProfile.titleRiskWeight * 100).toFixed(0)}%</span>
+                    <span className="text-slate-200">{profile.riskProfile.titleRiskWeight != null ? `${(profile.riskProfile.titleRiskWeight * 100).toFixed(0)}%` : "—"}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Extreme graphics risk:</span>
-                    <span className="text-slate-200">{(profile.riskProfile.thumbnailRiskWeight * 100).toFixed(0)}%</span>
+                    <span className="text-slate-200">{profile.riskProfile.thumbnailRiskWeight != null ? `${(profile.riskProfile.thumbnailRiskWeight * 100).toFixed(0)}%` : "—"}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Trend chasing risk:</span>
-                    <span className="text-slate-200">{(profile.riskProfile.trendChasingWeight * 100).toFixed(0)}%</span>
+                    <span className="text-slate-200">{profile.riskProfile.trendChasingWeight != null ? `${(profile.riskProfile.trendChasingWeight * 100).toFixed(0)}%` : "—"}</span>
                   </div>
                 </div>
               </div>
@@ -569,18 +588,18 @@ export default function ChannelTwinDashboard() {
 
                     <div className="grid grid-cols-2 gap-3 font-mono">
                       <div className="bg-slate-950/50 p-2.5 rounded-lg text-center border border-white/5">
-                        <div className="text-lg font-bold text-slate-200">{latestPrediction.expectedCTR}%</div>
+                        <div className="text-lg font-bold text-slate-200">{latestPrediction.expectedCTR != null ? `${latestPrediction.expectedCTR}%` : "—"}</div>
                         <div className="text-[8px] text-slate-400">Predicted CTR</div>
                       </div>
                       <div className="bg-slate-950/50 p-2.5 rounded-lg text-center border border-white/5">
-                        <div className="text-lg font-bold text-slate-200">{latestPrediction.expectedRetention}%</div>
+                        <div className="text-lg font-bold text-slate-200">{latestPrediction.expectedRetention != null ? `${latestPrediction.expectedRetention}%` : "—"}</div>
                         <div className="text-[8px] text-slate-400">Predicted Retention</div>
                       </div>
                     </div>
 
                     <div className="flex items-center justify-between text-[10px] font-mono bg-indigo-500/5 p-2 rounded-lg border border-indigo-500/10">
                       <span className="text-slate-400">Twin Prediction Confidence:</span>
-                      <strong className="text-indigo-400">{Math.round(latestPrediction.twinConfidence * 100)}%</strong>
+                      <strong className="text-indigo-400">{latestPrediction.twinConfidence != null ? `${Math.round(latestPrediction.twinConfidence * 100)}%` : "—"}</strong>
                     </div>
 
                   </div>
@@ -614,22 +633,22 @@ export default function ChannelTwinDashboard() {
               <div className="space-y-4">
                 <div className="p-3 bg-slate-950/20 border border-white/5 rounded-xl space-y-1">
                   <div className="text-[10px] leading-relaxed text-slate-500 font-mono">IDEAL TITLE LENGTH</div>
-                  <div className="text-lg font-mono font-bold text-slate-300">{profile.publishingStyle.avgTitleLength} characters</div>
+                  <div className="text-lg font-mono font-bold text-slate-300">{profile.publishingStyle.avgTitleLength != null ? `${profile.publishingStyle.avgTitleLength} characters` : "—"}</div>
                 </div>
 
                 <div className="p-3 bg-slate-950/20 border border-white/5 rounded-xl space-y-1">
                   <div className="text-[10px] leading-relaxed text-slate-500 font-mono">NUMERICAL TITLE RATIO</div>
-                  <div className="text-lg font-mono font-bold text-slate-300">{Math.round(profile.publishingStyle.numericTitleUsageRatio * 100)}% use cases</div>
+                  <div className="text-lg font-mono font-bold text-slate-300">{profile.publishingStyle.numericTitleUsageRatio != null ? `${Math.round(profile.publishingStyle.numericTitleUsageRatio * 100)}% use cases` : "—"}</div>
                 </div>
 
                 <div className="p-3 bg-slate-950/20 border border-white/5 rounded-xl space-y-1">
                   <div className="text-[10px] leading-relaxed text-slate-500 font-mono">EMOTIONAL INTENTION FREQ</div>
-                  <div className="text-lg font-mono font-bold text-slate-300">{Math.round(profile.publishingStyle.emotionalWordFrequency * 100)}% style match</div>
+                  <div className="text-lg font-mono font-bold text-slate-300">{profile.publishingStyle.emotionalWordFrequency != null ? `${Math.round(profile.publishingStyle.emotionalWordFrequency * 100)}% style match` : "—"}</div>
                 </div>
 
                 <div className="p-3 bg-slate-950/20 border border-white/5 rounded-xl space-y-1">
                   <div className="text-[10px] leading-relaxed text-slate-500 font-mono">TYPICAL UPLOAD CADENCE</div>
-                  <div className="text-lg font-mono font-bold text-slate-300">{profile.publishingStyle.uploadCadence}</div>
+                  <div className="text-lg font-mono font-bold text-slate-300">{profile.publishingStyle.uploadCadence ?? "—"}</div>
                 </div>
               </div>
             )}
@@ -732,7 +751,7 @@ export default function ChannelTwinDashboard() {
                       {Math.round(p.acceptanceProbability * 100)}% Pass
                     </div>
                     <div className="text-[9px] font-mono text-slate-500 mt-0.5">
-                      CTR: {p.expectedCTR}% • Ret: {p.expectedRetention}%
+                      CTR: {p.expectedCTR != null ? `${p.expectedCTR}%` : "—"} • Ret: {p.expectedRetention != null ? `${p.expectedRetention}%` : "—"}
                     </div>
                   </div>
                 </div>

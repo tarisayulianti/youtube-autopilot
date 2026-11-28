@@ -4,19 +4,27 @@ import { getCreatorBehaviorPatterns, getCreatorDecisions } from '../learning-bra
 /**
  * CreatorPersonalityEngine
  * Infers core personality dna coefficients from historical workflow data, decisions, and habits.
+ * HANYA dari pola perilaku / keputusan yang benar-benar tercatat. Bila tidak
+ * ada satu pun pola atau keputusan, mengembalikan null (bukan baseline
+ * hardcode 0.85/0.25/0.80/...). Nilai yang tidak bisa diturunkan dari pola
+ * yang ada = null.
  */
-export function inferCreatorPersonality(): CreatorPersonality {
+export function inferCreatorPersonality(): CreatorPersonality | null {
   const behaviorPatterns = getCreatorBehaviorPatterns();
   const decisions = getCreatorDecisions();
 
-  // Establish stable baseline defaults
-  let educationalTendency = 0.85;
-  let entertainmentTendency = 0.25;
-  let technicalDepth = 0.80;
-  let storytellingPreference = 0.50;
-  let authorityStyle = 0.75;
-  let controversyTolerance = 0.30;
-  let confidenceScore = 0.80;
+  // Tidak ada sumber data sama sekali → tidak ada profil (bukan profil karangan).
+  if (behaviorPatterns.length === 0 && decisions.length === 0) {
+    return null;
+  }
+
+  let educationalTendency: number | null = null;
+  let entertainmentTendency: number | null = null;
+  let technicalDepth: number | null = null;
+  let storytellingPreference: number | null = null;
+  let authorityStyle: number | null = null;
+  let controversyTolerance: number | null = null;
+  let confidenceScore: number | null = null;
 
   if (behaviorPatterns.length > 0) {
     const eduPreference = behaviorPatterns.find(p => p.behaviorId === 'beh-edu-preference');
@@ -48,7 +56,9 @@ export function inferCreatorPersonality(): CreatorPersonality {
     const acceptCount = decisions.filter(d => d.creatorChoice === 'Accepted').length;
     const ratio = acceptCount / decisions.length;
     // Highlight alignment of authority selection styles
-    authorityStyle = parseFloat(Math.min(0.95, Math.max(0.40, authorityStyle + (ratio - 0.5) * 0.1)).toFixed(2));
+    if (authorityStyle !== null) {
+      authorityStyle = parseFloat(Math.min(0.95, Math.max(0.40, authorityStyle + (ratio - 0.5) * 0.1)).toFixed(2));
+    }
   }
 
   return {

@@ -27,8 +27,14 @@ export function runCalibrations(val: PredictionValidation): CalibrationHistory[]
     db.calibration_history.unshift(log);
   };
 
-  // Extract average error rate
-  const avgError = (val.ctrError + val.retentionError + val.watchTimeError + val.subscriberError + val.viewsError) / 5;
+  // Extract average error rate — hanya dari error yang terukur.
+  // Tanpa error terukur tidak ada kalibrasi yang bisa dijalankan.
+  const measuredErrors = [val.ctrError, val.retentionError, val.watchTimeError, val.subscriberError, val.viewsError]
+    .filter((e): e is number => e !== null);
+  if (measuredErrors.length === 0 || val.validationAccuracy === null) {
+    return calibrations;
+  }
+  const avgError = measuredErrors.reduce((a, b) => a + b, 0) / measuredErrors.length;
 
   // REWARD SYSTEM (Accuracy >= 90%)
   if (val.validationAccuracy >= 90) {

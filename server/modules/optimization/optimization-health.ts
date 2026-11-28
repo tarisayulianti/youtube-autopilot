@@ -7,10 +7,10 @@ import { optDb, OptimizationMetrics } from "./optimization-db";
 
 export interface OptimizationHealthStatus {
   active: boolean;
-  score: number;
-  globalPlatformScore: number;
+  score: number | null;
+  globalPlatformScore: number | null;
   metrics: OptimizationMetrics;
-  lastProfileTimestamp: string;
+  lastProfileTimestamp: string | null;
 }
 
 export class OptimizationHealth {
@@ -19,7 +19,9 @@ export class OptimizationHealth {
    */
   public static getHealthDiagnostics(): OptimizationHealthStatus {
     const latestProfile = optDb.profiles[optDb.profiles.length - 1];
-    const timestamp = latestProfile ? latestProfile.timestamp : new Date().toISOString();
+    // HONESTY (K4): no profile yet -> null timestamp (was "now", implying a
+    // fresh profile existed). Scores are null until measured.
+    const timestamp = latestProfile ? latestProfile.timestamp : null;
 
     return {
       active: true,

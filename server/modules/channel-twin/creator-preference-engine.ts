@@ -2,10 +2,15 @@ import { CreatorPreferences } from './channel-twin-types.js';
 import { getDB } from '../../db.js';
 import { getCreatorBehaviorPatterns } from '../learning-brain/learning-db.js';
 
-export function inferCreatorPreferences(): CreatorPreferences {
+export function inferCreatorPreferences(): CreatorPreferences | null {
   const db = getDB();
   const videos = db.videos || [];
   const behaviors = getCreatorBehaviorPatterns();
+
+  // Tidak ada video dan tidak ada pola perilaku → tidak ada preferensi (bukan topik karangan).
+  if (videos.length === 0 && behaviors.length === 0) {
+    return null;
+  }
 
   // Aggregate category / tag frequency
   const topicCounts: { [key: string]: number } = {};
@@ -22,26 +27,16 @@ export function inferCreatorPreferences(): CreatorPreferences {
     }
   }
 
-  // Convert to affinity array
+  // Convert to affinity array — hanya dari frekuensi nyata; kosong bila tidak ada data.
   let topicPreferences = Object.entries(topicCounts).map(([topic, count]) => ({
     topic,
     affinity: Math.min(1.0, 0.4 + (count * 0.15))
   }));
+  topicPreferences = topicPreferences.sort((a,b) => b.affinity - a.affinity).slice(0, 5);
 
-  // Ensure default fallback topics if list is thin
-  if (topicPreferences.length === 0) {
-    topicPreferences = [
-      { topic: 'AI Development', affinity: 0.95 },
-      { topic: 'TypeScript Frameworks', affinity: 0.88 },
-      { topic: 'SaaS Databases', affinity: 0.72 }
-    ];
-  } else {
-    // Sort and limit
-    topicPreferences = topicPreferences.sort((a,b) => b.affinity - a.affinity).slice(0, 5);
-  }
-
-  // Deduce Thumbnail Styles Affinity
-  let highlightGlowAffinity = 0.50;
+  // Deduce Thumbnail Styles Affinity — hanya gaya yang punya sumber perilaku
+  // yang mendapat affinity; sisanya null (bukan 0.82/0.75/0.40 karangan).
+  let highlightGlowAffinity: number | null = null;
   const saturationHabit = behaviors.find(b => b.title.toLowerCase().includes('saturated') || b.behaviorId.includes('clickbait'));
   if (saturationHabit) {
     highlightGlowAffinity = parseFloat((saturationHabit.confidenceScore / 100).toFixed(2));
@@ -49,29 +44,35 @@ export function inferCreatorPreferences(): CreatorPreferences {
 
   const thumbnailStyles = [
     { style: 'Neon Outlines / Cyber Glow', affinity: highlightGlowAffinity },
-    { style: 'Clean Editorial Sans', affinity: 0.82 },
-    { style: 'Technical Graph Overlays', affinity: 0.75 },
-    { style: 'Minimalist Photographic', affinity: 0.40 }
+    { style: 'Clean Editorial Sans', affinity: null as number | null },
+    { style: 'Technical Graph Overlays', affinity: null as number | null },
+    { style: 'Minimalist Photographic', affinity: null as number | null }
   ];
 
-  // Deduce Publishing Window hour affinities
-  // Night upload preference (18:00 - 22:00 UTC) gets high score if nocturnal scheduling habit exists
-  const nightUpload = behaviors.find(b => b.behaviorId === 'beh-night-upload');
-  const baseNightWeight = nightUpload ? nightUpload.confidenceScore / 100 : 0.85;
-
-  const publishTimeAffinityList = Array.from({ length: 24 }, (_, hour) => {
-    let affinity = 0.15; // default day affinity
-    if (hour >= 18 && hour <= 22) {
-      affinity = baseNightWeight;
-    } else if (hour >= 11 && hour <= 14) {
-      affinity = 0.65; // mid-day spot
-    }
-    return { hour, affinity: parseFloat(affinity.toFixed(2)) };
-  });
+  // Publishing Window hour affinities — dari distribusi jam publikasi video nyata.
+  // Jam tanpa video = 0; bila tidak ada video sama sekali, seluruh daftar 0.
+  const publishTimeAffinityList = buildPublishTimeAffinity(videos);
 
   return {
     topicPreferences,
     thumbnailStyles,
     publishTimeAffinityList
   };
+}
+
+/** Afinitas jam = proporsi video yang dipublikasikan pada jam itu (UTC); 0 bila tak ada video. */
+function buildPublishTimeAffinity(videos: Array<{ publishedAt?: string }>): { hour: number; affinity: number }[] {
+  const hourCounts = new Array<number>(24).fill(0);
+  let total = 0;
+  for (const v of videos) {
+    if (!v.publishedAt) continue;
+    const t = new Date(v.publishedAt).getTime();
+    if (!Number.isFinite(t)) continue;
+    hourCounts[new Date(t).getUTCHours()]++;
+    total++;
+  }
+  return Array.from({ length: 24 }, (_, hour) => ({
+    hour,
+    affinity: total > 0 ? parseFloat((hourCounts[hour] / total).toFixed(2)) : 0
+  }));
 }

@@ -118,7 +118,7 @@ export default function EnterpriseCollaborationDashboard() {
                 Sprint C7.3 — Enterprise Collaboration & Hierarchy Layer
               </span>
               <span className="px-2.5 py-0.5 text-xs font-mono font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                ORG HEALTH: {health?.overallHealthScore ?? 100}% {health?.status ?? "HEALTHY"}
+                ORG HEALTH: {health?.overallHealthScore != null ? `${health.overallHealthScore}%` : "—"} {health?.status ?? "—"}
               </span>
             </div>
             <h1 className="text-2xl font-black text-white mt-2 flex items-center gap-2">
@@ -150,7 +150,7 @@ export default function EnterpriseCollaborationDashboard() {
             <Building2 className="w-4 h-4 text-purple-400" />
           </div>
           <div className="text-3xl font-extrabold text-white mt-2">
-            {health?.metrics?.departmentsCount ?? 1} / {health?.metrics?.teamsCount ?? 1}
+            {health?.metrics?.departmentsCount ?? "—"} / {health?.metrics?.teamsCount ?? "—"}
           </div>
           <div className="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-800 font-mono">
             <span>Active Organization</span>
@@ -164,11 +164,11 @@ export default function EnterpriseCollaborationDashboard() {
             <FolderKanban className="w-4 h-4 text-cyan-400" />
           </div>
           <div className="text-3xl font-extrabold text-white mt-2">
-            {health?.metrics?.activeProjectsCount ?? 1}
+            {health?.metrics?.activeProjectsCount ?? "—"}
           </div>
           <div className="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-800 font-mono">
             <span>Bound Workspaces</span>
-            <span className="text-cyan-400 font-bold">{health?.metrics?.workspacesBoundCount ?? 1} WS</span>
+            <span className="text-cyan-400 font-bold">{health?.metrics?.workspacesBoundCount ?? "—"} WS</span>
           </div>
         </div>
 
@@ -192,7 +192,7 @@ export default function EnterpriseCollaborationDashboard() {
             <Users className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="text-3xl font-extrabold text-white mt-2">
-            {health?.metrics?.totalMembersCount ?? 3} Members
+            {health?.metrics?.totalMembersCount ?? "—"} Members
           </div>
           <div className="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-800 font-mono">
             <span>Online Presence</span>

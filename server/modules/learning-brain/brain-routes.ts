@@ -117,14 +117,17 @@ router.get('/score', async (req, res) => {
       calculateBrainScore();
       scores = getBrainScores();
     }
-    res.json(scores[0] || {
-      accuracy: 94.2,
-      confidence: 84.5,
-      freshness: 100,
-      drift: 5.8,
-      health: 93.1,
-      calculatedAt: new Date().toISOString()
-    });
+    // K4 — DULU: bila tidak ada skor, kembalikan objek karangan
+    // (accuracy 94.2, confidence 84.5, freshness 100, drift 5.8,
+    // health 93.1). Sekarang: 503 jujur — belum ada data untuk diukur.
+    if (scores.length === 0 || !scores[0]) {
+      return res.status(503).json({
+        success: false,
+        error: 'INSUFFICIENT_DATA',
+        message: 'Belum ada data skor brain: belum ada pola/validasi yang bisa diukur. Jalankan retraining setelah ada data nyata.'
+      });
+    }
+    res.json(scores[0]);
   } catch (err: any) {
     res.status(500).json({ error: err.message || "Failed to retrieve brain scoring metrics" });
   }

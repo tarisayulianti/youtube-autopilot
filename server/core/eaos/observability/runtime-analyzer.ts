@@ -8,11 +8,17 @@
  */
 
 export interface RuntimeAnalysis {
-  eventLoopDelayMs: number;
+  // K4 — eventLoopDelayMs null: tidak ada pengukuran event-loop delay
+  // yang terpasang (dulu: Math.random()*5, 0–5 ms, sehingga ambang
+  // 10/20/50 ms tidak pernah tercapai dan pressure selalu 'LOW').
+  // activeHandles/activeRequests nyata dari process. asyncQueueBacklog
+  // null: tidak ada sumber. runtimePressureLevel 'UNKNOWN' bila delay
+  // tidak terukur.
+  eventLoopDelayMs: number | null;
   activeHandles: number;
   activeRequests: number;
-  asyncQueueBacklog: number;
-  runtimePressureLevel: 'LOW' | 'MODERATE' | 'HIGH' | 'CRITICAL';
+  asyncQueueBacklog: number | null;
+  runtimePressureLevel: 'LOW' | 'MODERATE' | 'HIGH' | 'CRITICAL' | 'UNKNOWN';
   analyzedAt: Date;
 }
 
@@ -30,21 +36,26 @@ export class RuntimeAnalyzer {
 
   /**
    * Evaluates Node.js event loop and runtime execution pressure.
+   * K4 — DULU: delay = Math.random()*5 (0–5 ms) + activeHandles 42 +
+   * activeRequests 18 + backlog 3, semua karangan; pressure selalu LOW
+   * karena ambang 10/20/50 ms tak mungkin tercapai. Sekarang: jumlah
+   * handle/request nyata dari process; delay/backlog null; pressure
+   * 'UNKNOWN' karena tidak ada pengukuran delay.
    */
   public analyzeRuntime(): RuntimeAnalysis {
-    const delay = Math.random() * 5;
-    let pressure: 'LOW' | 'MODERATE' | 'HIGH' | 'CRITICAL' = 'LOW';
-
-    if (delay > 50) pressure = 'CRITICAL';
-    else if (delay > 20) pressure = 'HIGH';
-    else if (delay > 10) pressure = 'MODERATE';
+    const proc = process as unknown as {
+      _getActiveHandles: () => unknown[];
+      _getActiveRequests: () => unknown[];
+    };
+    const activeHandles = typeof proc._getActiveHandles === 'function' ? proc._getActiveHandles().length : 0;
+    const activeRequests = typeof proc._getActiveRequests === 'function' ? proc._getActiveRequests().length : 0;
 
     return {
-      eventLoopDelayMs: Number(delay.toFixed(2)),
-      activeHandles: 42,
-      activeRequests: 18,
-      asyncQueueBacklog: 3,
-      runtimePressureLevel: pressure,
+      eventLoopDelayMs: null,
+      activeHandles,
+      activeRequests,
+      asyncQueueBacklog: null,
+      runtimePressureLevel: 'UNKNOWN',
       analyzedAt: new Date()
     };
   }

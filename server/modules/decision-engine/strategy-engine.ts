@@ -23,35 +23,41 @@ export interface TitleDecision {
   evaluations: Array<{
     title: string;
     score: number;
-    ctrPrediction: number;
-    keywordStrength: number;
+    // CTR median riwayat (model T4) — sama untuk semua judul: tidak ada data
+    // per-judul, jadi tidak ada prediksi CTR per-judul. null bila tak ada data.
+    ctrPrediction: number | null;
+    // null = tidak ada pengukuran kekuatan kata kunci.
+    keywordStrength: number | null;
   }>;
 }
 
 export interface ThumbnailDecision {
   winnerConcept: string;
   expectedCTR: number;
-  expectedLift: number; // %
+  // null = tidak ada data A/B nyata untuk klaim lift.
+  expectedLift: number | null; // %
   needRegeneration: boolean;
   needABTest: boolean;
   reasoning: string;
 }
 
 export interface ScriptDecision {
-  hookRating: number;      // 0-100
-  storyFlowRating: number; // 0-100
+  // null = tidak ada analisis naskah nyata yang mengukur nilai ini.
+  hookRating: number | null;      // 0-100
+  storyFlowRating: number | null; // 0-100
   retentionRisk: 'LOW' | 'MEDIUM' | 'HIGH';
-  lengthMinutes: number;
-  audienceMatchScore: number;
+  lengthMinutes: number | null;
+  audienceMatchScore: number | null;
   action: 'ACCEPT' | 'IMPROVE' | 'REGENERATE';
   reasoning: string;
 }
 
 export interface VoiceDecision {
-  voiceQuality: number; // 0-100
+  // null = tidak ada analisis audio nyata yang mengukur nilai ini.
+  voiceQuality: number | null; // 0-100
   speechSpeed: string; // e.g., "1.05x optimal"
-  emotionRating: number; // 0-100
-  naturalnessScore: number; // 0-100
+  emotionRating: number | null; // 0-100
+  naturalnessScore: number | null; // 0-100
   action: 'ACCEPT' | 'REGENERATE';
   reasoning: string;
 }
@@ -90,7 +96,7 @@ export function determinePublishingStrategy(
   if (overallScore < 45) {
     action = 'Should Reject';
     priority = 'Low';
-  } else if (confScore < 55 || prediction.expectedCTR.expected < 4.5) {
+  } else if (confScore < 55 || (prediction.expectedCTR.expected ?? 0) < 4.5) {
     action = 'Should Regenerate';
     priority = 'Medium';
   } else if (overallScore >= 85) {
@@ -127,12 +133,14 @@ export function determinePublishingStrategy(
     let tScore = 70;
     if (t.includes('2026') || t.includes('Ultimate') || t.includes('Secret')) tScore += 15;
     if (t.length >= 35 && t.length <= 65) tScore += 10;
-    const ctrPred = Number((4.5 + (tScore / 100) * 8.0).toFixed(2));
+    // CTR per judul tidak bisa diprediksi dari data yang ada — pakai CTR
+    // median riwayat (model T4) yang sama untuk semua judul, bukan rumus skor.
+    const ctrPred = prediction.expectedCTR.expected;
     return {
       title: t,
       score: tScore,
       ctrPrediction: ctrPred,
-      keywordStrength: 85
+      keywordStrength: null as number | null
     };
   }).sort((a, b) => b.score - a.score);
 
@@ -149,29 +157,30 @@ export function determinePublishingStrategy(
   const thumbnailDecision: ThumbnailDecision = {
     winnerConcept: thumbnailConcept,
     expectedCTR: prediction.expectedCTR.expected,
-    expectedLift: 18.5,
+    // Tidak ada data A/B nyata → tidak ada klaim lift.
+    expectedLift: null,
     needRegeneration: confScore < 60,
     needABTest: true,
     reasoning: 'Concept exhibits strong contrast ratios and high emotional curiosity gap.'
   };
 
-  // 5. Script Decision
+  // 5. Script Decision — hook/story/audience tidak diukur dari naskah nyata → null.
   const scriptDecision: ScriptDecision = {
-    hookRating: 88,
-    storyFlowRating: 84,
+    hookRating: null,
+    storyFlowRating: null,
     retentionRisk: overallScore >= 70 ? 'LOW' : 'MEDIUM',
     lengthMinutes: prediction.expectedWatchTime.expected,
-    audienceMatchScore: 92,
+    audienceMatchScore: null,
     action: overallScore < 50 ? 'REGENERATE' : (overallScore < 65 ? 'IMPROVE' : 'ACCEPT'),
     reasoning: 'Hook contains clear call-to-action within first 15 seconds.'
   };
 
-  // 6. Voice Decision
+  // 6. Voice Decision — kualitas suara tidak diukur dari audio nyata → null.
   const voiceDecision: VoiceDecision = {
-    voiceQuality: 90,
+    voiceQuality: null,
     speechSpeed: '1.05x optimal',
-    emotionRating: 85,
-    naturalnessScore: 88,
+    emotionRating: null,
+    naturalnessScore: null,
     action: 'ACCEPT',
     reasoning: 'Voice modulation is natural with energetic emphasis on key technical terminology.'
   };

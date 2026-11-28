@@ -10,17 +10,14 @@ export class OptimizationHistory {
    * Applies an optimization, moves it to APPROVED/APPLIED, and registers it to the history ledger
    */
   public static logAppliedOptimization(rec: OptimizationRecommendation): OptimizationHistoryRecord {
-    // Expected vs Actual calculation: simulate actual outcome with slight variation
-    const variation = (Math.random() * 6.0) - 3.0; // +/- 3%
-    const actualGain = Number((rec.expectedGainPercent + variation).toFixed(2));
-    const actualReduction = Math.round(rec.expectedLatencyReductionMs * (1 + (variation / 100)));
-
+    // HONESTY (K4): actual outcomes are unknown until measured after apply.
+    // Previously this fabricated them (expected gain + random +/-3%).
     const record: OptimizationHistoryRecord = {
       id: `opt-hist-${Date.now()}`,
       recommendationId: rec.id,
       solutionApplied: rec.proposedSolution,
-      actualGainPercent: actualGain,
-      actualLatencyReductionMs: actualReduction,
+      actualGainPercent: null,
+      actualLatencyReductionMs: null,
       appliedAt: new Date().toISOString(),
     };
 

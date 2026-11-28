@@ -1,16 +1,24 @@
 import { Router } from 'express';
-import { 
-  getTwinProfiles, 
-  getTwinPreferences, 
-  getTwinScores, 
-  getTwinPredictions, 
-  saveTwinPredictions 
+import {
+  getTwinProfiles,
+  getTwinPreferences,
+  getTwinScores,
+  getTwinPredictions,
+  saveTwinPredictions
 } from './twin-db.js';
 import { synchronizeChannelTwin } from './channel-twin-engine.js';
 import { calculateTwinScores } from './twin-score-engine.js';
 import { ChannelTwinPrediction } from './channel-twin-types.js';
+import { buildHistoricalEstimate } from '../youtube/prediction-model.js';
+import { getDB } from '../../db.js';
 
 const router = Router();
+
+const INSUFFICIENT_TWIN_DATA = {
+  success: false,
+  error: 'INSUFFICIENT_DATA',
+  message: 'Belum ada data perilaku kreator atau video yang cukup untuk membentuk Channel Twin. Sinkronkan channel YouTube atau catat keputusan kreator terlebih dahulu.'
+};
 
 // Automatically seed and setup on route startup
 async function initTwinOnDemand() {
@@ -26,7 +34,10 @@ router.get('/profile', async (req, res) => {
   try {
     await initTwinOnDemand();
     const profiles = getTwinProfiles();
-    res.json(profiles[0] || null);
+    if (!profiles[0]) {
+      return res.status(503).json(INSUFFICIENT_TWIN_DATA);
+    }
+    res.json(profiles[0]);
   } catch (err: any) {
     res.status(500).json({ error: err.message || "Failed to retrieve twin profile" });
   }
@@ -37,6 +48,9 @@ router.get('/preferences', async (req, res) => {
   try {
     await initTwinOnDemand();
     const profiles = getTwinProfiles();
+    if (!profiles[0]) {
+      return res.status(503).json(INSUFFICIENT_TWIN_DATA);
+    }
     res.json(profiles[0]?.preferences || null);
   } catch (err: any) {
     res.status(500).json({ error: err.message || "Failed to retrieve twin preferences" });
@@ -48,7 +62,10 @@ router.get('/scores', async (req, res) => {
   try {
     await initTwinOnDemand();
     const scores = getTwinScores();
-    res.json(scores[0] || null);
+    if (!scores[0]) {
+      return res.status(503).json(INSUFFICIENT_TWIN_DATA);
+    }
+    res.json(scores[0]);
   } catch (err: any) {
     res.status(500).json({ error: err.message || "Failed to retrieve twin health metrics" });
   }
@@ -78,7 +95,7 @@ router.post('/predict', async (req, res) => {
     const profiles = getTwinProfiles();
     const profile = profiles[0];
     if (!profile) {
-      throw new Error("Twin profile not found in active space memory");
+      return res.status(503).json(INSUFFICIENT_TWIN_DATA);
     }
 
     // Unpack tendencies for customized predictive heuristics
@@ -95,9 +112,9 @@ router.post('/predict', async (req, res) => {
       acceptScore -= 0.15; // Unfamiliar topics downweighted
     }
 
-    // Check Thumbnail style affinity
+    // Check Thumbnail style affinity (null = tidak ada data afinitas untuk gaya ini).
     const thumbAff = preferences.thumbnailStyles.find(ts => ts.style.toLowerCase() === thumbnailStyle.toLowerCase() || thumbnailStyle.toLowerCase().includes(ts.style.toLowerCase()));
-    if (thumbAff) {
+    if (thumbAff && thumbAff.affinity !== null) {
       acceptScore += (thumbAff.affinity - 0.5) * 0.30;
     }
 
@@ -109,7 +126,7 @@ router.post('/predict', async (req, res) => {
     }
 
     // Title Length conformity adjustments
-    const idealLen = publishingStyle.avgTitleLength;
+    const idealLen = publishingStyle.avgTitleLength ?? 0;
     const lenDiff = Math.abs(title.length - idealLen);
     if (lenDiff < 10) {
       acceptScore += 0.08;
@@ -119,16 +136,18 @@ router.post('/predict', async (req, res) => {
 
     // Numeric usage checks
     const hasNumbers = /\d+/.test(title);
-    if (hasNumbers && publishingStyle.numericTitleUsageRatio > 0.5) {
+    const numericRatio = publishingStyle.numericTitleUsageRatio;
+    if (hasNumbers && numericRatio !== null && numericRatio > 0.5) {
       acceptScore += 0.05;
-    } else if (!hasNumbers && publishingStyle.numericTitleUsageRatio > 0.6) {
+    } else if (!hasNumbers && numericRatio !== null && numericRatio > 0.6) {
       acceptScore -= 0.05;
     }
 
     // Emotional wording (clickbait aversion checker)
     const emotionalWords = ['truth', 'losing', 'burnout', 'cold', 'secret', 'amazing', 'hype', 'fast', 'shocking', 'unbelievable'];
     const hasEmotional = emotionalWords.some(w => title.toLowerCase().includes(w));
-    if (hasEmotional && creatorDna.educationalTendency > 0.8) {
+    const eduTendency = creatorDna.educationalTendency;
+    if (hasEmotional && eduTendency !== null && eduTendency > 0.8) {
       // Creator leans strictly educational, clickbait might cause rejection
       acceptScore -= 0.15;
     }
@@ -136,25 +155,19 @@ router.post('/predict', async (req, res) => {
     // Bound output probability
     const acceptanceProbability = parseFloat(Math.min(0.98, Math.max(0.02, acceptScore)).toFixed(2));
 
-    // B. CTR prediction calibrated to base CTR
-    let expectedCTR = 6.8; // default baseline channel ctr
-    if (topAff) {
-      expectedCTR += (topAff.affinity - 0.5) * 3.5;
-    }
-    if (lenDiff < 15) {
-      expectedCTR += 0.8;
-    }
-    expectedCTR = parseFloat(Math.min(15.0, Math.max(1.5, expectedCTR)).toFixed(1));
+    // B. CTR prediction dari median riwayat channel (model T4); null bila data belum cukup.
+    // C. Retention: tidak ada prediksi retensi historis untuk kandidat → null.
+    const db = getDB() as any;
+    const estimate = buildHistoricalEstimate((db?.videos || []) as Parameters<typeof buildHistoricalEstimate>[0], '');
+    const expectedCTR = estimate.insufficientData === true
+      ? null
+      : parseFloat(Math.min(15.0, Math.max(1.5, estimate.predictedCtr)).toFixed(1));
+    const expectedRetention: number | null = null;
 
-    // C. Retention prediction based on educational tendency & narrative choices
-    let expectedRetention = 58.0; // base retention
-    if (creatorDna.technicalDepth > 0.75 && topic.toLowerCase().includes('tech')) {
-      expectedRetention += (creatorDna.technicalDepth - 0.5) * 15;
-    }
-    expectedRetention = parseFloat(Math.min(85.0, Math.max(25.0, expectedRetention)).toFixed(1));
-
-    // D. Model Confidence
-    const twinConfidence = parseFloat(((creatorDna.confidenceScore + riskProfile.confidenceScore) / 2).toFixed(2));
+    // D. Model Confidence — null bila salah satu confidence tidak terukur.
+    const twinConfidence = (creatorDna.confidenceScore !== null && riskProfile.confidenceScore !== null)
+      ? parseFloat(((creatorDna.confidenceScore + riskProfile.confidenceScore) / 2).toFixed(2))
+      : null;
 
     // E. Save to predictions database to keep history
     const predictions = getTwinPredictions();
@@ -192,6 +205,9 @@ router.post('/trigger-rebuild', async (req, res) => {
   try {
     const profile = synchronizeChannelTwin();
     const score = calculateTwinScores();
+    if (!profile) {
+      return res.status(503).json(INSUFFICIENT_TWIN_DATA);
+    }
     res.json({ message: "Engine recalibrated successfully", profile, score });
   } catch (err: any) {
     res.status(500).json({ error: err.message || "Failed to trigger complete recalculation" });
@@ -216,6 +232,14 @@ router.post('/simulation/run', async (req, res) => {
       format,
       permutationLimit || 25
     );
+    // Tanpa profil twin / data riwayat, simulasi tidak bisa jalan → 503, bukan angka karangan.
+    if (result === null) {
+      return res.status(503).json({
+        success: false,
+        error: 'INSUFFICIENT_DATA',
+        message: 'Belum ada data perilaku kreator atau video yang cukup untuk menjalankan simulasi. Sinkronkan channel YouTube terlebih dahulu.'
+      });
+    }
     res.json(result);
   } catch (err: any) {
     res.status(500).json({ error: err.message || "Counterfactual simulation pipeline failed" });

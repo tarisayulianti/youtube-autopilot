@@ -1,27 +1,34 @@
 /**
  * @file reliability-engine.ts
  * @description Compute platform reliability metrics (Availability, Success Rate, MTTR, MTBF, Queue/Upload/Render %).
+ *
+ * HONESTY (K4): no uptime / success / MTTR / MTBF tracking exists anywhere in the
+ * codebase, so every measured value is `null` (unknown) instead of the previously
+ * hardcoded constants (availability 99.98%, MTTR 1.4m, MTBF 720h, subsystem
+ * success 99.5–100%, SLA "COMPLIANT"). `targetUptimePercentage` is kept: it is a
+ * configured SLA target, not a measurement. To make these real, record uptime
+ * windows and success/failure counts and compute from them.
  */
 
 export interface ReliabilityMetrics {
   timestamp: string;
-  availabilityPercentage: number;
-  overallSuccessRatePercentage: number;
-  failureRatePercentage: number;
-  retryRatePercentage: number;
-  mttrMinutes: number;
-  mtbfHours: number;
+  availabilityPercentage: number | null;
+  overallSuccessRatePercentage: number | null;
+  failureRatePercentage: number | null;
+  retryRatePercentage: number | null;
+  mttrMinutes: number | null;
+  mtbfHours: number | null;
   subsystemSuccessRates: {
-    queueSuccessPercentage: number;
-    uploadSuccessPercentage: number;
-    renderSuccessPercentage: number;
-    aiGenerationSuccessPercentage: number;
-    oauthRefreshSuccessPercentage: number;
+    queueSuccessPercentage: number | null;
+    uploadSuccessPercentage: number | null;
+    renderSuccessPercentage: number | null;
+    aiGenerationSuccessPercentage: number | null;
+    oauthRefreshSuccessPercentage: number | null;
   };
   slaCompliance: {
     targetUptimePercentage: number;
-    actualUptimePercentage: number;
-    status: "COMPLIANT" | "WARNING" | "BREACHED";
+    actualUptimePercentage: number | null;
+    status: "COMPLIANT" | "WARNING" | "BREACHED" | null;
   };
 }
 
@@ -40,23 +47,23 @@ class ReliabilityMetricsEngine {
   public getMetrics(): ReliabilityMetrics {
     return {
       timestamp: new Date().toISOString(),
-      availabilityPercentage: 99.98,
-      overallSuccessRatePercentage: 99.7,
-      failureRatePercentage: 0.3,
-      retryRatePercentage: 1.2,
-      mttrMinutes: 1.4,
-      mtbfHours: 720.0,
+      availabilityPercentage: null,
+      overallSuccessRatePercentage: null,
+      failureRatePercentage: null,
+      retryRatePercentage: null,
+      mttrMinutes: null,
+      mtbfHours: null,
       subsystemSuccessRates: {
-        queueSuccessPercentage: 100.0,
-        uploadSuccessPercentage: 99.8,
-        renderSuccessPercentage: 100.0,
-        aiGenerationSuccessPercentage: 99.5,
-        oauthRefreshSuccessPercentage: 100.0
+        queueSuccessPercentage: null,
+        uploadSuccessPercentage: null,
+        renderSuccessPercentage: null,
+        aiGenerationSuccessPercentage: null,
+        oauthRefreshSuccessPercentage: null
       },
       slaCompliance: {
         targetUptimePercentage: 99.9,
-        actualUptimePercentage: 99.98,
-        status: "COMPLIANT"
+        actualUptimePercentage: null,
+        status: null
       }
     };
   }

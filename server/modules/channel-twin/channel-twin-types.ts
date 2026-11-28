@@ -1,37 +1,40 @@
 export interface CreatorPersonality {
-  educationalTendency: number; // 0.0 to 1.0
-  entertainmentTendency: number; // 0.0 to 1.0
-  technicalDepth: number; // 0.0 to 1.0
-  storytellingPreference: number; // 0.0 to 1.0
-  authorityStyle: number; // 0.0 to 1.0
-  controversyTolerance: number; // 0.0 to 1.0
-  confidenceScore: number; // 0.0 to 1.0
+  // null = tidak ada pola perilaku kreator yang mengukur nilai ini.
+  educationalTendency: number | null; // 0.0 to 1.0
+  entertainmentTendency: number | null; // 0.0 to 1.0
+  technicalDepth: number | null; // 0.0 to 1.0
+  storytellingPreference: number | null; // 0.0 to 1.0
+  authorityStyle: number | null; // 0.0 to 1.0
+  controversyTolerance: number | null; // 0.0 to 1.0
+  confidenceScore: number | null; // 0.0 to 1.0
 }
 
 export type RiskTier = 'LOW RISK' | 'MEDIUM RISK' | 'HIGH RISK';
 
 export interface CreatorRiskProfile {
-  riskTier: RiskTier;
-  riskScore: number; // 0 to 100
-  titleRiskWeight: number;
-  thumbnailRiskWeight: number;
-  trendChasingWeight: number;
-  acceptanceRiskWeight: number;
-  confidenceScore: number;
+  // null = tidak ada data perilaku/keputusan untuk menilai risiko.
+  riskTier: RiskTier | null;
+  riskScore: number | null; // 0 to 100
+  titleRiskWeight: number | null;
+  thumbnailRiskWeight: number | null;
+  trendChasingWeight: number | null;
+  acceptanceRiskWeight: number | null;
+  confidenceScore: number | null;
 }
 
 export interface CreatorStyle {
-  avgTitleLength: number;
-  numericTitleUsageRatio: number;
-  emotionalWordFrequency: number;
-  curiosityGapFrequency: number;
-  thumbnailTextDensity: number; // 0.0 to 1.0
-  uploadCadence: string; // e.g., "Weekly", "Bi-weekly", "Daily"
+  // null = tidak ada video / tidak ada sumber data untuk nilai ini.
+  avgTitleLength: number | null;
+  numericTitleUsageRatio: number | null;
+  emotionalWordFrequency: number | null;
+  curiosityGapFrequency: number | null;
+  thumbnailTextDensity: number | null; // 0.0 to 1.0
+  uploadCadence: string | null; // e.g., "Weekly", "Bi-weekly", "Daily"
 }
 
 export interface CreatorPreferences {
   topicPreferences: { topic: string; affinity: number }[];
-  thumbnailStyles: { style: string; affinity: number }[];
+  thumbnailStyles: { style: string; affinity: number | null }[];
   publishTimeAffinityList: { hour: number; affinity: number }[];
 }
 
@@ -52,18 +55,20 @@ export interface ChannelTwinPrediction {
   thumbnailStyle: string;
   publishTime: string; // "19:00", "08:00", etc.
   acceptanceProbability: number; // 0.0 to 1.0
-  expectedCTR: number; // 0 - 100
-  expectedRetention: number; // 0 - 100
-  twinConfidence: number; // 0.0 to 1.0
+  // CTR/retensi dari median riwayat (model T4); null bila data riwayat belum cukup.
+  expectedCTR: number | null; // 0 - 100
+  expectedRetention: number | null; // 0 - 100
+  twinConfidence: number | null; // 0.0 to 1.0
   generatedAt: string;
 }
 
 export interface TwinScore {
-  accuracy: number; // 0 - 100
-  freshness: number; // 0 - 100
-  consistency: number; // 0 - 100
-  predictionQuality: number; // 0 - 100
-  twinHealthScore: number; // 0 - 100
+  // null = tidak ada keputusan/prediksi nyata untuk menghitung skor ini.
+  accuracy: number | null; // 0 - 100
+  freshness: number | null; // 0 - 100
+  consistency: number | null; // 0 - 100 (null: tidak ada sumber data konsistensi)
+  predictionQuality: number | null; // 0 - 100
+  twinHealthScore: number | null; // 0 - 100
   calculatedAt: string;
 }
 

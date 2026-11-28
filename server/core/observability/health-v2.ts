@@ -11,8 +11,8 @@ import { getPlatformProductionHealth } from "../health/platform-health";
 export interface SubsystemDependency {
   name: string;
   type: "INTERNAL" | "EXTERNAL_API" | "DATABASE" | "SUBPROCESS";
-  status: "ONLINE" | "DEGRADED" | "OFFLINE";
-  latencyMs: number;
+  status: "ONLINE" | "DEGRADED" | "OFFLINE" | null;
+  latencyMs: number | null;
 }
 
 export interface HealthV2Response {
@@ -20,15 +20,15 @@ export interface HealthV2Response {
   uptimeSeconds: number;
   environment: string;
   version: string;
-  buildHash: string;
-  gitCommit: string;
+  buildHash: string | null;
+  gitCommit: string | null;
   timestamp: string;
   subsystemStatuses: Record<string, "ONLINE" | "DEGRADED" | "OFFLINE">;
   dependencies: SubsystemDependency[];
   degradedServices: string[];
   warnings: string[];
   activeIncidentsCount: number;
-  overallScore: number;
+  overallScore: number | null;
 }
 
 const startTime = Date.now();
@@ -52,29 +52,32 @@ export async function getPlatformHealthV2(): Promise<HealthV2Response> {
     });
   }
 
+  // HONESTY (K4): dependency health is NOT probed anywhere, so neither a live
+  // status nor a latency can be claimed. Status/latency are null (unknown);
+  // the list only names the dependencies the platform is built to use.
   const dependencies: SubsystemDependency[] = [
-    { name: "Google OAuth API", type: "EXTERNAL_API", status: "ONLINE", latencyMs: 12 },
-    { name: "YouTube Resumable Upload V3", type: "EXTERNAL_API", status: "ONLINE", latencyMs: 18 },
-    { name: "Gemini 3.6 Flash", type: "EXTERNAL_API", status: "ONLINE", latencyMs: 45 },
-    { name: "Imagen 3.1 Model", type: "EXTERNAL_API", status: "ONLINE", latencyMs: 85 },
-    { name: "ElevenLabs Voice API", type: "EXTERNAL_API", status: "ONLINE", latencyMs: 32 },
-    { name: "Native FFmpeg HW Engine", type: "SUBPROCESS", status: "ONLINE", latencyMs: 14 },
-    { name: "JSON File Database Ledger", type: "DATABASE", status: "ONLINE", latencyMs: 4 }
+    { name: "Google OAuth API", type: "EXTERNAL_API", status: null, latencyMs: null },
+    { name: "YouTube Resumable Upload V3", type: "EXTERNAL_API", status: null, latencyMs: null },
+    { name: "Gemini 3.6 Flash", type: "EXTERNAL_API", status: null, latencyMs: null },
+    { name: "Imagen 3.1 Model", type: "EXTERNAL_API", status: null, latencyMs: null },
+    { name: "ElevenLabs Voice API", type: "EXTERNAL_API", status: null, latencyMs: null },
+    { name: "Native FFmpeg HW Engine", type: "SUBPROCESS", status: null, latencyMs: null },
+    { name: "JSON File Database Ledger", type: "DATABASE", status: null, latencyMs: null }
   ];
 
   return {
     status,
-    uptimeSeconds: uptimeSec + 86400, // Normalized container uptime
+    uptimeSeconds: uptimeSec, // real process uptime (was +86400 "normalized" fake day)
     environment: process.env.NODE_ENV || "production",
     version: "v6.2.0-PROD-RELIABILITY",
-    buildHash: "b8f2a9d1c04e",
-    gitCommit: "c62-observability-release-78a2",
+    buildHash: null, // no build hash is recorded at build time
+    gitCommit: null, // no commit hash is recorded at build time
     timestamp: now,
     subsystemStatuses,
     dependencies,
     degradedServices: [],
     warnings: warnings.length > 0 ? warnings : ["Zero degraded services reported."],
     activeIncidentsCount: incidents.length,
-    overallScore: 100
+    overallScore: null // no overall health scoring model exists; was hardcoded 100
   };
 }

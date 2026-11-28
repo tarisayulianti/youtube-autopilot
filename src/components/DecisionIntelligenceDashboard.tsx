@@ -122,6 +122,10 @@ export default function DecisionIntelligenceDashboard() {
           setActionMsg({ text: `Successfully evaluated candidate for "${evalTopic}"! Score: ${data.result.overallScore}/100`, type: 'success' });
           fetchDecisionData();
         }
+      } else {
+        // 503 INSUFFICIENT_DATA: data riwayat belum cukup — tampilkan pesan jujur, bukan angka.
+        const errData = await res.json().catch(() => null);
+        setActionMsg({ text: errData?.message || 'Belum ada data riwayat video yang cukup untuk membuat prediksi.', type: 'error' });
       }
     } catch (err: any) {
       setActionMsg({ text: `Evaluation failed: ${err.message}`, type: 'error' });
@@ -226,22 +230,22 @@ export default function DecisionIntelligenceDashboard() {
 
         <div className="bg-slate-900/60 border border-slate-800 p-3.5 rounded-xl">
           <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Avg Decision Latency</span>
-          <span className="text-sm font-extrabold text-emerald-400 mt-1 font-mono">{decisionHealth?.averageDecisionTimeMs || 145} ms</span>
+          <span className="text-sm font-extrabold text-emerald-400 mt-1 font-mono">{decisionHealth?.averageDecisionTimeMs != null ? `${decisionHealth.averageDecisionTimeMs} ms` : "—"}</span>
         </div>
 
         <div className="bg-slate-900/60 border border-slate-800 p-3.5 rounded-xl">
           <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Avg Confidence</span>
-          <span className="text-sm font-extrabold text-emerald-400 mt-1 font-mono">{decisionHealth?.averageConfidence || 84.5}%</span>
+          <span className="text-sm font-extrabold text-emerald-400 mt-1 font-mono">{decisionHealth?.averageConfidence != null ? `${decisionHealth.averageConfidence}%` : "—"}</span>
         </div>
 
         <div className="bg-slate-900/60 border border-slate-800 p-3.5 rounded-xl">
           <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">ML Prediction Precision</span>
-          <span className="text-sm font-extrabold text-slate-200 mt-1 font-mono">{decisionHealth?.averagePredictionAccuracy || 91.2}%</span>
+          <span className="text-sm font-extrabold text-slate-200 mt-1 font-mono">{decisionHealth?.averagePredictionAccuracy != null ? `${decisionHealth.averagePredictionAccuracy}%` : "—"}</span>
         </div>
 
         <div className="bg-slate-900/60 border border-slate-800 p-3.5 rounded-xl">
           <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Engine Uptime</span>
-          <span className="text-sm font-extrabold text-slate-300 mt-1 font-mono">{decisionHealth?.engineUptimeSec || 120}s</span>
+          <span className="text-sm font-extrabold text-slate-300 mt-1 font-mono">{decisionHealth?.engineUptimeSec != null ? `${decisionHealth.engineUptimeSec}s` : "—"}</span>
         </div>
       </div>
 
@@ -310,10 +314,10 @@ export default function DecisionIntelligenceDashboard() {
                 <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-lg">
                   <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Confidence Rating</span>
                   <div className="text-4xl font-black text-blue-400 mt-2 font-mono">
-                    {activeResult.confidence?.confidenceScore || 85}%
+                    {activeResult.confidence?.confidenceScore != null ? `${activeResult.confidence.confidenceScore}%` : "—"}
                   </div>
                   <p className="text-[11px] text-slate-400 mt-2 truncate">
-                    {activeResult.confidence?.rationale || 'High statistical confidence with tight prediction bounds.'}
+                    {activeResult.confidence?.rationale || "—"}
                   </p>
                 </div>
 
@@ -338,10 +342,10 @@ export default function DecisionIntelligenceDashboard() {
                   <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Optimal Publish Window</span>
                   <div className="text-sm font-bold text-slate-200 mt-2 flex items-center gap-1.5">
                     <Clock className="h-4 w-4 text-emerald-400" />
-                    {activeResult.strategy?.optimalPublishTime ? new Date(activeResult.strategy.optimalPublishTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '18:00 UTC'}
+                    {activeResult.strategy?.optimalPublishTime ? new Date(activeResult.strategy.optimalPublishTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "—"}
                   </div>
                   <p className="text-[10px] text-slate-400 mt-2">
-                    {activeResult.strategy?.bestAudienceWindow || 'Weekdays 17:00 - 21:00 UTC'}
+                    {activeResult.strategy?.bestAudienceWindow || "—"}
                   </p>
                 </div>
               </div>
@@ -349,7 +353,7 @@ export default function DecisionIntelligenceDashboard() {
               {/* PREDICTION CARDS GRID (11 METRICS) */}
               <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 shadow-lg">
                 <h3 className="text-md font-bold text-slate-200 mb-4 flex items-center gap-2">
-                  <LineChart className="h-5 w-5 text-emerald-400" /> Predictive Performance Models & 95% Confidence Intervals
+                  <LineChart className="h-5 w-5 text-emerald-400" /> Predictive Performance Models (Median Riwayat & IQR)
                 </h3>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
@@ -357,10 +361,10 @@ export default function DecisionIntelligenceDashboard() {
                   <div className="p-3 bg-slate-950/60 border border-slate-850 rounded-xl">
                     <span className="text-[10px] text-slate-500 uppercase font-bold block">Expected Views</span>
                     <span className="text-lg font-black text-emerald-400 font-mono block mt-1">
-                      {activeResult.prediction?.expectedViews?.expected?.toLocaleString() || '28,500'}
+                      {activeResult.prediction?.expectedViews?.expected != null ? activeResult.prediction.expectedViews.expected.toLocaleString() : "—"}
                     </span>
                     <span className="text-[9px] text-slate-500 font-mono block mt-0.5">
-                      Range: {activeResult.prediction?.expectedViews?.minimum?.toLocaleString() || '12,000'} - {activeResult.prediction?.expectedViews?.maximum?.toLocaleString() || '55,000'}
+                      Range: {activeResult.prediction?.expectedViews?.minimum != null ? activeResult.prediction.expectedViews.minimum.toLocaleString() : "—"} - {activeResult.prediction?.expectedViews?.maximum != null ? activeResult.prediction.expectedViews.maximum.toLocaleString() : "—"}
                     </span>
                   </div>
 
@@ -368,10 +372,10 @@ export default function DecisionIntelligenceDashboard() {
                   <div className="p-3 bg-slate-950/60 border border-slate-850 rounded-xl">
                     <span className="text-[10px] text-slate-500 uppercase font-bold block">Expected CTR</span>
                     <span className="text-lg font-black text-blue-400 font-mono block mt-1">
-                      {activeResult.prediction?.expectedCTR?.expected || 9.2}%
+                      {activeResult.prediction?.expectedCTR?.expected != null ? `${activeResult.prediction.expectedCTR.expected}%` : "—"}
                     </span>
                     <span className="text-[9px] text-slate-500 font-mono block mt-0.5">
-                      Range: {activeResult.prediction?.expectedCTR?.minimum || 6.5}% - {activeResult.prediction?.expectedCTR?.maximum || 13.5}%
+                      Range: {activeResult.prediction?.expectedCTR?.minimum != null ? `${activeResult.prediction.expectedCTR.minimum}%` : "—"} - {activeResult.prediction?.expectedCTR?.maximum != null ? `${activeResult.prediction.expectedCTR.maximum}%` : "—"}
                     </span>
                   </div>
 
@@ -379,10 +383,10 @@ export default function DecisionIntelligenceDashboard() {
                   <div className="p-3 bg-slate-950/60 border border-slate-850 rounded-xl">
                     <span className="text-[10px] text-slate-500 uppercase font-bold block">Expected Retention</span>
                     <span className="text-lg font-black text-purple-400 font-mono block mt-1">
-                      {activeResult.prediction?.expectedRetention?.expected || 62.5}%
+                      {activeResult.prediction?.expectedRetention?.expected != null ? `${activeResult.prediction.expectedRetention.expected}%` : "—"}
                     </span>
                     <span className="text-[9px] text-slate-500 font-mono block mt-0.5">
-                      Range: {activeResult.prediction?.expectedRetention?.minimum || 48.0}% - {activeResult.prediction?.expectedRetention?.maximum || 78.0}%
+                      Range: {activeResult.prediction?.expectedRetention?.minimum != null ? `${activeResult.prediction.expectedRetention.minimum}%` : "—"} - {activeResult.prediction?.expectedRetention?.maximum != null ? `${activeResult.prediction.expectedRetention.maximum}%` : "—"}
                     </span>
                   </div>
 
@@ -390,10 +394,10 @@ export default function DecisionIntelligenceDashboard() {
                   <div className="p-3 bg-slate-950/60 border border-slate-850 rounded-xl">
                     <span className="text-[10px] text-slate-500 uppercase font-bold block">Expected Revenue</span>
                     <span className="text-lg font-black text-emerald-400 font-mono block mt-1">
-                      ${activeResult.prediction?.expectedRevenue?.expected || 185}
+                      {activeResult.prediction?.expectedRevenue?.expected != null ? `$${activeResult.prediction.expectedRevenue.expected}` : "—"}
                     </span>
                     <span className="text-[9px] text-slate-500 font-mono block mt-0.5">
-                      Range: ${activeResult.prediction?.expectedRevenue?.minimum || 80} - ${activeResult.prediction?.expectedRevenue?.maximum || 360}
+                      Range: {activeResult.prediction?.expectedRevenue?.minimum != null ? `$${activeResult.prediction.expectedRevenue.minimum}` : "—"} - {activeResult.prediction?.expectedRevenue?.maximum != null ? `$${activeResult.prediction.expectedRevenue.maximum}` : "—"}
                     </span>
                   </div>
 
@@ -401,16 +405,16 @@ export default function DecisionIntelligenceDashboard() {
                   <div className="p-3 bg-slate-950/60 border border-slate-850 rounded-xl">
                     <span className="text-[10px] text-slate-500 uppercase font-bold block">Expected RPM</span>
                     <span className="text-lg font-black text-amber-400 font-mono block mt-1">
-                      ${activeResult.prediction?.expectedRPM || 6.50}
+                      {activeResult.prediction?.expectedRPM?.expected != null ? `$${activeResult.prediction.expectedRPM.expected}` : "—"}
                     </span>
-                    <span className="text-[9px] text-slate-500 font-mono block mt-0.5">High Tech Tier</span>
+                    <span className="text-[9px] text-slate-500 font-mono block mt-0.5">Belum ada data</span>
                   </div>
 
                   {/* Watch Time */}
                   <div className="p-3 bg-slate-950/60 border border-slate-850 rounded-xl">
                     <span className="text-[10px] text-slate-500 uppercase font-bold block">Watch Time (Mins)</span>
                     <span className="text-lg font-black text-slate-200 font-mono block mt-1">
-                      {activeResult.prediction?.expectedWatchTime?.expected || 8.5}m
+                      {activeResult.prediction?.expectedWatchTime?.expected != null ? `${activeResult.prediction.expectedWatchTime.expected}m` : "—"}
                     </span>
                     <span className="text-[9px] text-slate-500 font-mono block mt-0.5">Optimal Pace</span>
                   </div>
@@ -419,16 +423,16 @@ export default function DecisionIntelligenceDashboard() {
                   <div className="p-3 bg-slate-950/60 border border-slate-850 rounded-xl">
                     <span className="text-[10px] text-slate-500 uppercase font-bold block">Subscribers Gained</span>
                     <span className="text-lg font-black text-emerald-400 font-mono block mt-1">
-                      +{activeResult.prediction?.expectedSubscriberGrowth?.expected || 420}
+                      {activeResult.prediction?.expectedSubscriberGrowth?.expected != null ? `+${activeResult.prediction.expectedSubscriberGrowth.expected}` : "—"}
                     </span>
-                    <span className="text-[9px] text-slate-500 font-mono block mt-0.5">Conversion: 1.5%</span>
+                    <span className="text-[9px] text-slate-500 font-mono block mt-0.5">Belum ada data</span>
                   </div>
 
                   {/* Engagement */}
                   <div className="p-3 bg-slate-950/60 border border-slate-850 rounded-xl">
                     <span className="text-[10px] text-slate-500 uppercase font-bold block">Engagement Rate</span>
                     <span className="text-lg font-black text-blue-400 font-mono block mt-1">
-                      {activeResult.prediction?.expectedEngagement?.expected || 8.4}%
+                      {activeResult.prediction?.expectedEngagement?.expected != null ? `${activeResult.prediction.expectedEngagement.expected}%` : "—"}
                     </span>
                     <span className="text-[9px] text-slate-500 font-mono block mt-0.5">Likes & Shares</span>
                   </div>
@@ -437,34 +441,34 @@ export default function DecisionIntelligenceDashboard() {
                   <div className="p-3 bg-slate-950/60 border border-slate-850 rounded-xl">
                     <span className="text-[10px] text-slate-500 uppercase font-bold block">Est. Comments</span>
                     <span className="text-lg font-black text-slate-200 font-mono block mt-1">
-                      {activeResult.prediction?.expectedComments?.expected || 145}
+                      {activeResult.prediction?.expectedComments?.expected != null ? activeResult.prediction.expectedComments.expected : "—"}
                     </span>
-                    <span className="text-[9px] text-slate-500 font-mono block mt-0.5">High Discussion</span>
+                    <span className="text-[9px] text-slate-500 font-mono block mt-0.5">Belum ada data</span>
                   </div>
 
                   {/* Shares */}
                   <div className="p-3 bg-slate-950/60 border border-slate-850 rounded-xl">
                     <span className="text-[10px] text-slate-500 uppercase font-bold block">Est. Shares</span>
                     <span className="text-lg font-black text-slate-200 font-mono block mt-1">
-                      {activeResult.prediction?.expectedShares?.expected || 320}
+                      {activeResult.prediction?.expectedShares?.expected != null ? activeResult.prediction.expectedShares.expected : "—"}
                     </span>
-                    <span className="text-[9px] text-slate-500 font-mono block mt-0.5">Viral Multiplier</span>
+                    <span className="text-[9px] text-slate-500 font-mono block mt-0.5">Belum ada data</span>
                   </div>
 
                   {/* Impression Growth */}
                   <div className="p-3 bg-slate-950/60 border border-slate-850 rounded-xl">
                     <span className="text-[10px] text-slate-500 uppercase font-bold block">Impression Velocity</span>
                     <span className="text-lg font-black text-emerald-400 font-mono block mt-1">
-                      +{activeResult.prediction?.expectedImpressionGrowth || 18.5}%
+                      {activeResult.prediction?.expectedImpressionGrowth?.expected != null ? `+${activeResult.prediction.expectedImpressionGrowth.expected}%` : "—"}
                     </span>
-                    <span className="text-[9px] text-slate-500 font-mono block mt-0.5">Algorithmic Push</span>
+                    <span className="text-[9px] text-slate-500 font-mono block mt-0.5">Belum ada data</span>
                   </div>
 
                   {/* Risk Profile */}
                   <div className="p-3 bg-slate-950/60 border border-slate-850 rounded-xl">
                     <span className="text-[10px] text-slate-500 uppercase font-bold block">Risk Assessment</span>
-                    <span className="text-lg font-black text-emerald-400 block mt-1">LOW</span>
-                    <span className="text-[9px] text-slate-500 font-mono block mt-0.5">Safe Brand Align</span>
+                    <span className="text-lg font-black text-emerald-400 block mt-1">—</span>
+                    <span className="text-[9px] text-slate-500 font-mono block mt-0.5">Belum ada data</span>
                   </div>
                 </div>
               </div>
@@ -476,7 +480,7 @@ export default function DecisionIntelligenceDashboard() {
                   <div className="flex justify-between items-center">
                     <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Selected Title</span>
                     <span className="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">
-                      {activeResult.strategy?.titleDecision?.confidence || 90}% Conf
+                      {activeResult.strategy?.titleDecision?.confidence != null ? `${activeResult.strategy.titleDecision.confidence}% Conf` : "—"}
                     </span>
                   </div>
                   <h4 className="text-sm font-bold text-slate-100 mt-1">
@@ -492,7 +496,7 @@ export default function DecisionIntelligenceDashboard() {
                   <div className="flex justify-between items-center">
                     <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Selected Thumbnail</span>
                     <span className="text-[10px] text-blue-400 font-bold bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 rounded">
-                      +{activeResult.strategy?.thumbnailDecision?.expectedLift || 18.5}% Lift
+                      {activeResult.strategy?.thumbnailDecision?.expectedLift != null ? `+${activeResult.strategy.thumbnailDecision.expectedLift}% Lift` : "—"}
                     </span>
                   </div>
                   <p className="text-xs font-medium text-slate-300 mt-1 line-clamp-2">
@@ -505,11 +509,11 @@ export default function DecisionIntelligenceDashboard() {
                   <div className="flex justify-between items-center">
                     <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Script Evaluation</span>
                     <span className="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">
-                      Hook: {activeResult.strategy?.scriptDecision?.hookRating || 88}/100
+                      Hook: {activeResult.strategy?.scriptDecision?.hookRating != null ? `${activeResult.strategy.scriptDecision.hookRating}/100` : "—"}
                     </span>
                   </div>
                   <div className="text-xs text-slate-300 mt-1">
-                    Retention Risk: <span className="font-bold text-emerald-400">{activeResult.strategy?.scriptDecision?.retentionRisk || 'LOW'}</span>
+                    Retention Risk: <span className="font-bold text-emerald-400">{activeResult.strategy?.scriptDecision?.retentionRisk || "—"}</span>
                   </div>
                   <p className="text-[11px] text-slate-400">
                     Action: {activeResult.strategy?.scriptDecision?.action || 'ACCEPT'}
@@ -521,11 +525,11 @@ export default function DecisionIntelligenceDashboard() {
                   <div className="flex justify-between items-center">
                     <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Voice Audio</span>
                     <span className="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">
-                      Quality: {activeResult.strategy?.voiceDecision?.voiceQuality || 90}/100
+                      Quality: {activeResult.strategy?.voiceDecision?.voiceQuality != null ? `${activeResult.strategy.voiceDecision.voiceQuality}/100` : "—"}
                     </span>
                   </div>
                   <p className="text-xs text-slate-300 mt-1">
-                    Speech Cadence: {activeResult.strategy?.voiceDecision?.speechSpeed || '1.05x optimal'}
+                    Speech Cadence: {activeResult.strategy?.voiceDecision?.speechSpeed || "—"}
                   </p>
                   <p className="text-[11px] text-slate-400">
                     Action: {activeResult.strategy?.voiceDecision?.action || 'ACCEPT'}
@@ -545,14 +549,14 @@ export default function DecisionIntelligenceDashboard() {
                       <span className="text-[10px] font-bold text-blue-400 uppercase">Title Experiment</span>
                       <p className="text-[11px]">Var A: {activeResult.abTest?.titleAB?.variantA?.value || 'Title A'}</p>
                       <p className="text-[11px]">Var B: {activeResult.abTest?.titleAB?.variantB?.value || 'Title B'}</p>
-                      <span className="text-[10px] text-emerald-400 font-bold block">Predicted Winner: Variant {activeResult.abTest?.titleAB?.winnerPrediction || 'B'}</span>
+                      <span className="text-[10px] text-emerald-400 font-bold block">Predicted Winner: {activeResult.abTest?.titleAB?.winnerPrediction != null ? `Variant ${activeResult.abTest.titleAB.winnerPrediction}` : "Belum ada data"}</span>
                     </div>
 
                     <div className="p-3 bg-slate-950/60 border border-slate-850 rounded-xl space-y-1">
                       <span className="text-[10px] font-bold text-purple-400 uppercase">Thumbnail Experiment</span>
                       <p className="text-[11px]">Var A: High Contrast Typography</p>
                       <p className="text-[11px]">Var B: Neural Network Graphic</p>
-                      <span className="text-[10px] text-emerald-400 font-bold block">Predicted Lift: +20.4% CTR</span>
+                      <span className="text-[10px] text-emerald-400 font-bold block">Predicted Lift: Belum ada data</span>
                     </div>
                   </div>
                 </div>
@@ -661,9 +665,9 @@ export default function DecisionIntelligenceDashboard() {
                               </span>
                             </td>
                             <td className="py-3 px-4 font-semibold text-slate-300">{c.action}</td>
-                            <td className="py-3 px-4 text-right font-mono text-slate-200">{c.expectedViews?.toLocaleString()}</td>
-                            <td className="py-3 px-4 text-right font-mono text-blue-400">{c.expectedCTR}%</td>
-                            <td className="py-3 px-4 text-right font-mono text-emerald-400">${c.expectedRevenue}</td>
+                            <td className="py-3 px-4 text-right font-mono text-slate-200">{c.expectedViews != null ? c.expectedViews.toLocaleString() : "—"}</td>
+                            <td className="py-3 px-4 text-right font-mono text-blue-400">{c.expectedCTR != null ? `${c.expectedCTR}%` : "—"}</td>
+                            <td className="py-3 px-4 text-right font-mono text-emerald-400">{c.expectedRevenue != null ? `$${c.expectedRevenue}` : "—"}</td>
                           </tr>
                         ))
                       ) : (

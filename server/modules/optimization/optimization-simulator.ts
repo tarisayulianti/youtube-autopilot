@@ -7,48 +7,38 @@ import { OptimizationRecommendation } from "./optimization-db";
 
 export interface SimulationResult {
   recommendationId: string;
-  expectedGainPercent: number;
-  expectedRiskScore: number;
-  expectedCostUsd: number;
-  expectedLatencyReductionMs: number;
-  expectedThroughputIncreasePercent: number;
-  confidenceScore: number;
+  expectedGainPercent: number | null;
+  expectedRiskScore: number | null;
+  expectedCostUsd: number | null;
+  expectedLatencyReductionMs: number | null;
+  expectedThroughputIncreasePercent: number | null;
+  confidenceScore: number | null;
   approved: boolean;
 }
 
 export class OptimizationSimulator {
-  private static CONFIDENCE_THRESHOLD_PERCENT = 80;
-
   /**
-   * Performs an exhaustive tournament simulation on a proposal
+   * Performs an exhaustive tournament simulation on a proposal.
+   *
+   * HONESTY (K4): there is NO simulation model behind this — previously the
+   * outputs were derived from string lengths (confidence 82 + seed%17,
+   * risk/cost from seed, throughput = expected gain x1.1), so the
+   * "simulation" always approved (confidence always >= 80) and the engine
+   * applied recommendations on that basis. Until a real model exists this
+   * returns unknown values and approved=false, so nothing is applied on
+   * fabricated confidence. The feature (simulate/apply flow) is kept; only
+   * the invented numbers are gone.
    */
   public static simulateRecommendation(rec: OptimizationRecommendation): SimulationResult {
-    // Generate simulated expectations based on recommendation parameters
-    const seed = rec.id.length + rec.proposedSolution.length;
-    
-    // Success confidence formula
-    const confidence = Math.min(82 + (seed % 17), 99);
-    const risk = Math.max(5 + (seed % 26), 1);
-    const cost = Number((0.05 + (seed % 12) * 0.02).toFixed(3));
-    
-    const latencyReduction = rec.expectedLatencyReductionMs > 0 
-      ? rec.expectedLatencyReductionMs 
-      : (seed % 5) * 80 + 100;
-
-    const throughputIncrease = Number((rec.expectedGainPercent * 1.1).toFixed(1));
-
-    // Decision gating: Only approve when simulated confidence exceeds threshold
-    const approved = confidence >= this.CONFIDENCE_THRESHOLD_PERCENT;
-
     return {
       recommendationId: rec.id,
       expectedGainPercent: rec.expectedGainPercent,
-      expectedRiskScore: risk,
-      expectedCostUsd: cost,
-      expectedLatencyReductionMs: latencyReduction,
-      expectedThroughputIncreasePercent: throughputIncrease,
-      confidenceScore: confidence,
-      approved,
+      expectedRiskScore: null,
+      expectedCostUsd: null,
+      expectedLatencyReductionMs: rec.expectedLatencyReductionMs,
+      expectedThroughputIncreasePercent: null,
+      confidenceScore: null,
+      approved: false,
     };
   }
 }

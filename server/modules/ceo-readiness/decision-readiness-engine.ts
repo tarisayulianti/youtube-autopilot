@@ -61,7 +61,10 @@ export function executeCeoReadinessAudit(forceFresh: boolean = false): CEOReadin
     brainHealth: healthAudit.score,
     dataQuality: dataAudit.score,
     reliability: reliabilityAudit.score,
-    executionReadiness: execAudit.score
+    // K4 — executionReadiness opsional: bila audit eksekusi null (belum
+    // ada data eksekusi), kategori ini tidak dihitung (skor keseluruhan
+    // memakai bobot 8 kategori, lihat calculateOverallReadinessScore).
+    ...(execAudit ? { executionReadiness: execAudit.score } : {}),
   };
 
   const overallScore = calculateOverallReadinessScore(metrics);

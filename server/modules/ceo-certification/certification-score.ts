@@ -50,12 +50,15 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
 
   // Category I: Reality Validation (Module 23 Patch G Validation Layer)
   const realityIndex = metrics.realityValidation;
-  const predictionAccuracy = latestRealityReport ? latestRealityReport.realityAccuracyScore : 91;
+  // K4 — DULU: fallback 91 bila tidak ada laporan reality. Sekarang null.
+  const predictionAccuracy: number | null = latestRealityReport ? latestRealityReport.realityAccuracyScore : null;
   const hasHighDrift = realityDb.drift_events.some(d => d.driftSeverity === 'high');
   const hasMediumDrift = realityDb.drift_events.some(d => d.driftSeverity === 'medium');
 
   checkThreshold('Category I', 'Reality Validation Index', realityIndex, 90, `Reality index of (${realityIndex.toFixed(1)}) fell below autonomic autopilot target threshold (90)`);
-  checkThreshold('Category I', 'Prediction Accuracy Threshold', predictionAccuracy, 90, `Closed-loop validation accuracy average (${predictionAccuracy.toFixed(1)}) is lower than safety guidelines (90%)`);
+  if (predictionAccuracy !== null) {
+    checkThreshold('Category I', 'Prediction Accuracy Threshold', predictionAccuracy, 90, `Closed-loop validation accuracy average (${predictionAccuracy.toFixed(1)}) is lower than safety guidelines (90%)`);
+  }
   
   if (hasHighDrift) {
     failures.push({
@@ -70,8 +73,8 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
   }
 
   // Category J: Causal Intelligence Validation (Module 24)
-  let causalConf = 94.1;
-  let causalSuccess = 95.5;
+  let causalConf: number | null = null;
+  let causalSuccess: number | null = null;
   let causalDriftSeverity = "None";
   try {
     const causalDb = getCausalDB();
@@ -89,7 +92,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
   // - causal confidence < 90
   // - validation success < 90%
   // - drift severity = High
-  if (causalConf < 90) {
+  if (causalConf !== null && causalConf < 90) {
     failures.push({
       id: `fail-category-j-confidence-${Date.now()}`,
       category: 'Category J',
@@ -101,7 +104,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
     });
   }
 
-  if (causalSuccess < 90) {
+  if (causalSuccess !== null && causalSuccess < 90) {
     failures.push({
       id: `fail-category-j-success-${Date.now()}`,
       category: 'Category J',
@@ -126,9 +129,9 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
   }
 
   // Category K: Autonomous Strategic Planning (Module 25)
-  let roadmapConfidence = 94.2;
-  let strategySuccess = 93.5;
-  let replanningReliability = 96.8;
+  let roadmapConfidence: number | null = null;
+  let strategySuccess: number | null = null;
+  let replanningReliability: number | null = null;
   try {
     const plannerDb = getPlannerDB();
     const latestPlannerScore = plannerDb.planner_scores[0];
@@ -145,7 +148,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
   // - roadmap confidence < 90
   // - strategy success < 90%
   // - replanning reliability < 90%
-  if (roadmapConfidence < 90) {
+  if (roadmapConfidence !== null && roadmapConfidence < 90) {
     failures.push({
       id: `fail-category-k-roadmap-confidence-${Date.now()}`,
       category: 'Category K',
@@ -157,7 +160,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
     });
   }
 
-  if (strategySuccess < 90) {
+  if (strategySuccess !== null && strategySuccess < 90) {
     failures.push({
       id: `fail-category-k-strategy-success-${Date.now()}`,
       category: 'Category K',
@@ -169,7 +172,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
     });
   }
 
-  if (replanningReliability < 90) {
+  if (replanningReliability !== null && replanningReliability < 90) {
     failures.push({
       id: `fail-category-k-replanning-reliability-${Date.now()}`,
       category: 'Category K',
@@ -182,10 +185,10 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
   }
 
   // Category L: Executive Governance (Module 26)
-  let govScore = 94.5;
-  let confResolutionAcc = 98.4;
-  let execReliability = 96.2;
-  let execDecisionAcc = 95.1;
+  let govScore: number | null = null;
+  let confResolutionAcc: number | null = null;
+  let execReliability: number | null = null;
+  let execDecisionAcc: number | null = null;
   try {
     const execDb = getExecutiveDB();
     const scores = calculateExecutiveScores(execDb);
@@ -197,7 +200,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
     console.warn("Failed to read executive score for certification check.", err);
   }
 
-  if (govScore < 90) {
+  if (govScore !== null && govScore < 90) {
     failures.push({
       id: `fail-category-l-gov-score-${Date.now()}`,
       category: 'Category L',
@@ -209,7 +212,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
     });
   }
 
-  if (confResolutionAcc < 90) {
+  if (confResolutionAcc !== null && confResolutionAcc < 90) {
     failures.push({
       id: `fail-category-l-conf-resolution-${Date.now()}`,
       category: 'Category L',
@@ -221,7 +224,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
     });
   }
 
-  if (execReliability < 90) {
+  if (execReliability !== null && execReliability < 90) {
     failures.push({
       id: `fail-category-l-reliability-${Date.now()}`,
       category: 'Category L',
@@ -233,7 +236,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
     });
   }
 
-  if (execDecisionAcc < 90) {
+  if (execDecisionAcc !== null && execDecisionAcc < 90) {
     failures.push({
       id: `fail-category-l-decision-accuracy-${Date.now()}`,
       category: 'Category L',
@@ -246,9 +249,9 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
   }
 
   // --- Category M: Strategic Doctrine Validation (Module 26 Patch B) ---
-  let doctrineHealth = 95;
-  let constIntegrity = 95;
-  let conflictAcc = 100;
+  let doctrineHealth: number | null = null;
+  let constIntegrity: number | null = null;
+  let conflictAcc: number | null = null;
   try {
     const docDb = getDoctrineDB();
     const docScores = calculateDoctrineScores(docDb.strategic_doctrines, docDb.doctrine_conflicts);
@@ -259,7 +262,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
     console.warn("Failed to load doctrine score for Category M checks.", err);
   }
 
-  if (doctrineHealth < 90) {
+  if (doctrineHealth !== null && doctrineHealth < 90) {
     failures.push({
       id: `fail-category-m-health-${Date.now()}`,
       category: 'Category M',
@@ -271,7 +274,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
     });
   }
 
-  if (constIntegrity < 90) {
+  if (constIntegrity !== null && constIntegrity < 90) {
     failures.push({
       id: `fail-category-m-const-${Date.now()}`,
       category: 'Category M',
@@ -283,7 +286,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
     });
   }
 
-  if (conflictAcc < 90) {
+  if (conflictAcc !== null && conflictAcc < 90) {
     failures.push({
       id: `fail-category-m-conflict-${Date.now()}`,
       category: 'Category M',
@@ -296,9 +299,9 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
   }
 
   // --- Category N: Strategic Policy Validation (Module 26 Patch C) ---
-  let policyAlignmentScore = 95;
-  let policyDriftSafety = 95;
-  let resolvedPolicyConflictsRate = 100;
+  let policyAlignmentScore: number | null = null;
+  let policyDriftSafety: number | null = null;
+  let resolvedPolicyConflictsRate: number | null = null;
   try {
     const polDb = getPolicyDB();
     const polScores = calculatePolicyScores(polDb.strategic_policies, polDb.policy_conflicts, polDb.policy_violations);
@@ -309,7 +312,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
     console.warn("Failed to load policy score for Category N checks.", err);
   }
 
-  if (policyAlignmentScore < 90) {
+  if (policyAlignmentScore !== null && policyAlignmentScore < 90) {
     failures.push({
       id: `fail-category-n-alignment-${Date.now()}`,
       category: 'Category N',
@@ -321,7 +324,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
     });
   }
 
-  if (policyDriftSafety < 90) {
+  if (policyDriftSafety !== null && policyDriftSafety < 90) {
     failures.push({
       id: `fail-category-n-drift-${Date.now()}`,
       category: 'Category N',
@@ -333,7 +336,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
     });
   }
 
-  if (resolvedPolicyConflictsRate < 90) {
+  if (resolvedPolicyConflictsRate !== null && resolvedPolicyConflictsRate < 90) {
     failures.push({
       id: `fail-category-n-conflicts-${Date.now()}`,
       category: 'Category N',
@@ -346,25 +349,30 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
   }
 
   // --- Category O: Strategic Portfolio Governance (Module 26 Patch D) ---
-  let portfolioHealth = 95;
-  let allocationAccuracy = 95;
-  let riskGovernance = 95;
+  let portfolioHealth: number | null = null;
+  let allocationAccuracy: number | null = null;
+  let riskGovernance: number | null = null;
   try {
     const portDb = getPortfolioDB();
-    const portScore = calculatePortfolioScoresExt(
-      portDb.strategic_portfolios,
-      portDb.portfolio_allocations,
-      portDb.portfolio_risks[0] || { id: "p", portfolioRiskIndex: 10, diversificationScore: 90, concentrationScore: 10, strategicDependencyScore: 10, timestamp: Date.now() },
-      portDb.portfolio_performance
-    );
-    portfolioHealth = portScore.portfolioHealth;
-    allocationAccuracy = portScore.allocationAccuracy;
-    riskGovernance = portScore.riskManagement;
+    // K4 — DULU: bila tidak ada risiko tersimpan, dipakai objek karangan
+    // (portfolioRiskIndex 10, diversificationScore 90, dst). Sekarang:
+    // hitung hanya bila ada risiko nyata; bila tidak ada, skor tetap null.
+    if (portDb.portfolio_risks && portDb.portfolio_risks.length > 0) {
+      const portScore = calculatePortfolioScoresExt(
+        portDb.strategic_portfolios,
+        portDb.portfolio_allocations,
+        portDb.portfolio_risks[0],
+        portDb.portfolio_performance
+      );
+      portfolioHealth = portScore.portfolioHealth;
+      allocationAccuracy = portScore.allocationAccuracy;
+      riskGovernance = portScore.riskManagement;
+    }
   } catch (err) {
     console.warn("Failed to load portfolio scores for Category O checks.", err);
   }
 
-  if (portfolioHealth < 90) {
+  if (portfolioHealth !== null && portfolioHealth < 90) {
     failures.push({
       id: `fail-category-o-health-${Date.now()}`,
       category: 'Category O',
@@ -376,7 +384,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
     });
   }
 
-  if (allocationAccuracy < 90) {
+  if (allocationAccuracy !== null && allocationAccuracy < 90) {
     failures.push({
       id: `fail-category-o-accuracy-${Date.now()}`,
       category: 'Category O',
@@ -388,7 +396,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
     });
   }
 
-  if (riskGovernance < 90) {
+  if (riskGovernance !== null && riskGovernance < 90) {
     failures.push({
       id: `fail-category-o-risk-${Date.now()}`,
       category: 'Category O',
@@ -401,10 +409,10 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
   }
 
   // --- Category P: Executive Memory Validation (Module 27) ---
-  let memoryIntegrity = 96;
-  let knowledgeQuality = 95;
-  let lessonAccuracy = 94;
-  let retrievalReliability = 96;
+  let memoryIntegrity: number | null = null;
+  let knowledgeQuality: number | null = null;
+  let lessonAccuracy: number | null = null;
+  let retrievalReliability: number | null = null;
 
   try {
     const memScores = calculateExecutiveMemoryScores();
@@ -417,7 +425,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
   }
 
   // Trigger certification failure if Integrity < 90, Quality < 90, Lesson Accuracy < 90, Retrieval Reliability < 90
-  if (memoryIntegrity < 90) {
+  if (memoryIntegrity !== null && memoryIntegrity < 90) {
     failures.push({
       id: `fail-category-p-integrity-${Date.now()}`,
       category: 'Category P',
@@ -429,7 +437,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
     });
   }
 
-  if (knowledgeQuality < 90) {
+  if (knowledgeQuality !== null && knowledgeQuality < 90) {
     failures.push({
       id: `fail-category-p-knowledge-${Date.now()}`,
       category: 'Category P',
@@ -441,7 +449,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
     });
   }
 
-  if (lessonAccuracy < 90) {
+  if (lessonAccuracy !== null && lessonAccuracy < 90) {
     failures.push({
       id: `fail-category-p-lessons-${Date.now()}`,
       category: 'Category P',
@@ -453,7 +461,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
     });
   }
 
-  if (retrievalReliability < 90) {
+  if (retrievalReliability !== null && retrievalReliability < 90) {
     failures.push({
       id: `fail-category-p-retrieval-${Date.now()}`,
       category: 'Category P',
@@ -466,7 +474,8 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
   }
 
   // 2. Master Certification Formula: Weighted average calculation (balanced allocation)
-  let overallScore = 90;
+  // Nilai awal; selalu ditimpa salah satu cabang rumus berbobot di bawah.
+  let overallScore = 0;
   if (typeof metrics.executiveMemory === 'number') {
     // All 16 metrics! Fully loaded organizational memory layout:
     overallScore = Math.round(
@@ -606,8 +615,8 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
   // 4. Certification Level Evaluation with L4 / L5 strict constraints
   let certificationLevel: CertificationLevel = 'LEVEL 0';
   
-  const meetsL5 = overallScore >= 95 && !hasFailures && realityIndex >= 95 && predictionAccuracy >= 95 && !hasHighDrift && !hasMediumDrift;
-  const meetsL4 = overallScore >= 90 && !hasFailures && realityIndex >= 90 && predictionAccuracy >= 90 && !hasHighDrift;
+  const meetsL5 = overallScore >= 95 && !hasFailures && realityIndex >= 95 && predictionAccuracy !== null && predictionAccuracy >= 95 && !hasHighDrift && !hasMediumDrift;
+  const meetsL4 = overallScore >= 90 && !hasFailures && realityIndex >= 90 && predictionAccuracy !== null && predictionAccuracy >= 90 && !hasHighDrift;
 
   if (meetsL5) {
     certificationLevel = 'LEVEL 5'; // Self Optimizing
@@ -624,7 +633,12 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
   }
 
   // 5. Confidence, Freshness & Dynamic Drift Indicators
-  const confidence = Math.round(93 + (Math.random() * 4)); // 93-97% based on audit metadata consistency
+  // K4 — DULU: Math.round(93 + Math.random()*4) — confidence 93–97% karangan.
+  // Sekarang: persentase kategori yang benar-benar terukur dari data
+  // (ukuran cakupan audit, bukan klaim akurasi).
+  const _measuredScores = [causalConf, causalSuccess, roadmapConfidence, strategySuccess, replanningReliability, govScore, confResolutionAcc, execReliability, execDecisionAcc, doctrineHealth, constIntegrity, conflictAcc, policyAlignmentScore, policyDriftSafety, resolvedPolicyConflictsRate, portfolioHealth, allocationAccuracy, riskGovernance, memoryIntegrity, knowledgeQuality, lessonAccuracy, retrievalReliability, predictionAccuracy];
+  const _measuredCount = _measuredScores.filter((s): s is number => typeof s === 'number').length;
+  const confidence = Math.round((_measuredCount / _measuredScores.length) * 100);
   const freshness = 100; // freshly evaluated at this execution moment
   
   // Calculate variance delta from previous historical evaluations
@@ -651,7 +665,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
   if (metrics.executionReadiness < 93) gapsToNextLevel.push("Safeguard executing transactions against lockouts and increase approval alignment coefficients.");
   if (metrics.ceoReadiness < 93) gapsToNextLevel.push("Perform regular readiness audits on overall cognitive and systemic health indexes.");
   if (realityIndex < 90) gapsToNextLevel.push("Enhance reality validation indexes above 90% by linking larger samples of actual YouTube outcome videos.");
-  if (predictionAccuracy < 90) gapsToNextLevel.push("Calibrate prediction accuracy rates across brain and twin simulators to reduce error delta margins below 10%.");
+  if (predictionAccuracy !== null && predictionAccuracy < 90) gapsToNextLevel.push("Calibrate prediction accuracy rates across brain and twin simulators to reduce error delta margins below 10%.");
   if (hasHighDrift) gapsToNextLevel.push("Remediate rapid predictive and preference model drifts to lower system velocity variations.");
   if (metrics.strategicPolicy && metrics.strategicPolicy < 90) gapsToNextLevel.push("Synthesize doctrines to policies, reconcile and resolve critical overlaps, and activate policy firewalls.");
   if (metrics.strategicPortfolio && metrics.strategicPortfolio < 90) gapsToNextLevel.push("Optimize strategic initiatives, resolve over-allocation via priority-allocation, and minimize high-risk budgets.");

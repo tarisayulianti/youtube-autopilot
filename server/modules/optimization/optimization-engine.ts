@@ -47,7 +47,7 @@ export class OptimizationEngine {
     if (!sim.approved) {
       return {
         success: false,
-        error: `Simulation confidence (${sim.confidenceScore}%) sits below safe operational thresholds. Rejecting action.`,
+        error: `No validated simulation model exists for this recommendation, so it cannot be approved on simulated confidence. Apply is blocked until a real model measures the expected outcome.`,
       };
     }
 

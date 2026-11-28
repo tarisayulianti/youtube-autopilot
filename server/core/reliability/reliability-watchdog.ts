@@ -32,7 +32,9 @@ export class ReliabilityWatchdog {
       });
     }
 
-    if (profile.integrityScore < 0.5) {
+    // Null scores mean "not measured" — they must not trigger incidents
+    // (null < 0.5 coerces to true in JS, which would fabricate incidents).
+    if (profile.integrityScore !== null && profile.integrityScore < 0.5) {
       newIncidents.push({
         id: `inc_integrity_${profile.connectorId}_${Date.now()}`,
         connectorId: profile.connectorId,
@@ -43,7 +45,7 @@ export class ReliabilityWatchdog {
       });
     }
     
-    if (profile.confidenceScore < 0.6) {
+    if (profile.confidenceScore !== null && profile.confidenceScore < 0.6) {
       newIncidents.push({
         id: `inc_confidence_${profile.connectorId}_${Date.now()}`,
         connectorId: profile.connectorId,

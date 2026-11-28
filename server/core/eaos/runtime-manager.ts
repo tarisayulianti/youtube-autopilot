@@ -117,8 +117,10 @@ export class LegacyRuntimeAdapter implements IRuntime {
       this.uptimeSeconds = Math.floor((Date.now() - this.startTime) / 1000);
     }
     
-    // Simulate real CPU activity and gather exact Node memory consumption
-    const cpuUsagePercent = this.status === 'running' ? Math.floor(Math.random() * 8) + 1 : 0;
+    // K4 — DULU: cpuUsagePercent = Math.floor(Math.random()*8)+1 bila
+    // running ("Simulate real CPU activity"). Tidak ada pengukuran CPU
+    // per-runtime di sini, jadi null. Memori sudah nyata (heapUsed).
+    const cpuUsagePercent: number | null = null;
     const memoryUsageBytes = process.memoryUsage().heapUsed;
 
     RuntimeRegistry.getInstance().updateHeartbeat(this.id, {
@@ -146,7 +148,9 @@ export class LegacyRuntimeAdapter implements IRuntime {
   }
 
   public getMetrics() {
-    const cpuUsagePercent = this.status === 'running' ? Math.floor(Math.random() * 8) + 1 : 0;
+    // K4 — cpuUsagePercent null: tidak ada pengukuran CPU per-runtime
+    // (dulu: Math.floor(Math.random()*8)+1 bila running).
+    const cpuUsagePercent: number | null = null;
     const memoryUsageBytes = process.memoryUsage().heapUsed;
     return {
       uptimeSeconds: this.uptimeSeconds,

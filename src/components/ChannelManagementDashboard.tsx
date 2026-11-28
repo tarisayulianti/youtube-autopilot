@@ -378,7 +378,7 @@ export default function ChannelManagementDashboard() {
                 Sprint C7.2 — Enterprise Multi-Channel Operating Platform
               </span>
               <span className="px-2.5 py-0.5 text-xs font-mono font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                CHANNEL HEALTH: {health?.overallScore ?? 100}% {health?.status ?? "HEALTHY"}
+                CHANNEL HEALTH: {health?.overallScore != null ? `${health.overallScore}%` : "—"} {health?.status ?? "—"}
               </span>
             </div>
             <h1 className="text-2xl font-black text-white mt-2 flex items-center gap-2">
@@ -441,7 +441,7 @@ export default function ChannelManagementDashboard() {
           </div>
           <div className="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-800 font-mono">
             <span>RPM Goal</span>
-            <span className="text-emerald-400 font-bold">${analytics?.rpmTargetUsd ?? 12.50}</span>
+            <span className="text-emerald-400 font-bold">{analytics?.rpmTargetUsd != null ? `$${analytics.rpmTargetUsd}` : "—"}</span>
           </div>
         </div>
 
@@ -451,11 +451,11 @@ export default function ChannelManagementDashboard() {
             <Target className="w-4 h-4 text-amber-400" />
           </div>
           <div className="text-3xl font-extrabold text-white mt-2">
-            {analytics?.ctrTargetPct ?? 8.5}% / {analytics?.retentionTargetPct ?? 58}%
+            {analytics?.ctrTargetPct != null ? `${analytics.ctrTargetPct}%` : "—"} / {analytics?.retentionTargetPct != null ? `${analytics.retentionTargetPct}%` : "—"}
           </div>
           <div className="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-800 font-mono">
             <span>Shorts Ratio</span>
-            <span className="text-amber-400 font-bold">{publishing?.shortsRatioPct ?? 40}% Shorts</span>
+            <span className="text-amber-400 font-bold">{publishing?.shortsRatioPct != null ? `${publishing.shortsRatioPct}%` : "—"} Shorts</span>
           </div>
         </div>
 
@@ -469,7 +469,7 @@ export default function ChannelManagementDashboard() {
           </div>
           <div className="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-800 font-mono">
             <span>Frequency</span>
-            <span className="text-purple-400 font-bold">{analytics?.uploadFrequencyPerWeek ?? 5} Uploads/Wk</span>
+            <span className="text-purple-400 font-bold">{analytics?.uploadFrequencyPerWeek ?? "—"} Uploads/Wk</span>
           </div>
         </div>
       </div>
@@ -482,7 +482,7 @@ export default function ChannelManagementDashboard() {
           { id: "PROFILE", label: "BRAND & AI PROFILE", icon: Sparkles },
           { id: "PUBLISHING", label: "PUBLISHING STRATEGY", icon: Clock },
           { id: "ANALYTICS", label: "ANALYTICS & REVENUE", icon: TrendingUp },
-          { id: "HEALTH", label: `HEALTH AUDIT (${health?.overallScore ?? 100}%)`, icon: Activity },
+          { id: "HEALTH", label: `HEALTH AUDIT (${health?.overallScore != null ? `${health.overallScore}%` : "—"})`, icon: Activity },
           { id: "SETTINGS", label: "CHANNEL SETTINGS", icon: Settings }
         ].map(t => {
           const Icon = t.icon;

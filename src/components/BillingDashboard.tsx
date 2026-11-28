@@ -152,9 +152,9 @@ export default function BillingDashboard() {
                     <CreditCard className="w-4 h-4 text-emerald-400" />
                   </div>
                   <div className="mt-2 text-3xl font-extrabold text-white">
-                    {data?.health?.subscriptions?.active || 1}
+                    {data?.health?.subscriptions?.active ?? "—"}
                   </div>
-                  <p className="mt-1 text-xs text-slate-400">Total: {data?.health?.subscriptions?.total || 1}</p>
+                  <p className="mt-1 text-xs text-slate-400">Total: {data?.health?.subscriptions?.total ?? "—"}</p>
                 </div>
 
                 <div className="p-5 bg-slate-900/80 border border-slate-800 rounded-xl">
@@ -174,7 +174,7 @@ export default function BillingDashboard() {
                     <FileText className="w-4 h-4 text-amber-400" />
                   </div>
                   <div className="mt-2 text-3xl font-extrabold text-white">
-                    {data?.invoices?.length || 1}
+                    {data?.invoices?.length ?? "—"}
                   </div>
                   <p className="mt-1 text-xs text-slate-400">100% Paid</p>
                 </div>
@@ -185,7 +185,7 @@ export default function BillingDashboard() {
                     <Key className="w-4 h-4 text-sky-400" />
                   </div>
                   <div className="mt-2 text-3xl font-extrabold text-white">
-                    {data?.licenses?.length || 1}
+                    {data?.licenses?.length ?? "—"}
                   </div>
                   <p className="mt-1 text-xs text-slate-400">500 Seats Allocated</p>
                 </div>

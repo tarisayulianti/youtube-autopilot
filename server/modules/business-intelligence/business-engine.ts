@@ -1,4 +1,3 @@
-import { BusinessSnapshot, saveBusinessSnapshot } from './business-db.js';
 import { calculatePlatformAnalytics } from './analytics-engine.js';
 import { calculateFinancialMetrics } from './financial-engine.js';
 import { calculateCostMetrics } from './cost-engine.js';
@@ -13,7 +12,7 @@ import { generateExecutiveBusinessReport } from './executive-report-engine.js';
 
 export interface CompleteBusinessIntelligenceData {
   analyzedAt: string;
-  businessScore: number;
+  businessScore: number | null;
   analytics: ReturnType<typeof calculatePlatformAnalytics>;
   financials: ReturnType<typeof calculateFinancialMetrics>;
   costs: ReturnType<typeof calculateCostMetrics>;
@@ -27,7 +26,11 @@ export interface CompleteBusinessIntelligenceData {
   latestReport: ReturnType<typeof generateExecutiveBusinessReport>;
 }
 
-export function runBusinessIntelligencePipeline(): CompleteBusinessIntelligenceData {
+// TIDAK ADA sumber data bisnis nyata di app ini, jadi semua sub-engine saat
+// ini mengembalikan null. Pipeline ini TIDAK BOLEH mengarang businessScore
+// (sebelumnya hardcode 93) dan TIDAK BOLEH menyimpan BusinessSnapshot.
+// Bila semua bagiannya null, kembalikan null.
+export function runBusinessIntelligencePipeline(): CompleteBusinessIntelligenceData | null {
   console.log('[INFO] Running Business Intelligence Engine Analysis Pipeline...');
   const startTime = Date.now();
 
@@ -43,22 +46,26 @@ export function runBusinessIntelligencePipeline(): CompleteBusinessIntelligenceD
   const recommendations = generateCEORecommendations();
   const report = generateExecutiveBusinessReport('MONTHLY');
 
-  const businessScore = 93;
-
-  const snapshot: BusinessSnapshot = {
-    id: `biz-snp-${Date.now()}`,
-    snapshotAt: new Date().toISOString(),
-    overallBusinessScore: businessScore,
-    version: 1
-  };
-  saveBusinessSnapshot(snapshot);
-
   const durationMs = Date.now() - startTime;
-  console.log(`[SUCCESS] Business Intelligence Engine Analysis Complete in ${durationMs}ms. Score: ${businessScore}`);
+
+  const allNull = [
+    analytics, financials, costs, profitability, trends, audience,
+    market, benchmarks, forecasts, recommendations, report
+  ].every((part) => part === null);
+
+  if (allNull) {
+    console.log(`[WARN] Business Intelligence analysis has no real data source; returning null in ${durationMs}ms. No snapshot saved.`);
+    return null;
+  }
+
+  // Sebagian data nyata tersedia, tapi tidak ada businessScore yang bisa
+  // dihitung secara jujur dari data tersebut — skor tetap null dan tidak ada
+  // BusinessSnapshot yang disimpan (snapshot butuh skor numerik nyata).
+  console.log(`[SUCCESS] Business Intelligence Engine Analysis Complete in ${durationMs}ms. No business score available from real data.`);
 
   return {
-    analyzedAt: snapshot.snapshotAt,
-    businessScore,
+    analyzedAt: new Date().toISOString(),
+    businessScore: null,
     analytics,
     financials,
     costs,

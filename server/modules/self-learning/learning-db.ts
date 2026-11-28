@@ -82,7 +82,9 @@ export interface LearningSessionRecord {
   startedAt: string;
   completedAt: string;
   candidatesProcessed: number;
-  averageAccuracy: number;
+  // K4 (28 Nov 2026): null bila pipeline berjalan tanpa diagnostik nyata
+  // (belum ada perbandingan prediksi-vs-aktual) — bukan angka karangan.
+  averageAccuracy: number | null;
   weightsUpdated: boolean;
   knowledgeAdded: number;
   status: 'COMPLETED' | 'FAILED' | 'IN_PROGRESS';
@@ -145,41 +147,19 @@ export function getWeightTables(): WeightTable[] {
 export function getKnowledgeBase(): KnowledgeItem[] {
   const db = getDB() as any;
   if (!db.learningKnowledgeBase) {
-    db.learningKnowledgeBase = [
-      {
-        id: 'kn-1',
-        category: 'Titles',
-        title: 'Emotional Curiosity Hooks',
-        insight: 'Titles featuring emotional intrigue or numbers boost CTR by +23.9%.',
-        confidence: 92,
-        frequency: 18,
-        source: 'YouTube Performance Comparator',
-        version: 1,
-        updatedAt: new Date().toISOString()
-      },
-      {
-        id: 'kn-2',
-        category: 'Thumbnails',
-        title: 'Glowing Neural Network Overlay',
-        insight: '3D glowing network graphics behind human subjects yield 10.6% CTR vs 8.8% typography only.',
-        confidence: 89,
-        frequency: 14,
-        source: 'Thumbnail A/B Test Learning',
-        version: 1,
-        updatedAt: new Date().toISOString()
-      },
-      {
-        id: 'kn-3',
-        category: 'Timing',
-        title: 'Peak Weekday Publish Window',
-        insight: 'Publishing at 18:00 UTC on Tuesday and Thursday generates highest initial velocity.',
-        confidence: 94,
-        frequency: 26,
-        source: 'Publishing Autopilot Telemetry',
-        version: 1,
-        updatedAt: new Date().toISOString()
-      }
-    ];
+    // K4 — DULU: tiga "temuan" karangan di-seed di sini (kn-1: judul
+    // menaikkan CTR +23,9%; kn-2: thumbnail 10,6% vs 8,8% CTR;
+    // kn-3: jam tayang 18:00 UTC Selasa/Kamis "paling cepat").
+    // Ketiganya tanpa sumber data nyata — channel ini 0 video — dan
+    // sudah terlanjur tersimpan di data/app_db.json, sehingga seed
+    // ini ikut tampil sebagai "hasil belajar" di dashboard.
+    // SEKARANG: tidak ada seed. Basis pengetahuan kosong sampai
+    // learning loop nyata (dari video + metrik aktual channel)
+    // menambahkan item lewat saveKnowledgeItem(). Daftar kosong
+    // aman: knowledge-engine, learning-health, dan rute
+    // /api/self-learning/knowledge semuanya menangani [] dengan benar
+    // (total 0, count 0).
+    db.learningKnowledgeBase = [];
     saveDB(db);
   }
   return db.learningKnowledgeBase;

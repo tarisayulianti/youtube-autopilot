@@ -50,19 +50,21 @@ export function evaluateCandidateRegeneration(
   }
 
   // Check Thumbnail
-  if (prediction.expectedCTR.expected < ctrThreshold || strategy.thumbnailDecision.needRegeneration) {
+  if ((prediction.expectedCTR.expected ?? 0) < ctrThreshold || strategy.thumbnailDecision.needRegeneration) {
     targets.push({
       component: 'thumbnail',
-      reason: `Expected CTR (${prediction.expectedCTR.expected}%) is below minimum threshold (${ctrThreshold}%).`,
+      reason: `Expected CTR (${prediction.expectedCTR.expected ?? '—'}%) is below minimum threshold (${ctrThreshold}%).`,
       instruction: 'Redesign thumbnail prompt using vibrant focal colors, large readable text, and expressive subject visuals.'
     });
   }
 
-  // Check Script
-  if (prediction.expectedRetention.expected < retentionThreshold || strategy.scriptDecision.action === 'REGENERATE') {
+  // Check Script — retensi null = tidak ada data retensi historis, jadi
+  // pemeriksaan retensi dilewati (bukan dianggap lolos/gagal).
+  const expectedRetention = prediction.expectedRetention.expected;
+  if ((expectedRetention !== null && expectedRetention !== undefined && expectedRetention < retentionThreshold) || strategy.scriptDecision.action === 'REGENERATE') {
     targets.push({
       component: 'script',
-      reason: `Expected retention (${prediction.expectedRetention.expected}%) is below retention threshold (${retentionThreshold}%).`,
+      reason: `Expected retention (${expectedRetention ?? '—'}%) is below retention threshold (${retentionThreshold}%).`,
       instruction: 'Rewrite script hook to deliver value within the first 10 seconds and remove fluff in middle sections.'
     });
   }

@@ -218,7 +218,7 @@ export default function AgentOrchestratorDashboard() {
     );
   }
 
-  const overallScore = telemetry?.health.overallScore ?? 100;
+  const overallScore = telemetry?.health.overallScore ?? null;
 
   return (
     <div className="space-y-6">
@@ -228,18 +228,18 @@ export default function AgentOrchestratorDashboard() {
         <div className="p-5 bg-slate-900/60 border border-white/5 rounded-2xl relative overflow-hidden">
           <div className="flex justify-between items-start mb-2">
             <span className="text-xs font-mono text-slate-400">AGENTS GRID HEALTH</span>
-            <Activity className={`w-4 h-4 ${overallScore > 90 ? "text-emerald-400" : "text-amber-400"}`} />
+            <Activity className={`w-4 h-4 ${overallScore !== null && overallScore > 90 ? "text-emerald-400" : "text-amber-400"}`} />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-4xl font-extrabold text-white font-mono">{overallScore}%</span>
+            <span className="text-4xl font-extrabold text-white font-mono">{overallScore != null ? `${overallScore}%` : "—"}</span>
             <span className="text-xs text-emerald-400 font-mono">NOMINAL</span>
           </div>
           <div className="mt-3 h-1 bg-slate-800 rounded-full overflow-hidden">
             <div 
               className={`h-full rounded-full transition-all duration-500 ${
-                overallScore > 90 ? "bg-emerald-400" : "bg-amber-400"
+                overallScore !== null && overallScore > 90 ? "bg-emerald-400" : "bg-amber-400"
               }`} 
-              style={{ width: `${overallScore}%` }}
+              style={{ width: `${overallScore ?? 0}%` }}
             ></div>
           </div>
         </div>

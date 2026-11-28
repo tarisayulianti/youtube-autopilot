@@ -10,13 +10,14 @@ export interface SimulatedScenario {
 }
 
 export interface SimulationPrediction {
-  ctr: number; // 0 - 100 percentage
-  retention: number; // 0 - 100 percentage
-  watchTime: number; // minutes or score representation
-  subscriberGain: number; // forecast count
-  engagementRate: number; // 0 - 100 percentage
+  // null = tidak ada data riwayat untuk mensimulasikan metrik ini.
+  ctr: number | null; // 0 - 100 percentage
+  retention: number | null; // 0 - 100 percentage
+  watchTime: number | null; // minutes or score representation
+  subscriberGain: number | null; // forecast count
+  engagementRate: number | null; // 0 - 100 percentage
   acceptanceProbability: number; // 0 - 1.0 multiplier
-  overallScore: number; // composite index
+  overallScore: number | null; // composite index
 }
 
 export interface TwinCounterfactualSimulation {
@@ -26,7 +27,8 @@ export interface TwinCounterfactualSimulation {
   alternativeScenarios: SimulatedScenario[];
   predictions: { [scenarioId: string]: SimulationPrediction };
   bestScenarioId: string;
-  opportunityGapPercent: number; // delta between best and original (e.g. +31%)
+  // null = gap CTR tidak terukur (CTR simulasi null).
+  opportunityGapPercent: number | null; // delta between best and original (e.g. +31%)
   runAt: string;
 }
 
@@ -35,7 +37,8 @@ export interface TwinStrategyTest {
   name: string; // e.g., "AI Strategy Trial"
   scenarioCount: number;
   bestSelection: string;
-  averageCtrBonus: number;
+  // null = bonus CTR tidak terukur.
+  averageCtrBonus: number | null;
   testedAt: string;
   riskTierImpact: string;
 }

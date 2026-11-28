@@ -1,6 +1,6 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { getDB, saveDB } from "./db";
-import { AiRecommendation, ScriptItem, VideoData, TrendKeyword, CompetitorChannel } from "../src/types";
+import { ScriptItem, VideoData, TrendKeyword, CompetitorChannel } from "../src/types";
 import { isMockSimulationActive } from "./core/runtime/simulation-mode";
 import { buildHistoricalEstimate, backtestEstimate } from "./modules/youtube/prediction-model.js";
 
@@ -8,7 +8,10 @@ import { buildHistoricalEstimate, backtestEstimate } from "./modules/youtube/pre
 // katalog Gemini — nama itu membuat semua panggilan AI gagal lalu jatuh ke
 // fallback tanpa jejak. Satu konstanta untuk semua panggilan, bisa di-override
 // lewat env GEMINI_MODEL (tetap harus nama model yang valid).
-const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+// Migrasi 28 Nov 2026: default lama "gemini-2.5-flash" PENSIUN Oktober 2026
+// (request ke sana di-route ke pengganti sejak 1 Des 2026) — diganti ke
+// "gemini-3.5-flash-lite" (GA 21 Juli 2026, paling cepat/murah di keluarga 3.5).
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 // Setup Google GenAI Client with Telemetry and standard environment variables safely
 function getAiClient(): GoogleGenAI | null {
@@ -39,7 +42,8 @@ export async function runFullChannelAutopilotAnalysis(channelNiche: string): Pro
   const ai = getAiClient();
   
   if (!ai) {
-    // Elegant realistic mock generator if Gemini API key isn't active
+    // K4: tanpa kunci Gemini tidak ada analisis — tolak secara jujur
+    // (dulu: mengarang rekomendasi/tren mock lalu menulisnya ke DB).
     return simulateMockAnalysis();
   }
 
@@ -66,6 +70,13 @@ export async function runFullChannelAutopilotAnalysis(channelNiche: string): Pro
       Please generate a JSON block containing content recommendations for our channel.
       Focus on gaps we can fill, trending topics, and highly click-worthy viral triggers.
 
+      PENTING — angka TIDAK boleh dikarang: JANGAN sertakan angka prediksi
+      apa pun (tanpa predictedViews, predictedCtr, predictedEngagement,
+      score, trendScore, atau searchVolume). Angka performa dihitung
+      terpisah dari riwayat video channel (median statistik, model T4),
+      bukan dari LLM. LLM hanya mengusulkan IDE (judul, alasan, durasi,
+      kategori).
+
       YOU MUST format the response exactly as a JSON object of this structure (do not add markdown code blocks in the JSON schema itself):
       {
         "patterns": {
@@ -74,25 +85,11 @@ export async function runFullChannelAutopilotAnalysis(channelNiche: string): Pro
           "hookAdvice": "string with hooking guide",
           "blueprint": "string showing title templates"
         },
-        "trends": [
-          {
-            "keyword": "string keyword",
-            "category": "string like Tech | Finance | etc",
-            "trendScore": number (50-100),
-            "momentum": "up" | "stable",
-            "searchVolume": "string representation",
-            "trendingVideos": ["video title example 1", "video title example 2"]
-          }
-        ],
         "recommendations": [
           {
             "title": "A highly clickworthy exact video title",
             "reason": "Clear tactical description of why we need this",
             "targetDuration": "MM:SS",
-            "predictedCtr": number (4.0-12.0),
-            "predictedViews": number (randomized but realistic target based on sub count),
-            "predictedEngagement": number (0-100),
-            "score": number (70-98),
             "category": "string Category"
           }
         ]
@@ -123,22 +120,27 @@ export async function runFullChannelAutopilotAnalysis(channelNiche: string): Pro
       });
     }
 
-    if (parsed.trends && parsed.trends.length > 0) {
-      db.trends = parsed.trends;
-    }
-
+    // K4/T4 — angka prediksi TIDAK berasal dari LLM (LLM hanya mengusulkan
+    // ide judul/alasan). predictedCtr/Views/Engagement dihitung dari
+    // riwayat video channel sendiri (median statistik, buildHistoricalEstimate);
+    // bila riwayat kurang dari 3 video → null (belum ada data), bukan angka
+    // karangan. score: null — tidak ada model penilaian rekomendasi.
     if (parsed.recommendations && parsed.recommendations.length > 0) {
-      db.recommendations = parsed.recommendations.map((rec: any, idx: number) => ({
-        id: `rec-ai-${Date.now()}-${idx}`,
-        title: rec.title,
-        reason: rec.reason,
-        targetDuration: rec.targetDuration || "12:00",
-        predictedCtr: Number(rec.predictedCtr || 7.5),
-        predictedViews: Number(rec.predictedViews || 85000),
-        predictedEngagement: Number(rec.predictedEngagement || 80),
-        score: Number(rec.score || 85),
-        category: rec.category || "Tech"
-      }));
+      db.recommendations = parsed.recommendations.map((rec: any, idx: number) => {
+        const estimate = buildHistoricalEstimate(db.videos, rec.category || "Tech");
+        const ok = estimate.insufficientData !== true;
+        return {
+          id: `rec-ai-${Date.now()}-${idx}`,
+          title: rec.title,
+          reason: rec.reason,
+          targetDuration: rec.targetDuration || "12:00",
+          predictedCtr: ok ? estimate.predictedCtr : null,
+          predictedViews: ok ? estimate.predictedViews : null,
+          predictedEngagement: ok ? estimate.predictedEngagement : null,
+          score: null,
+          category: rec.category || "Tech"
+        };
+      });
     }
 
     // T4: akurasi predictor diukur dari BACKTEST leave-one-out atas riwayat
@@ -173,7 +175,7 @@ export async function runFullChannelAutopilotAnalysis(channelNiche: string): Pro
     return { success: true, changes: parsed };
 
   } catch (error) {
-    console.warn(`[Gemini] generateContent failed (model: ${GEMINI_MODEL}). Falling back to local intelligence engine. Error:`, error instanceof Error ? error.message : error);
+    console.warn(`[Gemini] generateContent failed (model: ${GEMINI_MODEL}). Menolak secara jujur (tidak mengarang rekomendasi mock). Error:`, error instanceof Error ? error.message : error);
     return simulateMockAnalysis();
   }
 }
@@ -352,90 +354,22 @@ export async function runPerformancePredictionModel(title: string, category: str
   return { recommendation: prediction, reason: reasoningText };
 }
 
-// Simulated dynamic analytical mock fallback systems
-
+// K4 — DULU fungsi ini mengarang rekomendasi/tren/log ("premiumMocks":
+// predictedViews 195.000/132.000/73.000, score 97/92/83, trendScore
+// 98/92/81, accuracy 86.8 "Simulated Model retrained") setiap kali kunci
+// Gemini tidak ada atau generateContent gagal, lalu MENULISNYA ke DB
+// seolah data nyata. Sekarang: JANGAN mengarang dan JANGAN menulis apa
+// pun ke DB. Kembalikan penolakan jujur agar UI menampilkan "belum ada
+// data" (App.tsx sudah menampilkan data.error/message sebagai banner
+// gagal). Dipanggil saat tidak ada klien Gemini dan saat generateContent
+// gagal.
 function simulateMockAnalysis() {
-  const db = getDB();
-  
-  // Custom generated high fidelity suggestions matching the niche
-  const premiumMocks: AiRecommendation[] = [
-    {
-      id: `rec-mock-1-${Date.now()}`,
-      title: "How I built an AI Agent to completely operate a secondary YouTube channel",
-      reason: "Capitalizes on viral interest regarding independent autonomous agent configurations. Highpredicted click probability.",
-      targetDuration: "15:45",
-      predictedCtr: 9.2,
-      predictedViews: 195000,
-      predictedEngagement: 94,
-      score: 97,
-      category: "Tech"
-    },
-    {
-      id: `rec-mock-2-${Date.now()}`,
-      title: "We launched an AI model to predict video performance and it was 91% correct",
-      reason: "Direct double-down audience interest in machine learning loops and analytical performance tracking platforms.",
-      targetDuration: "14:10",
-      predictedCtr: 8.4,
-      predictedViews: 132000,
-      predictedEngagement: 89,
-      score: 92,
-      category: "Education"
-    },
-    {
-      id: `rec-mock-3-${Date.now()}`,
-      title: "Building modern Discord webhooks that trigger alerts whenever your CTR drops",
-      reason: "Appeals directly to production creators and developers. Bridges technical tools with concrete growth strategies.",
-      targetDuration: "10:30",
-      predictedCtr: 7.1,
-      predictedViews: 73000,
-      predictedEngagement: 79,
-      score: 83,
-      category: "Tech"
-    }
-  ];
-
-  db.recommendations = premiumMocks;
-  
-  // Simulate updated trends
-  db.trends = [
-    {
-      keyword: "Automated AI Channels",
-      category: "Tech",
-      trendScore: 98,
-      momentum: "up",
-      searchVolume: "310k searches",
-      trendingVideos: ["Auto Channels Exposed", "I automated 10 channels with code"]
-    },
-    {
-      keyword: "Gemini 3.5 Core SDK",
-      category: "Tech",
-      trendScore: 92,
-      momentum: "up",
-      searchVolume: "140k searches",
-      trendingVideos: ["Advanced SDK Guide Client Server", "TypeScript @google/genai patterns"]
-    },
-    {
-      keyword: "Zero-bundle Client Optimizers",
-      category: "Lifestyle",
-      trendScore: 81,
-      momentum: "stable",
-      searchVolume: "65k searches",
-      trendingVideos: ["Clean Vite Configs", "Webpack Bloat Removal"]
-    }
-  ];
-
-  // Update dynamic logs
-  db.monitoringLogs.unshift({
-    id: `log-${Date.now()}`,
-    timestamp: new Date().toISOString(),
-    accuracy: 86.8,
-    predictionError: 4.2,
-    status: "healthy",
-    details: "Simulated Model retrained successfully. Features weights recalculated with live channel metrics."
-  });
-
-  saveDB(db);
-  return { success: true, changes: { recommendations: premiumMocks } };
+  return {
+    success: false,
+    error: "INSUFFICIENT_DATA",
+    message:
+      "Analisis tidak dapat dijalankan: kunci Gemini (GEMINI_API_KEY) belum terisi atau pemanggilan Gemini gagal, dan tidak ada data rekomendasi sebelumnya. Isi GEMINI_API_KEY di Secrets agar analisis AI berjalan, atau hubungkan channel YouTube agar ada riwayat untuk dianalisis. Tidak ada angka rekomendasi yang dibuat-buat.",
+  };
 }
 
 function simulateMockScript(recommendationId: string, titleName: string): ScriptItem {

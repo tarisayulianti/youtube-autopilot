@@ -222,7 +222,7 @@ export default function CloudDeploymentDashboard() {
           <div className="flex items-center space-x-3">
             <div className="flex items-center space-x-2 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700/50 text-xs text-slate-300">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Score: {health?.healthScore || 98}%</span>
+              <span>Score: {health?.healthScore != null ? `${health.healthScore}%` : "—"}</span>
             </div>
 
             <button
@@ -286,7 +286,7 @@ export default function CloudDeploymentDashboard() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-slate-900/60 border border-slate-800 p-5 rounded-xl">
               <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Active Cloud Providers</span>
-              <div className="mt-2 text-2xl font-bold text-white">{providers?.length || 4}</div>
+              <div className="mt-2 text-2xl font-bold text-white">{providers?.length ?? "—"}</div>
               <p className="text-xs text-emerald-400 mt-1">GCP, AWS, Azure, Local</p>
             </div>
 
@@ -298,7 +298,7 @@ export default function CloudDeploymentDashboard() {
 
             <div className="bg-slate-900/60 border border-slate-800 p-5 rounded-xl">
               <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Live Containers</span>
-              <div className="mt-2 text-2xl font-bold text-blue-400">{autoscaling?.currentInstances || 14}</div>
+              <div className="mt-2 text-2xl font-bold text-blue-400">{autoscaling?.currentInstances ?? "—"}</div>
               <p className="text-xs text-blue-300 mt-1">HPA Replicas Active</p>
             </div>
 

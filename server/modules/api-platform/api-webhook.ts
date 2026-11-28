@@ -91,6 +91,11 @@ export class ApiWebhookEngine {
 
     const deliveries: WebhookDelivery[] = [];
 
+    // HONESTY (K4): no HTTP request is ever made to the subscriber URL —
+    // there is no dispatcher implementation. Previously this recorded a
+    // fabricated "200 OK / success / random duration" delivery for every
+    // event. Record the truth instead: not sent (statusCode 0, success false,
+    // duration 0). Real delivery requires implementing the HTTP POST here.
     matching.forEach(sub => {
       const delivery: WebhookDelivery = {
         id: `del-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
@@ -101,9 +106,9 @@ export class ApiWebhookEngine {
           timestamp: new Date().toISOString(),
           data: payload
         },
-        statusCode: 200,
-        success: true,
-        durationMs: Math.floor(20 + Math.random() * 50),
+        statusCode: 0, // 0 = no HTTP response: nothing was sent
+        success: false,
+        durationMs: 0,
         timestamp: new Date().toISOString()
       };
 
@@ -124,13 +129,14 @@ export class ApiWebhookEngine {
       event: (sub.events[0] || 'publishing.completed') as WebhookEventType,
       payload: {
         event: sub.events[0] || 'publishing.completed',
-        testMessage: 'This is a simulated webhook ping from Autonomous CEO Platform.',
+        testMessage: 'Simulated webhook ping from Autonomous CEO Platform. No HTTP request was made: webhook dispatch is not implemented.',
         timestamp: new Date().toISOString(),
         subscriptionId: sub.id
       },
-      statusCode: 200,
-      success: true,
-      durationMs: 38,
+      // HONESTY (K4): no HTTP request is made. Was a fabricated 200/38ms success.
+      statusCode: 0, // 0 = no HTTP response: nothing was sent
+      success: false,
+      durationMs: 0,
       timestamp: new Date().toISOString()
     };
 

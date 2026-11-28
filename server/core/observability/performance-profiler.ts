@@ -1,12 +1,19 @@
 /**
  * @file performance-profiler.ts
  * @description Performance Profiler computing P50, P95, P99 percentiles across subsystems.
+ *
+ * HONESTY (K4): there is no latency/throughput sample store behind this profiler,
+ * so every percentile is `null` (not measured) instead of the previously hardcoded
+ * plausible constants (e.g. API p95 68.2ms, render p50 58.4 FPS). Returning nulls
+ * keeps the endpoint shape; the dashboard renders "—" for unmeasured values.
+ * To make these real, wire a sample collector (e.g. record API latencies in
+ * api-metrics.ts) and compute percentiles from it.
  */
 
 export interface MetricPercentiles {
-  p50: number;
-  p95: number;
-  p99: number;
+  p50: number | null;
+  p95: number | null;
+  p99: number | null;
   unit: string;
 }
 
@@ -32,38 +39,19 @@ class PerformanceProfiler {
   }
 
   public getProfile(): PerformanceProfile {
+    const unmeasured = (unit: string): MetricPercentiles => ({
+      p50: null,
+      p95: null,
+      p99: null,
+      unit
+    });
     return {
       timestamp: new Date().toISOString(),
-      apiResponseTimeMs: {
-        p50: 24.5,
-        p95: 68.2,
-        p99: 112.0,
-        unit: "ms"
-      },
-      renderingThroughputFps: {
-        p50: 58.4,
-        p95: 52.1,
-        p99: 45.0,
-        unit: "FPS"
-      },
-      uploadThroughputMbps: {
-        p50: 38.2,
-        p95: 28.5,
-        p99: 18.0,
-        unit: "Mbps"
-      },
-      aiGenerationThroughputWps: {
-        p50: 125.0,
-        p95: 98.0,
-        p99: 72.0,
-        unit: "words/sec"
-      },
-      queueWaitTimeMs: {
-        p50: 120.0,
-        p95: 340.0,
-        p99: 850.0,
-        unit: "ms"
-      }
+      apiResponseTimeMs: unmeasured("ms"),
+      renderingThroughputFps: unmeasured("FPS"),
+      uploadThroughputMbps: unmeasured("Mbps"),
+      aiGenerationThroughputWps: unmeasured("words/sec"),
+      queueWaitTimeMs: unmeasured("ms")
     };
   }
 }

@@ -16,9 +16,12 @@ export interface SystemSnapshot {
   id: string;
   scope: SnapshotScope;
   regionId: string;
-  sizeMb: number;
-  checksum: string;
-  snapshotUrl: string;
+  // K4 — null: snapshot ini hanya catatan in-memory, tidak ada file yang
+  // benar-benar ditulis/dihitung ukurannya. DULU: sizeMb random 50–200,
+  // checksum palsu `sha256-<id>-chk`, URL gs:// palsu.
+  sizeMb: number | null;
+  checksum: string | null;
+  snapshotUrl: string | null;
   createdAt: Date;
 }
 
@@ -28,7 +31,10 @@ export class SnapshotManager {
   private snapshots: Map<string, SystemSnapshot> = new Map();
 
   private constructor() {
-    this.seedDefaultSnapshot();
+    // K4 — DULU: seed snapshot palsu 'snp-initial-001' (sizeMb 128,
+    // checksum palsu, URL gs:// palsu, dibuat "24 jam lalu") langsung ada
+    // begitu manager dibuat. Sekarang: mulai kosong; hanya snapshot yang
+    // benar-benar dibuat lewat createSnapshot() yang tercatat.
   }
 
   public static getInstance(): SnapshotManager {
@@ -38,20 +44,11 @@ export class SnapshotManager {
     return SnapshotManager.instance;
   }
 
-  private seedDefaultSnapshot(): void {
-    this.snapshots.set('snp-initial-001', {
-      id: 'snp-initial-001',
-      scope: 'FULL',
-      regionId: 'us-central1',
-      sizeMb: 128,
-      checksum: 'sha256-snp-initial-001-chk',
-      snapshotUrl: 'gs://eaos-snapshots/snp-initial-001.bin',
-      createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000)
-    });
-  }
-
   /**
    * Generates a new point-in-time system snapshot.
+   * K4 — sizeMb/checksum/snapshotUrl null: tidak ada file snapshot yang
+   * benar-benar ditulis ke storage, jadi tidak ada ukuran/checksum/URL
+   * yang bisa dilaporkan jujur.
    */
   public async createSnapshot(scope: SnapshotScope = 'FULL', regionId = 'us-central1'): Promise<SystemSnapshot> {
     const id = `snp-${scope.toLowerCase()}-${Math.random().toString(36).substring(2, 6)}-${Date.now()}`;
@@ -59,9 +56,9 @@ export class SnapshotManager {
       id,
       scope,
       regionId,
-      sizeMb: Math.round(50 + Math.random() * 150),
-      checksum: `sha256-${id}-chk`,
-      snapshotUrl: `gs://eaos-snapshots/${id}.bin`,
+      sizeMb: null,
+      checksum: null,
+      snapshotUrl: null,
       createdAt: new Date()
     };
 

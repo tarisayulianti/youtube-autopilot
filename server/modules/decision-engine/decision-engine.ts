@@ -38,15 +38,20 @@ export interface ComprehensiveDecisionResult {
  * DECISION ENGINE ORCHESTRATOR
  * Primary entry point for AI Decision Intelligence evaluating candidate payloads from Content Factory.
  */
-export async function evaluateDecisionCandidate(input: CandidateInputPayload): Promise<ComprehensiveDecisionResult> {
+export async function evaluateDecisionCandidate(input: CandidateInputPayload): Promise<ComprehensiveDecisionResult | null> {
   const startTime = Date.now();
   console.log(`[DECISION ENGINE] Evaluating candidate: ${input.candidateId} (Topic: "${input.topic}")`);
 
   // Step 1: Candidate Evaluation Across 10 Dimensions
   const evaluation = evaluateCandidateDimensions(input);
 
-  // Step 2: Predictive Estimation (11 Metrics + 95% Confidence Intervals)
+  // Step 2: Predictive Estimation (model T4 — median + IQR riwayat channel).
+  // null = data riwayat belum cukup → evaluasi DITOLAK, tidak ada yang disimpan.
   const prediction = predictCandidatePerformance(input, evaluation);
+  if (prediction === null) {
+    console.log(`[DECISION ENGINE] Candidate ${input.candidateId} rejected: insufficient historical data for prediction.`);
+    return null;
+  }
 
   // Step 3: Confidence Score & Variance Analysis
   const confidence = calculateCandidateConfidence(input, evaluation, prediction);
@@ -191,7 +196,7 @@ export async function evaluateDecisionCandidate(input: CandidateInputPayload): P
 /**
  * Convenience handler evaluating a Content Factory Job output directly
  */
-export async function processContentFactoryJobCandidate(job: any): Promise<ComprehensiveDecisionResult> {
+export async function processContentFactoryJobCandidate(job: any): Promise<ComprehensiveDecisionResult | null> {
   const output = job.output || {};
   const topic = job.input?.topicHint || output.ideaResult?.videoTitle || 'AI Technology';
   const candidateInput: CandidateInputPayload = {

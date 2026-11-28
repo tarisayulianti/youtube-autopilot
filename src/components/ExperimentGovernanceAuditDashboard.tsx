@@ -53,24 +53,26 @@ export default function ExperimentGovernanceAuditDashboard() {
     fetchReport();
   }, []);
 
-  const score = report?.score?.compositeScore ?? 98;
-  const isPassing = report?.score?.isPassing ?? true;
-  const breakdown = report?.score?.breakdown || {
-    doctrine: 96,
-    policy: 94,
-    portfolio: 98,
-    memory: 100,
-    certification: 100,
-    risk: 100
+  const score = report?.score?.compositeScore ?? null;
+  const isPassing = report?.score?.isPassing ?? null;
+  // HONESTY (K4): no fabricated default audit (was 96/94/98/100/100/100 with
+  // "Default ... Compliant" detail lines). Unknown sectors render as null.
+  const breakdown = report?.score?.breakdown ?? {
+    doctrine: null,
+    policy: null,
+    portfolio: null,
+    memory: null,
+    certification: null,
+    risk: null
   };
 
-  const doctrine = report?.doctrine || { alignedCount: 2, violationCount: 0, score: 96, details: ["Default Doctrine Compliant"] };
-  const policy = report?.policy || { policyPassing: true, activeViolationsCount: 0, unauthorizedTriggersCount: 0, score: 94, details: ["Default Policy Compliant"] };
-  const portfolio = report?.portfolio || { concentrationRisk: 'Low', diversificationScore: 98, totalBudgetAllocated: 120, score: 98, details: ["Default Portfolio Compliant"] };
-  const memory = report?.memory || { hasOrphans: false, brokenLineageCount: 0, orphanIds: [], totalExperimentNodes: 8, score: 100, details: ["Default Memory Lineage Clear"] };
-  const certification = report?.certification || { isCertified: true, score: 100, safetyScore: 98, accuracyScore: 96, reliabilityScore: 97, details: ["Default Certified"] };
-  const risk = report?.risk || { score: 100, criticalCount: 0, highCount: 0, mediumCount: 1, lowCount: 2, profiles: [], details: ["Default Risk Compliant"] };
-  const watchdog = report?.watchdog || { safetyCheckPassed: true, activeBreachesDetectedCount: 0, unresolvedGapsCount: 0, log: ["All services normal."] };
+  const doctrine = report?.doctrine ?? { alignedCount: 0, violationCount: 0, score: null, details: [] };
+  const policy = report?.policy ?? { policyPassing: null, activeViolationsCount: 0, unauthorizedTriggersCount: 0, score: null, details: [] };
+  const portfolio = report?.portfolio ?? { concentrationRisk: '—', diversificationScore: null, totalBudgetAllocated: null, score: null, details: [] };
+  const memory = report?.memory ?? { hasOrphans: false, brokenLineageCount: 0, orphanIds: [], totalExperimentNodes: 0, score: null, details: [] };
+  const certification = report?.certification ?? { isCertified: null, score: null, safetyScore: null, accuracyScore: null, reliabilityScore: null, details: [] };
+  const risk = report?.risk ?? { score: null, criticalCount: 0, highCount: 0, mediumCount: 0, lowCount: 0, profiles: [], details: [] };
+  const watchdog = report?.watchdog ?? { safetyCheckPassed: null, activeBreachesDetectedCount: 0, unresolvedGapsCount: 0, log: [] };
 
   return (
     <div className="space-y-6">
@@ -118,18 +120,22 @@ export default function ExperimentGovernanceAuditDashboard() {
           <div>
             <span className="text-xs font-mono uppercase text-rose-400 font-bold tracking-wider block">Unified Governance Score</span>
             <div className="flex items-baseline gap-2 mt-4">
-              <span className="text-6xl font-black text-white tracking-tight">{score}</span>
+              <span className="text-6xl font-black text-white tracking-tight">{score ?? "—"}</span>
               <span className="text-sm font-mono text-slate-400 font-bold">/ 100 PTS</span>
             </div>
             
             <div className="mt-4">
-              {isPassing ? (
+              {isPassing === true ? (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-bold text-emerald-400 bg-emerald-950/30 border border-emerald-900/60 rounded-full">
                   <ShieldCheck className="w-4 h-4" /> {"COMPLIANCE PASSED (>= 95)"}
                 </span>
-              ) : (
+              ) : isPassing === false ? (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-bold text-rose-450 text-rose-400 bg-rose-955/30 border border-rose-900/60 rounded-full">
                   <ShieldAlert className="w-4 h-4" /> FAIL
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-bold text-slate-400 bg-slate-900 border border-slate-800 rounded-full">
+                  Belum ada data
                 </span>
               )}
             </div>
@@ -167,10 +173,10 @@ export default function ExperimentGovernanceAuditDashboard() {
             <div className="bg-white/2 p-3.5 rounded-xl border border-white/5 space-y-2">
               <div className="flex justify-between items-center">
                 <span className="text-xs text-slate-350 text-slate-300 font-bold">Doctrine Alignment</span>
-                <span className="font-mono text-xs font-bold text-slate-200">{breakdown.doctrine}%</span>
+                <span className="font-mono text-xs font-bold text-slate-200">{breakdown.doctrine != null ? `${breakdown.doctrine}%` : "—"}</span>
               </div>
               <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
-                <div className="h-full bg-rose-500 rounded-full" style={{ width: `${breakdown.doctrine}%` }} />
+                <div className="h-full bg-rose-500 rounded-full" style={{ width: `${breakdown.doctrine ?? 0}%` }} />
               </div>
               <div className="flex justify-between text-[10px] font-mono text-slate-500">
                 <span>Weight: 15%</span>
@@ -182,10 +188,10 @@ export default function ExperimentGovernanceAuditDashboard() {
             <div className="bg-white/2 p-3.5 rounded-xl border border-white/5 space-y-2">
               <div className="flex justify-between items-center">
                 <span className="text-xs text-slate-300 font-bold font-sans">Policy Compliance</span>
-                <span className="font-mono text-xs font-bold text-slate-200">{breakdown.policy}%</span>
+                <span className="font-mono text-xs font-bold text-slate-200">{breakdown.policy != null ? `${breakdown.policy}%` : "—"}</span>
               </div>
               <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
-                <div className="h-full bg-rose-500 rounded-full" style={{ width: `${breakdown.policy}%` }} />
+                <div className="h-full bg-rose-500 rounded-full" style={{ width: `${breakdown.policy ?? 0}%` }} />
               </div>
               <div className="flex justify-between text-[10px] font-mono text-slate-500">
                 <span>Weight: 20%</span>
@@ -197,10 +203,10 @@ export default function ExperimentGovernanceAuditDashboard() {
             <div className="bg-white/2 p-3.5 rounded-xl border border-white/5 space-y-2">
               <div className="flex justify-between items-center">
                 <span className="text-xs text-slate-300 font-bold">Portfolio Impact</span>
-                <span className="font-mono text-xs font-bold text-slate-200">{breakdown.portfolio}%</span>
+                <span className="font-mono text-xs font-bold text-slate-200">{breakdown.portfolio != null ? `${breakdown.portfolio}%` : "—"}</span>
               </div>
               <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
-                <div className="h-full bg-rose-500 rounded-full" style={{ width: `${breakdown.portfolio}%` }} />
+                <div className="h-full bg-rose-500 rounded-full" style={{ width: `${breakdown.portfolio ?? 0}%` }} />
               </div>
               <div className="flex justify-between text-[10px] font-mono text-slate-500">
                 <span>Weight: 15%</span>
@@ -212,10 +218,10 @@ export default function ExperimentGovernanceAuditDashboard() {
             <div className="bg-white/2 p-3.5 rounded-xl border border-white/5 space-y-2">
               <div className="flex justify-between items-center">
                 <span className="text-xs text-slate-300 font-bold">Memory Trace Lineage</span>
-                <span className="font-mono text-xs font-bold text-slate-200">{breakdown.memory}%</span>
+                <span className="font-mono text-xs font-bold text-slate-200">{breakdown.memory != null ? `${breakdown.memory}%` : "—"}</span>
               </div>
               <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
-                <div className="h-full bg-rose-500 rounded-full" style={{ width: `${breakdown.memory}%` }} />
+                <div className="h-full bg-rose-500 rounded-full" style={{ width: `${breakdown.memory ?? 0}%` }} />
               </div>
               <div className="flex justify-between text-[10px] font-mono text-slate-500">
                 <span>Weight: 20%</span>
@@ -304,11 +310,11 @@ export default function ExperimentGovernanceAuditDashboard() {
                 </div>
                 <div className="flex justify-between">
                   <span>Metric Diversification:</span>
-                  <span className="text-slate-200 font-bold">{portfolio.diversificationScore}%</span>
+                  <span className="text-slate-200 font-bold">{portfolio.diversificationScore != null ? `${portfolio.diversificationScore}%` : "—"}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Total Budget Allocation:</span>
-                  <span className="text-slate-200 font-bold">${portfolio.totalBudgetAllocated}</span>
+                  <span className="text-slate-200 font-bold">${portfolio.totalBudgetAllocated ?? "—"}</span>
                 </div>
               </div>
             </div>

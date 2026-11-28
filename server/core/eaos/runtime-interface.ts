@@ -23,7 +23,8 @@ export interface IRuntime {
     uptimeSeconds: number;
     lastHeartbeat: Date;
     memoryUsageBytes: number;
-    cpuUsagePercent: number;
+    // K4 — null: tidak ada pengukuran CPU per-runtime.
+    cpuUsagePercent: number | null;
     restartCount: number;
     errorCount: number;
     successCount: number;

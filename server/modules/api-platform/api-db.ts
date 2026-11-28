@@ -137,28 +137,20 @@ export class ApiDatabase {
       id: 'wh-001',
       appId: app.id,
       organizationId: app.organizationId,
-      targetUrl: 'https://api.enterprise.corp/webhooks/ceo-events',
+      // HONESTY (K4): no real subscriber URL exists. Previously this seeded an
+      // active subscription to a nonexistent corporate domain, and publishEvent()
+      // recorded fabricated "200 OK" deliveries for it. Paused + no URL.
+      targetUrl: '',
       events: ['publishing.completed', 'rendering.completed', 'invoice.paid', 'company_brain.decision'],
-      secret: 'whsec_98f7a6b5c4d3e2f1',
-      status: 'active',
+      secret: '',
+      status: 'paused',
       createdAt: new Date().toISOString(),
       failureCount: 0
     };
     this.webhooks.set(sub.id, sub);
 
-    // Initial seed metrics
-    this.metrics.push({
-      id: 'metric-001',
-      apiKeyId: key.id,
-      appId: app.id,
-      organizationId: app.organizationId,
-      endpoint: '/api/v1/agents/execute',
-      method: 'POST',
-      statusCode: 200,
-      latencyMs: 142,
-      timestamp: new Date().toISOString(),
-      consumerIp: '192.168.1.100'
-    });
+    // No seed metrics: metrics start empty and are recorded from real traffic.
+    // (Previously a fabricated 200 / 142ms record for /api/v1/agents/execute.)
   }
 
   // Developer Methods

@@ -70,9 +70,9 @@ export default function GovernanceDriftDetectorDashboard() {
     fetchDriftReport();
   }, []);
 
-  const totalMetricsRaw = data?.ecosystemMetricsCoverage?.totalMetricsAvailable || 31;
-  const activeMetricsRaw = data?.ecosystemMetricsCoverage?.metricsActive || 27;
-  const coveragePercentRaw = data?.ecosystemMetricsCoverage?.ecosystemCoveragePercentage || 87;
+  const totalMetricsRaw = data?.ecosystemMetricsCoverage?.totalMetricsAvailable ?? null;
+  const activeMetricsRaw = data?.ecosystemMetricsCoverage?.metricsActive ?? null;
+  const coveragePercentRaw = data?.ecosystemMetricsCoverage?.ecosystemCoveragePercentage ?? null;
 
   return (
     <div id="governance-drift-detector-root" className="space-y-8 bg-slate-950 text-slate-100 font-sans">
@@ -125,12 +125,12 @@ export default function GovernanceDriftDetectorDashboard() {
               Ecosystem Target Range
             </span>
             <span className="text-[10px] bg-indigo-950 text-indigo-400 border border-indigo-900 px-1.5 py-0.5 rounded font-mono font-bold">
-              31 METRICS
+              {totalMetricsRaw ?? "—"} METRICS
             </span>
           </div>
           <div className="mt-4 flex items-end justify-between">
             <div>
-              <span className="text-3xl font-extrabold text-white tracking-tight">{totalMetricsRaw} Scanned</span>
+              <span className="text-3xl font-extrabold text-white tracking-tight">{totalMetricsRaw ?? "—"} Scanned</span>
               <p className="text-[11px] text-slate-400 mt-1">Total active variables read passively</p>
             </div>
             <Database className="h-9 w-9 text-slate-700 font-bold" />
@@ -144,12 +144,12 @@ export default function GovernanceDriftDetectorDashboard() {
               Monitored State Length
             </span>
             <span className="text-[10px] bg-indigo-950 text-indigo-300 border border-indigo-900 px-1.5 py-0.5 rounded font-mono font-bold">
-              27 ACTIVE
+              {activeMetricsRaw ?? "—"} ACTIVE
             </span>
           </div>
           <div className="mt-4 flex items-end justify-between">
             <div>
-              <span className="text-3xl font-extrabold text-white tracking-tight">{activeMetricsRaw} Tracked</span>
+              <span className="text-3xl font-extrabold text-white tracking-tight">{activeMetricsRaw ?? "—"} Tracked</span>
               <p className="text-[11px] text-slate-400 mt-1">Continual verification polling enabled</p>
             </div>
             <Activity className="h-9 w-9 text-slate-700" />
@@ -168,7 +168,7 @@ export default function GovernanceDriftDetectorDashboard() {
           </div>
           <div className="mt-4 flex items-end justify-between">
             <div>
-              <span className="text-3xl font-extrabold text-emerald-400 tracking-tight">{coveragePercentRaw}%</span>
+              <span className="text-3xl font-extrabold text-emerald-400 tracking-tight">{coveragePercentRaw != null ? `${coveragePercentRaw}%` : "—"}</span>
               <p className="text-[11px] text-slate-400 mt-1">Ecosystem monitoring compliance</p>
             </div>
             <Percent className="h-9 w-9 text-emerald-900/60" />

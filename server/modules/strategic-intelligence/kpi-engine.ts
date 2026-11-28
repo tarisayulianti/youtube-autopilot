@@ -7,95 +7,29 @@ export interface ComprehensiveKPISet {
   generatedAt: string;
 }
 
-export function generateKPISet(period: 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'YEARLY' = 'MONTHLY'): ComprehensiveKPISet {
+// Perbandingan KPI vs periode sebelumnya.
+// Sebelumnya nilai "previous" dikarang dari pembagi tetap (views/1.12,
+// revenue/1.14, CTR-0.4, dst.) sehingga changePercentage dan trend selalu
+// terlihat naik. Sekarang: tidak ada snapshot periode sebelumnya yang
+// tersimpan di DB, jadi previousValue/changePercentage = null dan
+// trend = 'UNKNOWN'. Hanya currentValue yang berasal dari data nyata.
+// Bila performa channel null (data riwayat < 3 video usable) -> return null.
+export function generateKPISet(period: 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'YEARLY' = 'MONTHLY'): ComprehensiveKPISet | null {
   const current = analyzeChannelPerformance(period);
-  
-  // Historical multipliers to simulate comparative periods
-  const prevViews = Math.round(current.views / 1.12);
-  const prevWatchTime = Math.round(current.watchTimeHours / 1.10);
-  const prevSubs = Math.round(current.subscribersGained / 1.15);
-  const prevRevenue = Math.round((current.revenue / 1.14) * 100) / 100;
-  const prevRPM = Math.round((current.rpm / 1.05) * 100) / 100;
-  const prevCTR = Math.round((current.ctr - 0.4) * 10) / 10;
-  const prevRetention = Math.round((current.retention - 1.2) * 10) / 10;
-  const prevImpressions = Math.round(current.impressions / 1.11);
+  if (current === null) {
+    return null;
+  }
 
-  const calcChange = (curr: number, prev: number) => {
-    if (!prev) return 0;
-    return Math.round(((curr - prev) / prev) * 1000) / 10;
-  };
-
-  const getTrend = (pct: number): 'UP' | 'DOWN' | 'STABLE' => {
-    if (pct > 1.0) return 'UP';
-    if (pct < -1.0) return 'DOWN';
-    return 'STABLE';
-  };
-
+  // Tanpa data periode sebelumnya, tidak ada perbandingan yang jujur.
   const comparisons: KPIComparison[] = [
-    {
-      metric: 'Views',
-      currentValue: current.views,
-      previousValue: prevViews,
-      changePercentage: calcChange(current.views, prevViews),
-      trend: getTrend(calcChange(current.views, prevViews)),
-      unit: 'views'
-    },
-    {
-      metric: 'Watch Time',
-      currentValue: current.watchTimeHours,
-      previousValue: prevWatchTime,
-      changePercentage: calcChange(current.watchTimeHours, prevWatchTime),
-      trend: getTrend(calcChange(current.watchTimeHours, prevWatchTime)),
-      unit: 'hours'
-    },
-    {
-      metric: 'Subscribers',
-      currentValue: current.subscribersGained,
-      previousValue: prevSubs,
-      changePercentage: calcChange(current.subscribersGained, prevSubs),
-      trend: getTrend(calcChange(current.subscribersGained, prevSubs)),
-      unit: 'subs'
-    },
-    {
-      metric: 'Revenue',
-      currentValue: current.revenue,
-      previousValue: prevRevenue,
-      changePercentage: calcChange(current.revenue, prevRevenue),
-      trend: getTrend(calcChange(current.revenue, prevRevenue)),
-      unit: 'USD'
-    },
-    {
-      metric: 'RPM',
-      currentValue: current.rpm,
-      previousValue: prevRPM,
-      changePercentage: calcChange(current.rpm, prevRPM),
-      trend: getTrend(calcChange(current.rpm, prevRPM)),
-      unit: 'USD'
-    },
-    {
-      metric: 'CTR',
-      currentValue: current.ctr,
-      previousValue: prevCTR,
-      changePercentage: calcChange(current.ctr, prevCTR),
-      trend: getTrend(calcChange(current.ctr, prevCTR)),
-      unit: '%'
-    },
-    {
-      metric: 'Retention',
-      currentValue: current.retention,
-      previousValue: prevRetention,
-      changePercentage: calcChange(current.retention, prevRetention),
-      trend: getTrend(calcChange(current.retention, prevRetention)),
-      unit: '%'
-    },
-    {
-      metric: 'Impressions',
-      currentValue: current.impressions,
-      previousValue: prevImpressions,
-      changePercentage: calcChange(current.impressions, prevImpressions),
-      trend: getTrend(calcChange(current.impressions, prevImpressions)),
-      unit: 'impressions'
-    }
+    { metric: 'Views', currentValue: current.views, previousValue: null, changePercentage: null, trend: 'UNKNOWN', unit: 'views' },
+    { metric: 'Watch Time', currentValue: current.watchTimeHours, previousValue: null, changePercentage: null, trend: 'UNKNOWN', unit: 'hours' },
+    { metric: 'Subscribers', currentValue: current.subscribersGained, previousValue: null, changePercentage: null, trend: 'UNKNOWN', unit: 'subs' },
+    { metric: 'Revenue', currentValue: current.revenue, previousValue: null, changePercentage: null, trend: 'UNKNOWN', unit: 'USD' },
+    { metric: 'RPM', currentValue: current.rpm, previousValue: null, changePercentage: null, trend: 'UNKNOWN', unit: 'USD' },
+    { metric: 'CTR', currentValue: current.ctr, previousValue: null, changePercentage: null, trend: 'UNKNOWN', unit: '%' },
+    { metric: 'Retention', currentValue: current.retention, previousValue: null, changePercentage: null, trend: 'UNKNOWN', unit: '%' },
+    { metric: 'Impressions', currentValue: current.impressions, previousValue: null, changePercentage: null, trend: 'UNKNOWN', unit: 'impressions' }
   ];
 
   return {
