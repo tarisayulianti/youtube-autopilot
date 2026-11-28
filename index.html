@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Remix: YouTube AI Autopilot Platform</title>
+    <meta
+      name="description"
+      content="An AI-powered SaaS platform for YouTube channel analysis, competitor insight, trend research, automated script drafting, and performance prediction."
+    />
+    <meta property="og:title" content="Remix: YouTube AI Autopilot Platform" />
+    <meta
+      property="og:description"
+      content="An AI-powered SaaS platform for YouTube channel analysis, competitor insight, trend research, automated script drafting, and performance prediction."
+    />
+  </head>
+  <body>
+    <div id="root">
+      <!-- T1: fallback boot. React mengganti seluruh isi #root saat mount,
+           jadi pesan ini hanya terlihat selama loading, atau bila JS gagal
+           dimuat sama sekali (chunk 404/cache basi) — bukan layar putih. -->
+      <div
+        id="boot-fallback"
+        style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0f172a;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;padding:24px;text-align:center"
+      >
+        <div style="font-size:16px;font-weight:600;margin-bottom:8px">
+          Memuat YouTube AI Autopilot&hellip;
+        </div>
+        <div style="font-size:13px;color:#94a3b8">
+          Jika halaman ini tidak berubah, periksa koneksi lalu muat ulang.
+        </div>
+      </div>
+    </div>
+    <noscript>
+      <div
+        style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;padding:24px;text-align:center"
+      >
+        <div>
+          <div style="font-size:16px;font-weight:600;margin-bottom:8px">
+            JavaScript dibutuhkan
+          </div>
+          <div style="font-size:13px;color:#94a3b8">
+            Aplikasi ini membutuhkan JavaScript yang aktif untuk berjalan.
+          </div>
+        </div>
+      </div>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // T1: deteksi gagal boot. Bila chunk JS gagal dimuat (misal cache basi
+      // setelah deploy baru: "Failed to fetch dynamically imported module" /
+      // "Loading chunk ... failed"), atau React tidak mount dalam 30 detik,
+      // tampilkan pesan error yang jelas + tombol muat ulang, bukan layar putih.
+      (function () {
+        var shown = false;
+        function showBootError() {
+          if (shown) return;
+          shown = true;
+          var root = document.getElementById('root');
+          if (!root) return;
+          root.innerHTML =
+            '<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0f172a;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;padding:24px;text-align:center">' +
+            '<div style="font-size:16px;font-weight:600;margin-bottom:8px">Aplikasi gagal dimuat</div>' +
+            '<div style="font-size:13px;color:#94a3b8;max-width:480px;margin-bottom:20px">File aplikasi tidak bisa dimuat. Ini biasanya terjadi karena versi aplikasi yang tersimpan di cache sudah kedaluwarsa setelah pembaruan. Muat ulang halaman untuk mengambil versi terbaru.</div>' +
+            '<button onclick="window.location.reload()" style="padding:10px 20px;font-size:14px;font-weight:600;color:#0f172a;background:#e2e8f0;border:none;border-radius:8px;cursor:pointer">Muat Ulang Halaman</button>' +
+            '</div>';
+        }
+        function isChunkError(message) {
+          return /failed to fetch dynamically imported module|loading chunk [\w-]+ failed|importing a module script failed|failed to load module script/i.test(
+            String(message || ''),
+          );
+        }
+        // Gagal load resource (script/link) — capture phase agar tertangkap.
+        window.addEventListener(
+          'error',
+          function (event) {
+            var target = event.target;
+            if (target && target !== window && (target.tagName === 'SCRIPT' || target.tagName === 'LINK')) {
+              showBootError();
+            } else if (isChunkError(event.message)) {
+              showBootError();
+            }
+          },
+          true,
+        );
+        // Dynamic import yang gagal muncul sebagai unhandledrejection.
+        window.addEventListener('unhandledrejection', function (event) {
+          var reason = event.reason;
+          var message = (reason && reason.message) || String(reason || '');
+          if (isChunkError(message)) {
+            showBootError();
+          }
+        });
+        // React mengganti isi #root saat mount; bila fallback masih ada
+        // setelah 30 detik, berarti boot macet.
+        setTimeout(function () {
+          if (document.getElementById('boot-fallback')) {
+            showBootError();
+          }
+        }, 30000);
+      })();
+    </script>
+  </body>
+</html>

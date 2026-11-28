@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix: YouTube AI Autopilot Platform",
+  "description": "An AI-powered SaaS platform for YouTube channel analysis, competitor insight, trend research, automated script drafting, and performance prediction.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
