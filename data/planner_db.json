@@ -1,0 +1,415 @@
+{
+  "planner_goals": [
+    {
+      "id": "goal-001",
+      "type": "subscribers",
+      "targetValue": 100000,
+      "currentValue": 84200,
+      "unit": "Subscribers",
+      "priority": "high",
+      "status": "active",
+      "targetDate": "2026-09-30T00:00:00Z"
+    },
+    {
+      "id": "goal-002",
+      "type": "ctr",
+      "targetValue": 8.5,
+      "currentValue": 6.8,
+      "unit": "% Click-Through Rate",
+      "priority": "critical",
+      "status": "active",
+      "targetDate": "2026-07-15T00:00:00Z"
+    },
+    {
+      "id": "goal-003",
+      "type": "watch_time",
+      "targetValue": 500000,
+      "currentValue": 478000,
+      "unit": "Hours",
+      "priority": "medium",
+      "status": "active",
+      "targetDate": "2026-08-31T00:00:00Z"
+    }
+  ],
+  "planner_opportunities": [
+    {
+      "id": "opp-gap-1795872660971-1",
+      "title": "Capitalize on: thumbnail color saturation and luminance discrepancy Integration",
+      "type": "gap",
+      "niche": "Tech & AI Software Development",
+      "audienceSegment": "Core Developers & Builders",
+      "sourceIndicator": "Causal Hypothesis (hyp-002) with 92.7% confidence",
+      "confidenceScore": 93,
+      "potentialImpact": 100,
+      "detectedAt": "2026-11-28T13:31:00.972Z"
+    },
+    {
+      "id": "opp-ret-base-1795872660972",
+      "title": "Tactical Hook Placement optimization (delaying syntax cognitive load)",
+      "type": "retention",
+      "niche": "Education",
+      "audienceSegment": "Intermediate Engineers",
+      "sourceIndicator": "Causal Model relationship rel-002",
+      "confidenceScore": 88,
+      "potentialImpact": 84,
+      "detectedAt": "2026-11-28T13:31:00.972Z"
+    },
+    {
+      "id": "opp-ctr-1795872660972-3",
+      "title": "Emulate formatting pattern from highest CTR video: \"The Cold Truth About [Vulnerability] in [Current Year]\"",
+      "type": "ctr",
+      "niche": "Education",
+      "audienceSegment": "Organic Browse Viewers",
+      "sourceIndicator": "Past video historic CTR peaks (vid-003)",
+      "confidenceScore": 94,
+      "potentialImpact": 91,
+      "detectedAt": "2026-11-28T13:31:00.972Z"
+    },
+    {
+      "id": "opp-topic-1795872660972-0",
+      "title": "Emerging Trend Hijack: Blueprinted tutorial on \"Gemini 3.5 Live API\"",
+      "type": "topic",
+      "niche": "Tech & AI Software Development",
+      "audienceSegment": "Early Adopters",
+      "sourceIndicator": "Market Intelligence Trends Index (Gemini 3.5 Live API)",
+      "confidenceScore": 89,
+      "potentialImpact": 85,
+      "detectedAt": "2026-11-28T13:31:00.972Z"
+    },
+    {
+      "id": "opp-topic-1795872660972-1",
+      "title": "Emerging Trend Hijack: Blueprinted tutorial on \"Scale-to-Zero PostgreSQL\"",
+      "type": "topic",
+      "niche": "Tech & AI Software Development",
+      "audienceSegment": "Early Adopters",
+      "sourceIndicator": "Market Intelligence Trends Index (Scale-to-Zero PostgreSQL)",
+      "confidenceScore": 87,
+      "potentialImpact": 84,
+      "detectedAt": "2026-11-28T13:31:00.972Z"
+    }
+  ],
+  "planner_strategies": [
+    {
+      "id": "strat-1795872660973-0",
+      "goalId": "goal-001",
+      "themes": [
+        {
+          "id": "theme-1795872660973-0",
+          "themeName": "Strategic Expansion: Capitalize on Pillar",
+          "pillarNiche": "Tech & AI Software Development",
+          "focusGoalId": "goal-001",
+          "associatedOpportunityIds": [
+            "opp-gap-1795872660971-1"
+          ]
+        }
+      ],
+      "clusters": [
+        {
+          "id": "cluster-1795872660973-0",
+          "themeId": "theme-1795872660973-0",
+          "clusterName": "Tech & AI Software Development - GAP Optimization Loop",
+          "estimatedVolume": 12000,
+          "strategicWeight": 93
+        }
+      ],
+      "candidates": [
+        {
+          "id": "cand-1795872660973-0",
+          "clusterId": "cluster-1795872660973-0",
+          "suggestedTitle": "The Zero-Cost Blueprint: thumbnail color saturation and luminance discrepancy Integration",
+          "plannedCategory": "Tech & AI Software Development",
+          "primaryValueProposition": "Addresses underserved browser demand for Core Developers & Builders via Causal Hypothesis (hyp-002) with 92.7% confidence.",
+          "priorityScore": 76
+        }
+      ],
+      "plans": [
+        {
+          "id": "plan-1795872660973-0",
+          "videoCandidateId": "cand-1795872660973-0",
+          "scheduledPublishDate": "2026-12-01T13:31:00.973Z",
+          "suggestedTimeUtc": "13:00",
+          "targetCtrRange": "10.0% - 12.5%",
+          "targetWatchTime": "65000 mins"
+        }
+      ],
+      "createdAt": "2026-11-28T13:31:00.973Z",
+      "updatedAt": "2026-11-28T13:31:00.973Z"
+    },
+    {
+      "id": "strat-1795872660973-1",
+      "goalId": "goal-003",
+      "themes": [
+        {
+          "id": "theme-1795872660973-1",
+          "themeName": "Strategic Expansion: Tactical Hook Placement optimization (delaying syntax cognitive load) Pillar",
+          "pillarNiche": "Education",
+          "focusGoalId": "goal-003",
+          "associatedOpportunityIds": [
+            "opp-ret-base-1795872660972"
+          ]
+        }
+      ],
+      "clusters": [
+        {
+          "id": "cluster-1795872660973-1",
+          "themeId": "theme-1795872660973-1",
+          "clusterName": "Education - RETENTION Optimization Loop",
+          "estimatedVolume": 10080,
+          "strategicWeight": 88
+        }
+      ],
+      "candidates": [
+        {
+          "id": "cand-1795872660973-1",
+          "clusterId": "cluster-1795872660973-1",
+          "suggestedTitle": "Double Your Retention: Fixing Cognitive Overhead in Video Hooks",
+          "plannedCategory": "Education",
+          "primaryValueProposition": "Addresses underserved browser demand for Intermediate Engineers via Causal Model relationship rel-002.",
+          "priorityScore": 69
+        }
+      ],
+      "plans": [
+        {
+          "id": "plan-1795872660973-1",
+          "videoCandidateId": "cand-1795872660973-1",
+          "scheduledPublishDate": "2026-12-04T13:31:00.973Z",
+          "suggestedTimeUtc": "13:00",
+          "targetCtrRange": "8.4% - 10.5%",
+          "targetWatchTime": "54600 mins"
+        }
+      ],
+      "createdAt": "2026-11-28T13:31:00.973Z",
+      "updatedAt": "2026-11-28T13:31:00.973Z"
+    },
+    {
+      "id": "strat-1795872660973-2",
+      "goalId": "goal-002",
+      "themes": [
+        {
+          "id": "theme-1795872660973-2",
+          "themeName": "Strategic Expansion: Emulate formatting pattern from highest CTR video Pillar",
+          "pillarNiche": "Education",
+          "focusGoalId": "goal-002",
+          "associatedOpportunityIds": [
+            "opp-ctr-1795872660972-3"
+          ]
+        }
+      ],
+      "clusters": [
+        {
+          "id": "cluster-1795872660973-2",
+          "themeId": "theme-1795872660973-2",
+          "clusterName": "Education - CTR Optimization Loop",
+          "estimatedVolume": 10920,
+          "strategicWeight": 94
+        }
+      ],
+      "candidates": [
+        {
+          "id": "cand-1795872660973-2",
+          "clusterId": "cluster-1795872660973-2",
+          "suggestedTitle": "Unlocking Extreme Browse: My Formatting Blueprint Revealed",
+          "plannedCategory": "Education",
+          "primaryValueProposition": "Addresses underserved browser demand for Organic Browse Viewers via Past video historic CTR peaks (vid-003).",
+          "priorityScore": 78
+        }
+      ],
+      "plans": [
+        {
+          "id": "plan-1795872660973-2",
+          "videoCandidateId": "cand-1795872660973-2",
+          "scheduledPublishDate": "2026-12-07T13:31:00.973Z",
+          "suggestedTimeUtc": "13:00",
+          "targetCtrRange": "9.1% - 11.4%",
+          "targetWatchTime": "59150 mins"
+        }
+      ],
+      "createdAt": "2026-11-28T13:31:00.973Z",
+      "updatedAt": "2026-11-28T13:31:00.973Z"
+    },
+    {
+      "id": "strat-1795872660974-3",
+      "goalId": "goal-001",
+      "themes": [
+        {
+          "id": "theme-1795872660974-3",
+          "themeName": "Strategic Expansion: Emerging Trend Hijack Pillar",
+          "pillarNiche": "Tech & AI Software Development",
+          "focusGoalId": "goal-001",
+          "associatedOpportunityIds": [
+            "opp-topic-1795872660972-0"
+          ]
+        }
+      ],
+      "clusters": [
+        {
+          "id": "cluster-1795872660974-3",
+          "themeId": "theme-1795872660974-3",
+          "clusterName": "Tech & AI Software Development - TOPIC Optimization Loop",
+          "estimatedVolume": 10200,
+          "strategicWeight": 89
+        }
+      ],
+      "candidates": [
+        {
+          "id": "cand-1795872660974-3",
+          "clusterId": "cluster-1795872660974-3",
+          "suggestedTitle": "Unlocking Extreme Browse: My Formatting Blueprint Revealed",
+          "plannedCategory": "Tech & AI Software Development",
+          "primaryValueProposition": "Addresses underserved browser demand for Early Adopters via Market Intelligence Trends Index (Gemini 3.5 Live API).",
+          "priorityScore": 71
+        }
+      ],
+      "plans": [
+        {
+          "id": "plan-1795872660974-3",
+          "videoCandidateId": "cand-1795872660974-3",
+          "scheduledPublishDate": "2026-12-10T13:31:00.974Z",
+          "suggestedTimeUtc": "13:00",
+          "targetCtrRange": "8.5% - 10.6%",
+          "targetWatchTime": "55250 mins"
+        }
+      ],
+      "createdAt": "2026-11-28T13:31:00.974Z",
+      "updatedAt": "2026-11-28T13:31:00.974Z"
+    },
+    {
+      "id": "strat-1795872660974-4",
+      "goalId": "goal-001",
+      "themes": [
+        {
+          "id": "theme-1795872660974-4",
+          "themeName": "Strategic Expansion: Emerging Trend Hijack Pillar",
+          "pillarNiche": "Tech & AI Software Development",
+          "focusGoalId": "goal-001",
+          "associatedOpportunityIds": [
+            "opp-topic-1795872660972-1"
+          ]
+        }
+      ],
+      "clusters": [
+        {
+          "id": "cluster-1795872660974-4",
+          "themeId": "theme-1795872660974-4",
+          "clusterName": "Tech & AI Software Development - TOPIC Optimization Loop",
+          "estimatedVolume": 10080,
+          "strategicWeight": 87
+        }
+      ],
+      "candidates": [
+        {
+          "id": "cand-1795872660974-4",
+          "clusterId": "cluster-1795872660974-4",
+          "suggestedTitle": "Unlocking Extreme Browse: My Formatting Blueprint Revealed",
+          "plannedCategory": "Tech & AI Software Development",
+          "primaryValueProposition": "Addresses underserved browser demand for Early Adopters via Market Intelligence Trends Index (Scale-to-Zero PostgreSQL).",
+          "priorityScore": 70
+        }
+      ],
+      "plans": [
+        {
+          "id": "plan-1795872660974-4",
+          "videoCandidateId": "cand-1795872660974-4",
+          "scheduledPublishDate": "2026-12-13T13:31:00.974Z",
+          "suggestedTimeUtc": "13:00",
+          "targetCtrRange": "8.4% - 10.5%",
+          "targetWatchTime": "54600 mins"
+        }
+      ],
+      "createdAt": "2026-11-28T13:31:00.974Z",
+      "updatedAt": "2026-11-28T13:31:00.974Z"
+    }
+  ],
+  "planner_roadmaps": [
+    {
+      "id": "rm-7d-1795872660975",
+      "timeframe": "7_days",
+      "title": "The Zero-Cost Blueprint: thumbnail color saturation and luminance discrepancy Integration",
+      "description": "Deploy high-priority tactical video content. Primary objective: Addresses underserved browser demand for Core Developers & Builders via Causal Hypothesis (hyp-002) with 92.7% confidence.",
+      "priorityScore": 76,
+      "expectedImpact": "Target CTR range: 10.0% - 12.5%. Projected WatchTime: 65000 mins.",
+      "confidenceScore": 95.5,
+      "strategicAlignment": 94,
+      "resourceEfficiency": 92,
+      "status": "planned",
+      "policyCompliance": 100,
+      "policyRisk": 15
+    },
+    {
+      "id": "rm-30d-1795872660975",
+      "timeframe": "30_days",
+      "title": "Double Your Retention: Fixing Cognitive Overhead in Video Hooks",
+      "description": "Broaden brand presence to capture underserved developer segments of Education.",
+      "priorityScore": 65,
+      "expectedImpact": "Establishes consistent organic recommendation traffic. +15% views retention boost on sibling videos.",
+      "confidenceScore": 92,
+      "strategicAlignment": 89,
+      "resourceEfficiency": 88,
+      "status": "planned",
+      "policyCompliance": 100,
+      "policyRisk": 15
+    },
+    {
+      "id": "rm-90d-1795872660975",
+      "timeframe": "90_days",
+      "title": "Omnichannel Learning Engine Optimization",
+      "description": "Deploy systemic, cross-cluster publishing streams. Automate CTR asset pipelines to maximize global CTR average.",
+      "priorityScore": 88.5,
+      "expectedImpact": "Projected 100k subscribers milestone achievement. Systemic watch time expansion.",
+      "confidenceScore": 90.5,
+      "strategicAlignment": 95,
+      "resourceEfficiency": 85,
+      "status": "planned",
+      "policyCompliance": 100,
+      "policyRisk": 15
+    }
+  ],
+  "planner_scores": [
+    {
+      "id": "score-1795872660978",
+      "overallRoadmapConfidence": 92.7,
+      "strategySuccessRate": 93.5,
+      "replanningReliability": 96.6,
+      "opportunityDetectionDensity": 100,
+      "timestamp": "2026-11-28T13:31:00.978Z"
+    },
+    {
+      "id": "score-1795872660977",
+      "overallRoadmapConfidence": 92.7,
+      "strategySuccessRate": 93.5,
+      "replanningReliability": 96.6,
+      "opportunityDetectionDensity": 100,
+      "timestamp": "2026-11-28T13:31:00.977Z"
+    },
+    {
+      "id": "score-001",
+      "overallRoadmapConfidence": 94.2,
+      "strategySuccessRate": 93.5,
+      "replanningReliability": 96.8,
+      "opportunityDetectionDensity": 89.4,
+      "timestamp": "2026-06-18T05:00:00Z"
+    }
+  ],
+  "planner_history": [
+    {
+      "id": "hist-001",
+      "timestamp": "2026-06-18T02:00:00Z",
+      "actionType": "Goal Initialization",
+      "meta": "Subscribers and CTR goals configured into the autonomous objective grid."
+    }
+  ],
+  "replanning_events": [
+    {
+      "id": "rep-001",
+      "timestamp": "2026-06-18T03:30:00Z",
+      "triggerSource": "Reality Validation Drift (Next.js 16)",
+      "reason": "Detected title drift for Next.js 16 content. Actively demoted title keywords in strategic roadmap to protect CTR.",
+      "actionsTaken": [
+        "Downgraded video candidates focusing on legacy Next.js frameworks",
+        "Upgraded Container architectures as higher-priority alternatives",
+        "Regenerated 7-day and 30-day publishing roadmaps"
+      ]
+    }
+  ],
+  "lastWatchdogRun": "2026-06-18T05:00:00Z"
+}

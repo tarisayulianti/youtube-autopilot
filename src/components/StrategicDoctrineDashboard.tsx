@@ -506,7 +506,7 @@ export default function StrategicDoctrineDashboard() {
                     <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.2} />
                     <XAxis dataKey="timestamp" stroke="#64748b" fontSize={10} tickFormatter={(val) => new Date(val).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} />
                     <YAxis stroke="#64748b" fontSize={10} domain={[80, 100]} />
-                    <Tooltip labelFormatter={(label) => new Date(label).toLocaleString()} contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', color: '#fff', fontSize: 12 }} />
+                    <Tooltip labelFormatter={(label) => new Date(String(label)).toLocaleString()} contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', color: '#fff', fontSize: 12 }} />
                     <Area type="monotone" dataKey="overallDoctrineHealth" stroke="#06b6d4" fillOpacity={1} fill="url(#colorHealth)" />
                   </AreaChart>
                 </ResponsiveContainer>

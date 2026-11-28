@@ -1,0 +1,21 @@
+[
+  {
+    "id": "tenant_enterprise_root",
+    "name": "Root Enterprise",
+    "organizationProfile": {
+      "domain": "enterprise.root",
+      "industry": "Technology",
+      "size": 1000,
+      "billingEmail": "billing@enterprise.root"
+    },
+    "subscriptionTier": "enterprise",
+    "status": "active",
+    "region": "us-central1",
+    "timezone": "UTC",
+    "metadata": {
+      "isSystemRoot": true
+    },
+    "createdAt": "2026-11-28T13:31:00.969Z",
+    "updatedAt": "2026-11-28T13:31:00.969Z"
+  }
+]
