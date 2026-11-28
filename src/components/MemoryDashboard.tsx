@@ -427,7 +427,7 @@ export function MemoryDashboard() {
               <div key={r.id} className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-1">
                 <div className="flex justify-between text-xs">
                   <span className="font-mono text-cyan-400 font-bold">{r.type}</span>
-                  <span className="text-slate-500">Score: {r.score}/100</span>
+                  <span className="text-slate-500">{r.score != null ? `Score: ${r.score}/100` : 'Score: —'}</span>
                 </div>
                 <h4 className="text-sm font-bold text-white">{r.title}</h4>
                 <p className="text-xs text-slate-400">{r.description}</p>

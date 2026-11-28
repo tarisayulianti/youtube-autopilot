@@ -117,12 +117,20 @@ export function ExecutiveCockpitDashboard() {
           <div>
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-indigo-300 uppercase tracking-wider">Business Health Score</span>
-              <span className="px-2 py-0.5 text-[10px] font-extrabold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono">
-                REAL
-              </span>
+              {/* 29 Nov 2026 — badge REAL hanya bila skor benar-benar terukur;
+                  overallScore null (semua komponen null, tanpa sumber ukur) → "Belum terukur". */}
+              {businessHealthScore?.overallScore != null ? (
+                <span className="px-2 py-0.5 text-[10px] font-extrabold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono">
+                  REAL
+                </span>
+              ) : (
+                <span className="px-2 py-0.5 text-[10px] font-extrabold rounded bg-slate-500/20 text-slate-400 border border-slate-500/30 font-mono">
+                  Belum terukur
+                </span>
+              )}
             </div>
             <div className="mt-4 flex items-baseline gap-2">
-              <span className="text-5xl font-extrabold text-white">{businessHealthScore?.overallScore}</span>
+              <span className="text-5xl font-extrabold text-white">{businessHealthScore?.overallScore ?? '—'}</span>
               <span className="text-lg font-medium text-indigo-300">/ 100</span>
             </div>
             <p className="text-xs text-slate-400 mt-2">
@@ -130,8 +138,11 @@ export function ExecutiveCockpitDashboard() {
             </p>
           </div>
           <div className="mt-6 pt-4 border-t border-indigo-500/20 flex items-center justify-between text-xs text-indigo-200 font-mono">
-            <span>STATUS: EXCELLENT</span>
-            <span>ACCURACY: 98.2%</span>
+            {/* 29 Nov 2026 — dulu hardcode "STATUS: EXCELLENT" + "ACCURACY: 98.2%"
+                tanpa sumber. Status kini diturunkan dari skor terukur; akurasi
+                tidak pernah diukur di mana pun → "—". */}
+            <span>STATUS: {businessHealthScore?.overallScore != null ? (businessHealthScore.overallScore >= 80 ? "EXCELLENT" : businessHealthScore.overallScore >= 60 ? "BAIK" : "PERLU PERHATIAN") : "—"}</span>
+            <span>AKURASI: —</span>
           </div>
         </div>
 
@@ -142,20 +153,35 @@ export function ExecutiveCockpitDashboard() {
               <Activity className="w-4 h-4 text-emerald-400" />
               Core Pillar Performance Components
             </h3>
-            <span className="px-2 py-0.5 text-[10px] font-extrabold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono">
-              REAL
-            </span>
+            {/* 29 Nov 2026 — badge REAL hanya bila ≥1 komponen pilar benar-benar
+                terukur; semua komponen null → "Belum terukur". */}
+            {businessHealthScore?.components && Object.values(businessHealthScore.components).some((v: any) => v != null) ? (
+              <span className="px-2 py-0.5 text-[10px] font-extrabold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono">
+                REAL
+              </span>
+            ) : (
+              <span className="px-2 py-0.5 text-[10px] font-extrabold rounded bg-slate-500/20 text-slate-400 border border-slate-500/30 font-mono">
+                Belum terukur
+              </span>
+            )}
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             {businessHealthScore?.components && Object.entries(businessHealthScore.components).map(([key, val]: [string, any]) => (
               <div key={key} className="bg-slate-950/60 border border-slate-800 rounded-lg p-3">
                 <div className="flex justify-between items-center">
                   <span className="text-[11px] text-slate-400 capitalize">{key}</span>
-                  <span className="text-[9px] font-bold text-emerald-400 font-mono">REAL</span>
+                  {/* Badge REAL hanya bila nilai komponen ini benar-benar terukur; null → "—". */}
+                  {val != null ? (
+                    <span className="text-[9px] font-bold text-emerald-400 font-mono">REAL</span>
+                  ) : (
+                    <span className="text-[9px] font-bold text-slate-500 font-mono">—</span>
+                  )}
                 </div>
-                <div className="text-lg font-bold text-white mt-1">{val}%</div>
+                {/* 29 Nov 2026 — val bisa null (komponen belum terukur):
+                    dulu me-render "null%". Null tampil "—", bar 0%. */}
+                <div className="text-lg font-bold text-white mt-1">{val != null ? `${val}%` : '—'}</div>
                 <div className="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
-                  <div className="bg-indigo-500 h-full rounded-full" style={{ width: `${val}%` }}></div>
+                  <div className="bg-indigo-500 h-full rounded-full" style={{ width: `${val ?? 0}%` }}></div>
                 </div>
               </div>
             ))}
@@ -173,19 +199,22 @@ export function ExecutiveCockpitDashboard() {
               <Flag className="w-5 h-5 text-indigo-400" />
               Strategic Mission Tracker
             </h3>
-            <span className="px-2 py-0.5 text-[10px] font-extrabold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono">
-              REAL
-            </span>
+            {/* 29 Nov 2026 — badge REAL dihapus: misi adalah rencana dengan
+                confidence/dampak yang diasumsikan, bukan data terukur; dan
+                mission-engine mengisi ulang default fiktif saat DB kosong. */}
           </div>
           <div className="space-y-3">
+            {/* 29 Nov 2026 — daftar kosong (mission-engine tidak lagi mengisi
+                default fiktif) tampil "Belum ada data", bukan baris karangan. */}
+            {(!missions || missions.length === 0) && (
+              <p className="text-xs text-slate-400">Belum ada data — belum ada misi yang tercatat.</p>
+            )}
             {missions?.map((m: any) => (
               <div key={m.id} className="bg-slate-950/80 border border-slate-800/80 rounded-lg p-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-slate-200 text-sm">{m.name}</span>
                   <div className="flex items-center gap-1.5">
-                    <span className="px-1.5 py-0.5 text-[9px] font-extrabold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono">
-                      REAL
-                    </span>
+                    {/* 29 Nov 2026 — badge REAL dihapus: confidence misi bukan hasil pengukuran. */}
                     <span className={`px-2 py-0.5 text-[10px] font-bold rounded ${
                       m.priority === 'CRITICAL' ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' : 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30'
                     }`}>
@@ -195,7 +224,7 @@ export function ExecutiveCockpitDashboard() {
                 </div>
                 <div className="flex items-center gap-4 text-xs text-slate-400 mt-2 font-mono">
                   <span>Owner: {m.owner}</span>
-                  <span>Confidence: {m.confidence}%</span>
+                  <span>Confidence: {m.confidence != null ? `${m.confidence}%` : '—'}</span>
                   <span>Target: {m.targetDate}</span>
                 </div>
                 <div className="text-xs text-emerald-400 mt-2 font-sans bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1.5 rounded">
@@ -213,22 +242,28 @@ export function ExecutiveCockpitDashboard() {
               <Target className="w-5 h-5 text-emerald-400" />
               Executive Goals & Gap Analysis
             </h3>
-            <span className="px-2 py-0.5 text-[10px] font-extrabold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono">
-              REAL
-            </span>
+            {/* 29 Nov 2026 — badge REAL dihapus: goal adalah target dengan
+                progress yang diasumsikan, bukan data terukur; dan goal-engine
+                mengisi ulang default fiktif saat DB kosong. */}
           </div>
           <div className="space-y-4">
+            {/* 29 Nov 2026 — daftar kosong (goal-engine tidak lagi mengisi
+                default fiktif) tampil "Belum ada data", bukan baris karangan. */}
+            {(!goals || goals.length === 0) && (
+              <p className="text-xs text-slate-400">Belum ada data — belum ada goal yang tercatat.</p>
+            )}
             {goals?.map((g: any) => (
               <div key={g.id} className="bg-slate-950/80 border border-slate-800/80 rounded-lg p-4">
                 <div className="flex items-center justify-between text-sm mb-2">
                   <span className="font-semibold text-slate-200">{g.name}</span>
                   <div className="flex items-center gap-2">
-                    <span className="text-[9px] font-bold font-mono text-emerald-400">REAL</span>
-                    <span className="text-xs font-mono text-emerald-400 font-bold">{g.progressPercentage}%</span>
+                    {/* 29 Nov 2026 — badge REAL dihapus: progress goal diasumsikan, bukan terukur. */}
+                    {/* 29 Nov 2026 — progress null tampil "—", bukan "null%". */}
+                    <span className="text-xs font-mono text-emerald-400 font-bold">{g.progressPercentage != null ? `${g.progressPercentage}%` : '—'}</span>
                   </div>
                 </div>
                 <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden mb-3">
-                  <div className="bg-emerald-500 h-full rounded-full transition-all duration-500" style={{ width: `${g.progressPercentage}%` }}></div>
+                  <div className="bg-emerald-500 h-full rounded-full transition-all duration-500" style={{ width: `${g.progressPercentage ?? 0}%` }}></div>
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-xs font-mono text-slate-400 bg-slate-900/50 p-2 rounded border border-slate-800/50">
                   <div><span className="text-slate-500">Target:</span> {g.target}</div>
@@ -249,15 +284,16 @@ export function ExecutiveCockpitDashboard() {
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
           <h3 className="text-base font-semibold text-white mb-4 flex items-center gap-2">
             <CheckSquare className="w-5 h-5 text-amber-400" />
-            Quarterly OKR Tracker ({okrs?.[0]?.quarter || 'Q3 2026'})
+            Quarterly OKR Tracker ({okrs?.[0]?.quarter || '—'})
           </h3>
           <div className="space-y-4">
             {okrs?.map((okr: any) => (
               <div key={okr.id} className="bg-slate-950/80 border border-slate-800 rounded-lg p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="font-medium text-slate-200 text-sm">{okr.objectiveTitle}</span>
+                  {/* 29 Nov 2026 — progress null tampil "Belum terukur", bukan "null%". */}
                   <span className="px-2 py-0.5 text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded">
-                    {okr.overallProgressPercentage}% Completed
+                    {okr.overallProgressPercentage != null ? `${okr.overallProgressPercentage}% Completed` : 'Belum terukur'}
                   </span>
                 </div>
                 <div className="space-y-2 pt-2 border-t border-slate-800">
@@ -278,20 +314,20 @@ export function ExecutiveCockpitDashboard() {
           <div>
             <h3 className="text-base font-semibold text-white mb-4 flex items-center gap-2">
               <DollarSign className="w-5 h-5 text-emerald-400" />
-              Capital Budget Allocation ($2,500 USD)
+              Capital Budget Allocation {capital?.totalCapitalUSD != null ? `($${capital.totalCapitalUSD} USD)` : '(Belum ada data)'}
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
               <div className="bg-slate-950 border border-slate-800 p-3 rounded-lg">
                 <span className="text-slate-400">Rendering Budget</span>
-                <p className="text-lg font-bold text-white mt-1">${capital?.renderingBudgetUSD}</p>
+                <p className="text-lg font-bold text-white mt-1">{capital?.renderingBudgetUSD != null ? `$${capital.renderingBudgetUSD}` : '—'}</p>
               </div>
               <div className="bg-slate-950 border border-slate-800 p-3 rounded-lg">
                 <span className="text-slate-400">AI Tokens Budget</span>
-                <p className="text-lg font-bold text-white mt-1">${capital?.aiBudgetUSD}</p>
+                <p className="text-lg font-bold text-white mt-1">{capital?.aiBudgetUSD != null ? `$${capital.aiBudgetUSD}` : '—'}</p>
               </div>
               <div className="bg-slate-950 border border-slate-800 p-3 rounded-lg">
                 <span className="text-slate-400">Thumbnail & Voice</span>
-                <p className="text-lg font-bold text-white mt-1">${capital?.thumbnailBudgetUSD + capital?.voiceBudgetUSD}</p>
+                <p className="text-lg font-bold text-white mt-1">{capital?.thumbnailBudgetUSD != null && capital?.voiceBudgetUSD != null ? `$${capital.thumbnailBudgetUSD + capital.voiceBudgetUSD}` : '—'}</p>
               </div>
             </div>
           </div>
@@ -303,11 +339,12 @@ export function ExecutiveCockpitDashboard() {
             </h3>
             <div className="bg-slate-950 border border-slate-800 p-4 rounded-lg flex items-center justify-between text-xs">
               <div>
-                <span className="text-slate-300 font-medium">GPU Render Capacity: {resources?.renderQueueCapacityPct}%</span>
-                <p className="text-slate-500 mt-0.5">{resources?.notes}</p>
+                {/* 29 Nov 2026 — kapasitas null tampil "—", bukan "null%". */}
+                <span className="text-slate-300 font-medium">GPU Render Capacity: {resources?.renderQueueCapacityPct != null ? `${resources.renderQueueCapacityPct}%` : '—'}</span>
+                <p className="text-slate-500 mt-0.5">{resources?.notes ?? 'Belum ada data'}</p>
               </div>
               <span className="px-2.5 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded font-bold">
-                {resources?.recommendation} GPU
+                {resources?.recommendation != null ? `${resources.recommendation} GPU` : '—'}
               </span>
             </div>
           </div>
@@ -386,7 +423,7 @@ export function ExecutiveCockpitDashboard() {
               <p className="text-xs text-slate-400">Reason: {d.reason}</p>
               <div className="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] font-mono text-slate-500">
                 <span>Impact: {d.expectedImpact}</span>
-                <span>Confidence: {d.confidence}%</span>
+                <span>Confidence: {d.confidence != null ? `${d.confidence}%` : '—'}</span>
               </div>
             </div>
           ))}

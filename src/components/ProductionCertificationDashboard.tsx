@@ -22,8 +22,10 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 
 interface ValidationScore {
-  score: number;
-  status: "PASS" | "FAIL";
+  // score null + NOT_MEASURED = belum ada pengukuran nyata (bukan 0,
+  // bukan 95-100 karangan). Lihat validator server.
+  score: number | null;
+  status: "PASS" | "FAIL" | "NOT_MEASURED";
   details: string;
   timestamp: string;
 }
@@ -56,30 +58,33 @@ interface SecurityStatus {
 }
 
 interface ReliabilityStatus {
-  availabilityPct: number;
+  // null = belum terukur (SISA 2a). Dulu: 99.99 / 720 / true karangan.
+  availabilityPct: number | null;
   mttrMinutes: number | null;
-  mtbfHours: number;
-  slaCompliant: boolean;
-  sloCompliant: boolean;
-  errorBudgetBurnRate: number;
-  backupRecoveryTimeSec: number;
-  failoverSuccess: boolean;
-  highAvailabilityStatus: string;
+  mtbfHours: number | null;
+  slaCompliant: boolean | null;
+  sloCompliant: boolean | null;
+  errorBudgetBurnRate: number | null;
+  backupRecoveryTimeSec: number | null;
+  failoverSuccess: boolean | null;
+  highAvailabilityStatus: string | null;
 }
 
 interface CertificationReport {
   id: string;
   timestamp: string;
-  overallScore: number;
-  status: "PASS" | "FAIL";
+  // overallScore null + status NOT_MEASURED = belum ada kategori yang
+  // terukur. Tampilkan "—" / "Belum terukur", jangan 0 atau angka karangan.
+  overallScore: number | null;
+  status: "PASS" | "FAIL" | "NOT_MEASURED";
   scores: {
-    architecture: number;
-    security: number;
-    performance: number;
-    scalability: number;
-    reliability: number;
-    documentation: number;
-    maintainability: number;
+    architecture: number | null;
+    security: number | null;
+    performance: number | null;
+    scalability: number | null;
+    reliability: number | null;
+    documentation: number | null;
+    maintainability: number | null;
   };
   validations: Record<string, ValidationScore>;
   metrics: PerfMetrics;
@@ -91,14 +96,17 @@ interface CertificationReport {
     severity: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
     description: string;
     remediation: string;
+    // HONESTY (butir 5): "NOT_MEASURED" = risiko hipotetis, belum pernah
+    // diukur — tampilkan sebagai "BELUM TERUKUR", bukan fakta.
+    measurementStatus?: "NOT_MEASURED";
   }>;
 }
 
 interface MatrixItem {
   module: string;
   category: string;
-  score: number;
-  status: "PASS" | "FAIL";
+  score: number | null;
+  status: "PASS" | "FAIL" | "NOT_MEASURED";
   checkedBy: string;
 }
 
@@ -137,22 +145,16 @@ export default function ProductionCertificationDashboard() {
     setIsCompiling(true);
     setLogs([]);
     
+    // HONESTY: log kompilasi dulu mengarang pemeriksaan yang tidak
+    // pernah terjadi ("Simulating high load: 1,000 tenants...",
+    // "Testing multi-region Disaster Recovery failovers..."). Kini
+    // hanya langkah generik: validator dijalankan, hasilnya dikumpulkan.
     const compilationLogs = [
       "Initializing Enterprise Platform Production Certification suite...",
-      "Analyzing modular design patterns and backwards-compatibility guarantees...",
-      "Running architecture-validator on C1-C9 system folders...",
-      "Running dependency-validator for circular import detection...",
-      "Testing REST API router contract validations under /api/* ...",
-      "Validating multi-tenant isolation row-level row checks...",
-      "Auditing Zero Trust RBAC & PBAC token definitions...",
-      "Inspecting Identity Federation directory mappings...",
-      "Simulating high load: 1,000 tenants, 10,000 users, 100,000 requests...",
-      "Measuring p95 API latency under heavy concurrent queues...",
-      "Validating Knowledge Graph entity extraction & search indexing speed...",
-      "Testing multi-region Disaster Recovery failovers and replication lag...",
-      "Verifying cryptographically signed append-only audit logs...",
-      "Compiling compliance score indicators...",
-      "Generating Sprint C10 Release Specification..."
+      "Menjalankan validator sertifikasi...",
+      "Mengumpulkan hasil validator...",
+      "Menghitung skor dari validator yang terukur...",
+      "Menyusun laporan sertifikasi..."
     ];
 
     for (let i = 0; i < compilationLogs.length; i++) {
@@ -198,6 +200,11 @@ export default function ProductionCertificationDashboard() {
     { name: "System Docs", score: report.scores.documentation, icon: FileText, color: "from-slate-500 to-slate-700" }
   ];
 
+  // Status kategori diturunkan jujur dari skor terukur: null =
+  // NOT_MEASURED ("Belum terukur"), >= 90 = PASS, sisanya FAIL.
+  const scoreState = (s: number | null): "PASS" | "FAIL" | "NOT_MEASURED" =>
+    s == null ? "NOT_MEASURED" : s >= 90 ? "PASS" : "FAIL";
+
   const filteredMatrix = matrix.filter(item => {
     const matchesQuery = item.module.toLowerCase().includes(searchQuery.toLowerCase()) || 
                          item.checkedBy.toLowerCase().includes(searchQuery.toLowerCase());
@@ -231,7 +238,7 @@ export default function ProductionCertificationDashboard() {
           <div className="text-center md:text-right">
             <span className="text-xs text-slate-400 block font-mono">OVERALL COMPLIANCE</span>
             <span className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
-              {report.overallScore}%
+              {report.overallScore != null ? `${report.overallScore}%` : "—"}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -239,6 +246,10 @@ export default function ProductionCertificationDashboard() {
               <span className="flex items-center gap-1.5 py-1 px-3.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full text-xs font-bold font-mono">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 VERDICT: PASSED
+              </span>
+            ) : report.status === "NOT_MEASURED" ? (
+              <span className="flex items-center gap-1.5 py-1 px-3.5 bg-slate-800/60 text-slate-400 border border-white/10 rounded-full text-xs font-bold font-mono">
+                VERDICT: BELUM TERUKUR
               </span>
             ) : (
               <span className="flex items-center gap-1.5 py-1 px-3.5 bg-rose-500/10 text-rose-400 border border-rose-500/20 rounded-full text-xs font-bold font-mono">
@@ -329,20 +340,26 @@ export default function ProductionCertificationDashboard() {
                         </div>
                         <span className="font-semibold text-slate-200 text-xs font-mono uppercase">{cat.name}</span>
                       </div>
-                      <span className="text-xl font-black text-white font-mono">{cat.score}%</span>
+                      <span className="text-xl font-black text-white font-mono">{cat.score != null ? `${cat.score}%` : "—"}</span>
                     </div>
                     
                     <div className="mt-4">
                       <div className="h-1.5 w-full bg-slate-950 rounded-full overflow-hidden">
                         <div 
                           className="h-full bg-gradient-to-r from-cyan-400 to-blue-500" 
-                          style={{ width: `${cat.score}%` }}
+                          style={{ width: `${cat.score ?? 0}%` }}
                         ></div>
                       </div>
                     </div>
                     <div className="flex items-center justify-between mt-2">
                       <span className="text-[10px] text-slate-500">Metric evaluation compliance threshold 90%</span>
-                      <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded font-mono">PASS</span>
+                      {scoreState(cat.score) === "NOT_MEASURED" ? (
+                        <span className="text-[10px] font-bold text-slate-400 bg-slate-800/60 px-1.5 py-0.5 rounded font-mono">Belum terukur</span>
+                      ) : scoreState(cat.score) === "FAIL" ? (
+                        <span className="text-[10px] font-bold text-rose-400 bg-rose-500/10 px-1.5 py-0.5 rounded font-mono">FAIL</span>
+                      ) : (
+                        <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded font-mono">PASS</span>
+                      )}
                     </div>
                   </div>
                 );
@@ -388,14 +405,46 @@ export default function ProductionCertificationDashboard() {
                     { label: "Cryptographically Signed Audit Trails", state: report.securityState.auditTrail },
                     { label: "Role-Based Access Control (RBAC) Gates", state: report.securityState.rbac },
                     { label: "Attribute-Based Access Control (ABAC) Policies", state: report.securityState.abac }
-                  ].map((s, idx) => (
-                    <div key={idx} className="flex items-center justify-between bg-slate-950/30 border border-white/5 p-2.5 rounded-xl">
-                      <span className="text-xs text-slate-300 font-mono">{s.label}</span>
-                      <span className="text-[10px] font-bold bg-emerald-500/15 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/20 font-mono uppercase">
-                        {s.state}
-                      </span>
-                    </div>
-                  ))}
+                  ].map((s, idx) => {
+                    // SISA 2a: "NOT_MEASURED" = belum ada pemeriksaan nyata —
+                    // JANGAN tampil sebagai VERIFIED hijau. Tampilkan
+                    // "Belum terukur" abu-abu; hanya VERIFIED yang hijau.
+                    const unmeasured = s.state === "NOT_MEASURED";
+                    const failed = s.state === "FAILED";
+                    return (
+                      <div key={idx} className="flex items-center justify-between bg-slate-950/30 border border-white/5 p-2.5 rounded-xl">
+                        <span className="text-xs text-slate-300 font-mono">{s.label}</span>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border font-mono uppercase ${
+                          unmeasured
+                            ? "bg-slate-800/60 text-slate-400 border-white/10"
+                            : failed
+                            ? "bg-rose-500/15 text-rose-400 border-rose-500/20"
+                            : "bg-emerald-500/15 text-emerald-400 border-emerald-500/20"
+                        }`}>
+                          {unmeasured ? "Belum terukur" : s.state}
+                        </span>
+                      </div>
+                    );
+                  })}
+                  {/* SISA 2a: keandalan belum terukur — tampilkan "—", bukan 99.99% / 720 jam karangan. */}
+                  <div className="flex items-center justify-between bg-slate-950/30 border border-white/5 p-2.5 rounded-xl">
+                    <span className="text-xs text-slate-300 font-mono">Availability (terukur)</span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border font-mono uppercase bg-slate-800/60 text-slate-400 border-white/10">
+                      {report.reliabilityState.availabilityPct != null ? `${report.reliabilityState.availabilityPct}%` : "Belum terukur"}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between bg-slate-950/30 border border-white/5 p-2.5 rounded-xl">
+                    <span className="text-xs text-slate-300 font-mono">MTBF (terukur)</span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border font-mono uppercase bg-slate-800/60 text-slate-400 border-white/10">
+                      {report.reliabilityState.mtbfHours != null ? `${report.reliabilityState.mtbfHours} jam` : "Belum terukur"}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between bg-slate-950/30 border border-white/5 p-2.5 rounded-xl">
+                    <span className="text-xs text-slate-300 font-mono">SLA Compliant (terukur)</span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border font-mono uppercase bg-slate-800/60 text-slate-400 border-white/10">
+                      {report.reliabilityState.slaCompliant == null ? "Belum terukur" : report.reliabilityState.slaCompliant ? "Ya" : "Tidak"}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -458,11 +507,21 @@ export default function ProductionCertificationDashboard() {
                           {item.category}
                         </span>
                       </td>
-                      <td className="p-3.5 text-center font-bold text-cyan-400">{item.score}%</td>
+                      <td className="p-3.5 text-center font-bold text-cyan-400">{item.score != null ? `${item.score}%` : "—"}</td>
                       <td className="p-3.5 text-center">
-                        <span className="py-0.5 px-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/15 rounded text-[10px] font-bold">
-                          {item.status}
-                        </span>
+                        {item.status === "NOT_MEASURED" ? (
+                          <span className="py-0.5 px-2 bg-slate-800/60 text-slate-400 border border-white/10 rounded text-[10px] font-bold">
+                            Belum terukur
+                          </span>
+                        ) : item.status === "FAIL" ? (
+                          <span className="py-0.5 px-2 bg-rose-500/10 text-rose-400 border border-rose-500/15 rounded text-[10px] font-bold">
+                            FAIL
+                          </span>
+                        ) : (
+                          <span className="py-0.5 px-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/15 rounded text-[10px] font-bold">
+                            PASS
+                          </span>
+                        )}
                       </td>
                       <td className="p-3.5 text-slate-400 text-[11px]">{item.checkedBy}.ts</td>
                     </tr>
@@ -492,6 +551,9 @@ export default function ProductionCertificationDashboard() {
               </p>
               
               <div className="flex flex-col gap-4">
+                {report.risks.length === 0 && (
+                  <p className="text-slate-500 text-xs font-mono p-2">Belum ada risiko tercatat.</p>
+                )}
                 {report.risks.map(risk => (
                   <div key={risk.id} className="bg-slate-950/40 border border-white/10 rounded-2xl p-5 flex gap-4">
                     <div className="p-2.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-xl h-fit">
@@ -501,6 +563,9 @@ export default function ProductionCertificationDashboard() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded font-mono uppercase">{risk.severity} RISK</span>
                         <span className="text-[11px] text-slate-500 font-mono">{risk.id}</span>
+                        {risk.measurementStatus === "NOT_MEASURED" && (
+                          <span className="text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-600 px-2 py-0.5 rounded font-mono uppercase">Belum terukur</span>
+                        )}
                       </div>
                       <h4 className="font-bold text-sm text-slate-200 mt-2">{risk.title}</h4>
                       <p className="text-slate-400 text-xs mt-1 leading-relaxed">{risk.description}</p>
@@ -521,10 +586,18 @@ export default function ProductionCertificationDashboard() {
           <div className="bg-slate-900/20 border border-white/10 rounded-2xl p-6 flex flex-col gap-6">
             <div className="flex items-start justify-between">
               <div>
-                <span className="text-[10px] uppercase tracking-widest font-mono text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded-full border border-cyan-500/20">Certified Ready</span>
+                {report.status === "PASS" && report.overallScore != null ? (
+                  <span className="text-[10px] uppercase tracking-widest font-mono text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded-full border border-cyan-500/20">Certified Ready</span>
+                ) : (
+                  <span className="text-[10px] uppercase tracking-widest font-mono text-slate-400 bg-slate-800/60 px-2.5 py-1 rounded-full border border-white/10">Belum tersertifikasi</span>
+                )}
                 <h3 className="font-extrabold text-xl text-white mt-3">C10 — Production Release Implementation Blueprint</h3>
                 <p className="text-slate-400 text-xs mt-1 font-sans">
-                  The certification engine has cleared all C1-C9 gates with a passing grade of {report.overallScore}%. Ready to initiate the continuous deployment pipeline.
+                  {report.status === "PASS" && report.overallScore != null ? (
+                    <>Skor keseluruhan terukur {report.overallScore}% (PASS). Rencana rilis di bawah ini adalah blueprint — bukan bukti gate C1–C9 sudah dilewati satu per satu.</>
+                  ) : (
+                    <>Belum ada skor terukur — tidak ada gate C1–C9 yang bisa dinyatakan lolos. Skor keseluruhan: —. Rencana rilis di bawah ini adalah blueprint, bukan sertifikasi.</>
+                  )}
                 </p>
               </div>
               <div className="p-3 bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 rounded-xl hidden sm:block">
@@ -568,16 +641,16 @@ export default function ProductionCertificationDashboard() {
 
               <div className="p-4 bg-slate-950/60 border border-white/5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-xl">
+                  <div className="p-2.5 bg-slate-800/60 text-slate-400 border border-white/10 rounded-xl">
                     <Lock className="w-5 h-5" />
                   </div>
                   <div>
                     <span className="font-bold text-white text-xs block">SaaS Release Certification Key</span>
-                    <span className="text-[10px] text-slate-500 font-mono uppercase block mt-0.5">SHA-256: 7d25e01f01032cf05d9e50e8a7981b0a876798ff1ef445</span>
+                    <span className="text-[10px] text-slate-500 font-mono uppercase block mt-0.5">SHA-256: — (belum ada bukti sertifikasi)</span>
                   </div>
                 </div>
-                <div className="py-1 px-3.5 bg-cyan-500 text-slate-950 rounded-full text-xs font-bold font-mono text-center md:self-center">
-                  RELEASE KEY ACTIVATED
+                <div className="py-1 px-3.5 bg-slate-800/60 text-slate-400 border border-white/10 rounded-full text-xs font-bold font-mono text-center md:self-center">
+                  BELUM ADA KUNCI RILIS
                 </div>
               </div>
             </div>

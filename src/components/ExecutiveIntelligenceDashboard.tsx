@@ -493,6 +493,14 @@ export default function ExecutiveIntelligenceDashboard() {
           </div>
         </div>
 
+        {/* SISA 2b: tanpa >= 3 snapshot riwayat nyata, tidak ada tren —
+            tampilkan "Belum ada data", bukan kurva sintetis. */}
+        {report.trends.length === 0 && (
+          <div className="py-10 text-center">
+            <p className="text-sm font-mono text-slate-400">Belum ada data tren.</p>
+            <p className="text-xs text-slate-500 mt-1">Tren membutuhkan minimal 3 snapshot riwayat nyata — kurva tidak dibuat dari data kosong.</p>
+          </div>
+        )}
         {activeTrend && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             

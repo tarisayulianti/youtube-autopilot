@@ -87,10 +87,12 @@ export default function RevenueCapitalMasterGovernanceReconciliationDashboard() 
   const stability = report?.stability || { measuredLoops: [], recursionRisks: [] };
   const certification = report?.certification || { categoryStatuses: [], downgradePathways: [] };
 
-  // HONESTY (butir 10): dua klaim di bawah ini DULU hardcode dan selalu
-  // tampil ("100% PASSING", "DAMPED & SECURE" + gain 0.28) tanpa sumber
-  // data. Sekarang keduanya diturunkan dari laporan audit yang benar-benar
-  // dimuat — tanpa laporan, tampil "—" (belum terukur).
+  // HONESTY (butir 10, dirapikan butir 6): DULU dua label di bawah ini
+  // adalah KLAIM KARANGAN yang selalu tampil tanpa sumber data dan
+  // SUDAH DIHAPUS — jangan kembalikan: (1) "100% PASSING" dan
+  // (2) "DAMPED & SECURE" + gain 0.28. Keduanya kini diturunkan dari
+  // laporan audit yang benar-benar dimuat — tanpa laporan, tampil "—"
+  // (belum terukur).
   // - Ecosystem check: lolos hanya bila audit konflik TIDAK mendeteksi
   //   konflik apa pun (severity !== 'NOT_DETECTED'). "100%" dihapus:
   //   audit tidak mengukur persentase cabang yang lolos.
