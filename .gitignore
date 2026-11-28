@@ -1,0 +1,31 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+# K5: secret session dev (dibuat otomatis bila SESSION_SECRET tidak di-set).
+# Jangan pernah di-commit; hanya untuk dev lokal.
+data/.session-secret
+# K6: file data yang berisi token/state sensitif — JANGAN PERNAH di-commit.
+# app_db.json menyimpan akun YouTube beserta token OAuth (terenkripsi sejak
+# K6, tapi tetap data akun pengguna, bukan seed repo). google_session.json
+# menyimpan token Google terenkripsi + profil; google_audit_logs.json
+# menyimpan email pengguna di jejak audit. *.bak adalah salinan database
+# yang sama. data/.encryption-key adalah kunci enkripsi dev lokal.
+data/app_db.json
+data/*.bak
+data/google_session.json
+data/google_audit_logs.json
+data/.encryption-key
+# T2: artefak lapisan DB yang berisi salinan data pengguna / transient.
+# data/backups/ = snapshot DB berotasi (isi sama dengan app_db.json).
+# *.lock = kunci tulis antar-proses (transient, berisi pid+timestamp).
+# *.tmp = file tulis sementara saveDB (transient).
+# *.corrupt-* = file DB corrupt yang diamankan getDB() (berisi data pengguna).
+data/backups/
+data/*.lock
+data/*.tmp
+data/*.corrupt-*
