@@ -1,0 +1,60 @@
+import { getExecutionDB } from './execution-db.js';
+import { updateRunningMetrics } from './execution-monitor.js';
+
+export interface ExecutionReadinessLobe {
+  score: number;
+  queueReliability: number;
+  executionReliability: number;
+  approvalStability: number;
+  actionSuccessRate: number;
+  executionRiskIndex: number;
+}
+
+/**
+ * auditExecutionReadiness
+ * Compiles simulated or tracked execution telemetry logs to output an Execution Readiness Lobe rating.
+ */
+export function auditExecutionReadiness(): ExecutionReadinessLobe {
+  let metrics = getExecutionDB().execution_metrics;
+  if (!metrics) {
+    metrics = updateRunningMetrics();
+  }
+
+  // Calculate detailed parameters
+  const actionSuccessRate = metrics.successRate;
+  const executionReliability = metrics.executionReliabilityScore;
+  const approvalStability = metrics.approvalRate;
+
+  // Queue reliability is high if queue is processing and not stalled or congested
+  const pendingCount = metrics.totalPending;
+  const queueReliability = Math.round(Math.min(100, Math.max(0, 100 - pendingCount * 4)));
+
+  // Risk calculation: weighted risks of pending tasks (lower index is better/safer)
+  const db = getExecutionDB();
+  const activeActions = db.execution_actions || [];
+  let avgRisk = 12;
+  const pendingActions = activeActions.filter(a => a.status === 'pending');
+  if (pendingActions.length > 0) {
+    const totalRisk = pendingActions.reduce((acc, obj) => acc + obj.risk, 0);
+    avgRisk = Math.round(totalRisk / pendingActions.length);
+  }
+  const executionRiskIndex = Math.min(100, Math.max(0, avgRisk));
+
+  // Combine into a singular composite Execution Readiness index
+  const score = Math.round(
+    actionSuccessRate * 0.25 +
+    executionReliability * 0.25 +
+    approvalStability * 0.25 +
+    queueReliability * 0.25 - 
+    (executionRiskIndex > 30 ? (executionRiskIndex - 30) * 0.3 : 0)
+  );
+
+  return {
+    score: Math.min(100, Math.max(0, score)),
+    queueReliability,
+    executionReliability,
+    approvalStability,
+    actionSuccessRate,
+    executionRiskIndex
+  };
+}

@@ -1,0 +1,293 @@
+{
+  "hypotheses": [
+    {
+      "id": "hyp-001",
+      "title": "High Contrast Thumbnail Scaling",
+      "statement": "If thumbnail contrast is increased by 25% then Click-Through-Rate (CTR) will increase from 4.2% to > 5.0%.",
+      "originSource": "Reality Validation",
+      "priorityScore": 88,
+      "confidenceScore": 78,
+      "status": "Active",
+      "createdAt": "2026-11-21T08:17:16.768Z",
+      "tags": [
+        "Aesthetic",
+        "Thumbnail",
+        "Design"
+      ]
+    },
+    {
+      "id": "hyp-002",
+      "title": "Optimal Evening Publishing Sync",
+      "statement": "If publishing frequency shifts 1.5 hours later towards evening prime time, average retention curve improves by 15%.",
+      "originSource": "Causal Intelligence",
+      "priorityScore": 92,
+      "confidenceScore": 84,
+      "status": "Active",
+      "createdAt": "2026-11-22T08:17:16.768Z",
+      "tags": [
+        "Distribution",
+        "PublishingWindow",
+        "Optimization"
+      ]
+    },
+    {
+      "id": "hyp-003",
+      "title": "Intramural Topic Drift Validation",
+      "statement": "If sub-topic diversity metrics exceed 40%, the algorithm increases impression decay, resulting in lower audience retention.",
+      "originSource": "Portfolio Governance",
+      "priorityScore": 75,
+      "confidenceScore": 68,
+      "status": "Backlog",
+      "createdAt": "2026-11-26T08:17:16.768Z",
+      "tags": [
+        "TopicDrift",
+        "Audience"
+      ]
+    },
+    {
+      "id": "hyp-004",
+      "title": "Interactive Multi-choice Card Anchor",
+      "statement": "If dynamic endscreen viewer cards redirect to sequential chapter-links immediately, then user funnel retention lifts by 20%.",
+      "originSource": "Autonomous Planner",
+      "priorityScore": 80,
+      "confidenceScore": 72,
+      "status": "Validated",
+      "createdAt": "2026-11-16T08:17:16.768Z",
+      "tags": [
+        "Cards",
+        "Retention",
+        "Structure"
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "exp-001",
+      "hypothesisId": "hyp-001",
+      "name": "High Contrast Thumbnail Over-Saturate A/B",
+      "description": "Evaluating dynamic high contrast thumbnail overlays among active tech audience segments.",
+      "status": "Running",
+      "targetMetric": "CTR",
+      "confidenceTarget": 95,
+      "currentConfidenceLevel": 94.2,
+      "budgetLimit": 500,
+      "riskScore": 25,
+      "variants": [
+        {
+          "name": "Control Segment",
+          "description": "Standard thumbnail palette profile",
+          "isControl": true,
+          "sampleSize": 12500,
+          "cumulativeBudgetSpent": 120,
+          "currentValue": 4.15
+        },
+        {
+          "name": "Saturation Plus Profile",
+          "description": "Overlay matching custom 25% contrast increment",
+          "isControl": false,
+          "sampleSize": 12480,
+          "cumulativeBudgetSpent": 110,
+          "currentValue": 5.22
+        }
+      ],
+      "startedAt": "2026-11-23T08:17:16.768Z",
+      "liftPercent": 25.7,
+      "statSignificant": true,
+      "executionLogs": [
+        "Experiment init successfully matched for group partitions.",
+        "Registered 24,980 viewer impressions.",
+        "Statistical confidence index scaled to 94.2% without deviations."
+      ]
+    },
+    {
+      "id": "exp-002",
+      "hypothesisId": "hyp-002",
+      "name": "Publishing Shift Late Prime",
+      "description": "Shifting the content distribution slot from standard afternoon towards evening peak prime.",
+      "status": "Running",
+      "targetMetric": "Retention",
+      "confidenceTarget": 95,
+      "currentConfidenceLevel": 82.5,
+      "budgetLimit": 300,
+      "riskScore": 35,
+      "variants": [
+        {
+          "name": "Control window",
+          "description": "2:00 PM standard slot",
+          "isControl": true,
+          "sampleSize": 7500,
+          "cumulativeBudgetSpent": 50,
+          "currentValue": 35
+        },
+        {
+          "name": "Evening Shift window",
+          "description": "5:30 PM prime time slot",
+          "isControl": false,
+          "sampleSize": 7800,
+          "cumulativeBudgetSpent": 55,
+          "currentValue": 38
+        }
+      ],
+      "startedAt": "2026-11-24T08:13:16.768Z",
+      "liftPercent": 8.57,
+      "statSignificant": false,
+      "executionLogs": [
+        "Initial scheduling updates confirmed.",
+        "Acquired current retention graphs across 15,300 views."
+      ]
+    },
+    {
+      "id": "exp-003",
+      "hypothesisId": "hyp-004",
+      "name": "Sequential Chapter redirection Lift",
+      "description": "Injecting customized interactive flow redirectors in the concluding 20 seconds of video items.",
+      "status": "Succeeded",
+      "targetMetric": "AudienceGrowth",
+      "confidenceTarget": 95,
+      "currentConfidenceLevel": 98.1,
+      "budgetLimit": 400,
+      "riskScore": 12,
+      "variants": [
+        {
+          "name": "Control static outro",
+          "description": "Static subscription card overlay",
+          "isControl": true,
+          "sampleSize": 18500,
+          "cumulativeBudgetSpent": 200,
+          "currentValue": 1.2
+        },
+        {
+          "name": "Active Sequential overlay",
+          "description": "Target channel playlist redirector cards",
+          "isControl": false,
+          "sampleSize": 19100,
+          "cumulativeBudgetSpent": 180,
+          "currentValue": 1.55
+        }
+      ],
+      "startedAt": "2026-11-17T08:17:16.768Z",
+      "endedAt": "2026-11-25T08:17:16.768Z",
+      "liftPercent": 29.1,
+      "statSignificant": true,
+      "executionLogs": [
+        "Launched outreach segments.",
+        "Exceeded threshold parameter confidence targets.",
+        "Certified lift ratio of +29.1% with complete data convergence.",
+        "Experiment marked Succeeded. Promoting hypothesis to Executive Portfolio."
+      ]
+    },
+    {
+      "id": "exp-004",
+      "hypothesisId": "hyp-003",
+      "name": "Unregulated Sub-channel Multi-Drift Trial",
+      "description": "Experimental testing of multi-modal category dispersion to benchmark decay thresholds.",
+      "status": "Killed",
+      "targetMetric": "ViewerEngagement",
+      "confidenceTarget": 90,
+      "currentConfidenceLevel": 45,
+      "budgetLimit": 1000,
+      "riskScore": 85,
+      "variants": [
+        {
+          "name": "Control standard",
+          "description": "Standard high relevance index theme",
+          "isControl": true,
+          "sampleSize": 1500,
+          "cumulativeBudgetSpent": 150,
+          "currentValue": 80
+        },
+        {
+          "name": "Variant high drift",
+          "description": "Spamming mixed categories under 12 hours",
+          "isControl": false,
+          "sampleSize": 1450,
+          "cumulativeBudgetSpent": 512,
+          "currentValue": 44
+        }
+      ],
+      "startedAt": "2026-11-25T08:17:16.768Z",
+      "endedAt": "2026-11-26T08:17:16.768Z",
+      "killReason": "Excessive Risk Indicator: System encountered direct CTR collapse (> -45% negative lift). Watchdog alert triggered.",
+      "liftPercent": -45,
+      "statSignificant": true,
+      "executionLogs": [
+        "Commenced drift trial with 1450 sample slots.",
+        "High audience decay alert triggered.",
+        "Underperformance index hits threshold limits.",
+        "EMERGENCY KILL SWITCH ACTUATED. Halting trial stream to prevent portfolio corruption."
+      ]
+    }
+  ],
+  "watchdogEvents": [
+    {
+      "id": "wde-exp-001",
+      "timestamp": "2026-11-26T08:17:16.768Z",
+      "experimentId": "exp-004",
+      "eventType": "KILL_SWITCH_ACT",
+      "message": "Autonomous control activated. Terminated experimental run ID exp-004 due to heavy user engagement collapse.",
+      "severity": "high",
+      "resolved": true
+    },
+    {
+      "id": "gwde-score-1795681257579",
+      "timestamp": "2026-11-26T08:20:57.579Z",
+      "experimentId": "SYSTEM_WIDE",
+      "eventType": "POLICY_VIOLATION",
+      "message": "System governance score degraded to 88 PTS. Mandatory self-learning optimization capped.",
+      "severity": "high",
+      "resolved": false
+    },
+    {
+      "id": "gwde-risk-1795681257579-exp-004",
+      "timestamp": "2026-11-26T08:20:57.579Z",
+      "experimentId": "exp-004",
+      "eventType": "POLICY_VIOLATION",
+      "message": "Experiment 'Unregulated Sub-channel Multi-Drift Trial' is categorized as CRITICAL danger. Interrupted automatically by firewall.",
+      "severity": "high",
+      "resolved": false
+    },
+    {
+      "id": "gwde-score-1795681562742",
+      "timestamp": "2026-11-26T08:26:02.742Z",
+      "experimentId": "SYSTEM_WIDE",
+      "eventType": "POLICY_VIOLATION",
+      "message": "System governance score degraded to 84 PTS. Mandatory self-learning optimization capped.",
+      "severity": "high",
+      "resolved": false
+    },
+    {
+      "id": "gwde-risk-1795681562742-exp-004",
+      "timestamp": "2026-11-26T08:26:02.742Z",
+      "experimentId": "exp-004",
+      "eventType": "POLICY_VIOLATION",
+      "message": "Experiment 'Unregulated Sub-channel Multi-Drift Trial' is categorized as CRITICAL danger. Interrupted automatically by firewall.",
+      "severity": "high",
+      "resolved": false
+    },
+    {
+      "id": "gwde-score-1795681622244",
+      "timestamp": "2026-11-26T08:27:02.244Z",
+      "experimentId": "SYSTEM_WIDE",
+      "eventType": "POLICY_VIOLATION",
+      "message": "System governance score degraded to 84 PTS. Mandatory self-learning optimization capped.",
+      "severity": "high",
+      "resolved": false
+    },
+    {
+      "id": "gwde-risk-1795681622244-exp-004",
+      "timestamp": "2026-11-26T08:27:02.244Z",
+      "experimentId": "exp-004",
+      "eventType": "POLICY_VIOLATION",
+      "message": "Experiment 'Unregulated Sub-channel Multi-Drift Trial' is categorized as CRITICAL danger. Interrupted automatically by firewall.",
+      "severity": "high",
+      "resolved": false
+    }
+  ],
+  "categoryQ": {
+    "safetyScore": 36,
+    "accuracyScore": 100,
+    "reliabilityScore": 92,
+    "isCertified": false
+  },
+  "lastWatchdogRun": "2026-11-26T08:27:02.244Z"
+}
