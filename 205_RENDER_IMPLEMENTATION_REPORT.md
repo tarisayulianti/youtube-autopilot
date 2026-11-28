@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # 205 — RENDER IMPLEMENTATION REPORT
 
 ## 1. Executive Summary
@@ -54,4 +58,4 @@ The Render Cockpit UI (`src/components/RenderEngineTab.tsx`) has been extended t
 ## 5. Verification & Certification
 
 - Executed `lint_applet` & `compile_applet` — Clean compilation achieved without errors.
-- 100% backward compatibility maintained across Content Factory, Media Asset Engine, Queue Engine, Worker, Scheduler, and Publisher.
+- belum terverifikasi maintained across Content Factory, Media Asset Engine, Queue Engine, Worker, Scheduler, and Publisher.

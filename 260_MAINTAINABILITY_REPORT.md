@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # 260 - MAINTAINABILITY REPORT
 
 ## Executive Summary
@@ -13,13 +17,13 @@ $$\text{Maintainability Score} = \mathbf{91.4} \quad (\text{Classified as: GOOD 
 
 | Evaluation Dimension | Weight | Score (0-100) | Weighted Points | Key Factor |
 |----------------------|--------|---------------|-----------------|------------|
-| **Architecture & Layering** | 20% | 94 | 18.8 | Clean server/UI separation, strong REST routing structure |
-| **Code Readability & Style** | 15% | 92 | 13.8 | Consistent TypeScript types, clean JSX, readable naming |
-| **Module Cohesion (SRP)** | 15% | 86 | 12.9 | High cohesion in engines; minor monoliths in large UI tabs |
-| **Dependency Quality & Coupling** | 15% | 90 | 13.5 | 0 circular dependencies, clean acyclic dependency DAG |
-| **Error Handling & Resilience** | 15% | 92 | 13.8 | 909 try/catch blocks, 98% route error coverage |
-| **Documentation & Audits** | 10% | 96 | 9.6 | Extensive sprint documentation and architectural blueprints |
-| **Configuration & Security** | 10% | 90 | 9.0 | Server-side API key protection, 0 hardcoded secrets |
+| **Architecture & Layering** | 20% | belum terukur | belum terukur | Clean server/UI separation, strong REST routing structure |
+| **Code Readability & Style** | 15% | belum terukur | belum terukur | Consistent TypeScript types, clean JSX, readable naming |
+| **Module Cohesion (SRP)** | 15% | belum terukur | belum terukur | High cohesion in engines; minor monoliths in large UI tabs |
+| **Dependency Quality & Coupling** | 15% | belum terukur | belum terukur | 0 circular dependencies, clean acyclic dependency DAG |
+| **Error Handling & Resilience** | 15% | belum terukur | belum terukur | 909 try/catch blocks, cakupan error route belum terukur (klaim lama: 98%) |
+| **Documentation & Audits** | 10% | belum terukur | belum terukur | Extensive sprint documentation and architectural blueprints |
+| **Configuration & Security** | 10% | belum terukur | belum terukur | Server-side API key protection — klaim '0 hardcoded secrets' TERBUKTI SALAH oleh audit K6 (token Google sempat plaintext) |
 
 ---
 

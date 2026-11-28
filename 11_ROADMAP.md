@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # Platform Evolution Roadmap
 ## EAOS v2 Enterprise Persistence & SRE Scalability
 
@@ -46,7 +50,7 @@ This roadmap outlines the planned evolutionary stages of the persistent infrastr
    - Formulated `ContextManager` maintaining tenant contexts, missions, users, and incidents.
    - Created `CoordinationManager` to handle multi-subsystem tasks (billing, planning, recovery, agents, runtimes).
    - Developed `LifecycleManager` ensuring robust boot loops, heartbeat verifications, and graceful shutdowns.
-   - Integrated all managers cleanly inside `CompanyBrainKernel` lightweight DI container with 100% backward compatibility.
+   - Integrated all managers cleanly inside `CompanyBrainKernel` lightweight DI container with belum terverifikasi.
 
 ### Milestone 1.6: Enterprise Multi-Tenant Isolation Platform (COMPLETED)
 - **Objective**: Transform the platform into a true Enterprise SaaS Operating System where every tenant is completely isolated at every architectural layer.

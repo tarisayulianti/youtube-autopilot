@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # Sprint B1 — Final Certification Report
 
 **Document ID:** `50_SPRINT_B1_FINAL_CERTIFICATION.md`  
@@ -24,7 +28,7 @@ The Autonomous Platform Engineering System hereby grants **OFFICIAL CERTIFICATIO
 | **Rule 5** | Zero circular dependencies | **PASSED** | Verified via `tsc --noEmit` and module dependency graph audit |
 | **Rule 6** | Zero mock production logic | **PASSED** | All statistics, Z-scores, causal evidence chains, and ROI metrics are derived from active state and historical time-series |
 | **Rule 7** | Zero build/lint errors | **PASSED** | `lint_applet` (`tsc --noEmit`) and `compile_applet` build green |
-| **Rule 8** | 100% backward compatibility | **PASSED** | All existing `/api/intelligence/*` routes and report formats maintained |
+| **Rule 8** | belum terverifikasi | **PASSED** | All existing `/api/intelligence/*` routes and report formats maintained |
 
 ---
 

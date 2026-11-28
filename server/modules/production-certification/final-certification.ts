@@ -7,9 +7,9 @@ import { certificationDb, CertificationReport, ValidationScore } from "./certifi
 import { architectureValidator } from "./architecture-validator";
 import { dependencyValidator } from "./dependency-validator";
 import { apiValidator } from "./api-validator";
-import { securityValidator } from "./security-validator";
+import { securityValidator, measureSecurityChecks } from "./security-validator";
 import { tenantValidator } from "./tenant-validator";
-import { identityValidator } from "./identity-validator";
+import { identityValidator, measureIdentity } from "./identity-validator";
 import { workflowValidator } from "./workflow-validator";
 import { executionValidator } from "./execution-validator";
 import { planningValidator } from "./planning-validator";
@@ -58,35 +58,73 @@ export const finalCertification = {
       documentation: documentationValidator.validate()
     };
 
-    // Calculate specific score categories
-    const architectureScore = Math.round(
-      (validations.architecture.score + validations.dependency.score) / 2
-    );
-    const securityScore = Math.round(
-      (validations.security.score + validations.tenant.score + validations.identity.score) / 3
-    );
+    // Skor kategori hanya dirata-rata dari validator yang TERUKUR
+    // (score !== null). Kategori tanpa satu pun validator terukur = null,
+    // bukan 0 dan bukan angka karangan. Dulu: semua validator hardcode
+    // 95–100 sehingga rata-rata selalu ~97-98 + PASS.
+    const avgMeasured = (scores: Array<number | null>): number | null => {
+      const measured = scores.filter((s): s is number => s !== null);
+      if (measured.length === 0) return null;
+      return Math.round(measured.reduce((a, b) => a + b, 0) / measured.length);
+    };
+
+    const architectureScore = avgMeasured([
+      validations.architecture.score,
+      validations.dependency.score,
+    ]);
+    const securityScore = avgMeasured([
+      validations.security.score,
+      validations.tenant.score,
+      validations.identity.score,
+    ]);
     const performanceScore = validations.performance.score;
     const scalabilityScore = validations.scalability.score;
-    const reliabilityScore = Math.round(
-      (validations.disasterRecovery.score + validations.backup.score + validations.operations.score) / 3
-    );
+    const reliabilityScore = avgMeasured([
+      validations.disasterRecovery.score,
+      validations.backup.score,
+      validations.operations.score,
+    ]);
     const documentationScore = validations.documentation.score;
-    const maintainabilityScore = Math.round(
-      (validations.audit.score + validations.observability.score) / 2
-    );
+    const maintainabilityScore = avgMeasured([
+      validations.audit.score,
+      validations.observability.score,
+    ]);
 
-    const overallScore = Math.round(
-      (architectureScore +
-        securityScore +
-        performanceScore +
-        scalabilityScore +
-        reliabilityScore +
-        documentationScore +
-        maintainabilityScore) /
-        7
-    );
+    const overallScore = avgMeasured([
+      architectureScore,
+      securityScore,
+      performanceScore,
+      scalabilityScore,
+      reliabilityScore,
+      documentationScore,
+      maintainabilityScore,
+    ]);
 
-    const status = overallScore >= 90 ? "PASS" : "FAIL";
+    // overallScore null (tidak ada kategori terukur) = NOT_MEASURED,
+    // bukan PASS. PASS hanya bila ada skor terukur >= 90.
+    const status =
+      overallScore === null ? "NOT_MEASURED" : overallScore >= 90 ? "PASS" : "FAIL";
+
+    // HONESTY (Kelompok 1): pemetaan securityState dari HASIL UKUR NYATA
+    // (bukan dari skor validator secara membabi buta).
+    // - encryption VERIFIED hanya bila enkripsi at-rest aktif DENGAN kunci
+    //   env production-grade. Kunci dev-file = enkripsi aktif tapi bukan
+    //   kunci production -> tetap NOT_MEASURED (bukan klaim VERIFIED).
+    // - authentication VERIFIED hanya bila client OAuth terkonfigurasi DAN
+    //   ada sesi Google terhubung dengan token enc:v1 tersimpan.
+    const securityMeasurement = measureSecurityChecks();
+    const identityMeasurement = measureIdentity();
+    const encryptionState =
+      securityMeasurement.encryptionAtRest &&
+      securityMeasurement.encryptionKeySource === "env"
+        ? "VERIFIED"
+        : "NOT_MEASURED";
+    const authenticationState =
+      identityMeasurement.clientIdConfigured &&
+      identityMeasurement.clientSecretConfigured &&
+      identityMeasurement.sessionConnected
+        ? "VERIFIED"
+        : "NOT_MEASURED";
 
     const report: CertificationReport = {
       id: `CERT-${Date.now()}`,
@@ -122,44 +160,71 @@ export const finalCertification = {
         knowledgeSearchLatencyMs: null
       },
       securityState: {
-        authentication: validations.security.status === "PASS" ? "VERIFIED" : "FAILED",
-        authorization: validations.security.status === "PASS" ? "VERIFIED" : "FAILED",
-        identityFederation: validations.identity.status === "PASS" ? "VERIFIED" : "FAILED",
-        zeroTrust: validations.security.status === "PASS" ? "VERIFIED" : "FAILED",
-        rbac: validations.security.status === "PASS" ? "VERIFIED" : "FAILED",
-        abac: validations.security.status === "PASS" ? "VERIFIED" : "FAILED",
-        pbac: validations.security.status === "PASS" ? "VERIFIED" : "FAILED",
-        auditTrail: validations.audit.status === "PASS" ? "VERIFIED" : "FAILED",
-        encryption: validations.security.status === "PASS" ? "VERIFIED" : "FAILED",
-        tenantIsolation: validations.tenant.status === "PASS" ? "VERIFIED" : "FAILED",
-        sessionSecurity: validations.security.status === "PASS" ? "VERIFIED" : "FAILED"
+        // HONESTY (Kelompok 1): security-validator dan identity-validator
+        // kini benar-benar memeriksa (measureSecurityChecks() /
+        // measureIdentity()). Hanya authentication + encryption yang
+        // dipetakan dari hasil ukur nyata — sisanya tetap NOT_MEASURED
+        // karena tidak ada subsistem yang bisa diukur: tenant-validator
+        // dan audit-validator mengembalikan NOT_MEASURED, dan
+        // RBAC/PBAC/ABAC/zero-trust tidak ada di app ini (single-user).
+        // JANGAN kembalikan pemetaan PASS -> VERIFIED.
+        authentication: authenticationState,
+        authorization: "NOT_MEASURED",
+        identityFederation: "NOT_MEASURED",
+        zeroTrust: "NOT_MEASURED",
+        rbac: "NOT_MEASURED",
+        abac: "NOT_MEASURED",
+        pbac: "NOT_MEASURED",
+        auditTrail: "NOT_MEASURED",
+        encryption: encryptionState,
+        tenantIsolation: "NOT_MEASURED",
+        sessionSecurity: "NOT_MEASURED"
       },
       reliabilityState: {
-        availabilityPct: 99.99,
+        // HONESTY (SISA 2a): DULU availabilityPct 99.99, mtbfHours 720,
+        // slaCompliant/sloCompliant true, errorBudgetBurnRate 0.42,
+        // backupRecoveryTimeSec 8, failoverSuccess true,
+        // highAvailabilityStatus "ACTIVE_ACTIVE" — semuanya karangan.
+        // Tidak ada pengukuran uptime, insiden, error budget, backup,
+        // maupun failover di mana pun di modul ini, jadi semuanya null
+        // ("Belum terukur") sampai ada sumber pengukuran nyata.
+        availabilityPct: null,
         // HONESTY (Worker 8): MTTR dulu diacak 10-13 menit.
         mttrMinutes: null,
-        mtbfHours: 720,
-        slaCompliant: true,
-        sloCompliant: true,
-        errorBudgetBurnRate: 0.42,
-        backupRecoveryTimeSec: 8,
-        failoverSuccess: true,
-        highAvailabilityStatus: "ACTIVE_ACTIVE"
+        mtbfHours: null,
+        slaCompliant: null,
+        sloCompliant: null,
+        errorBudgetBurnRate: null,
+        backupRecoveryTimeSec: null,
+        failoverSuccess: null,
+        highAvailabilityStatus: null
       },
       risks: [
         {
           id: "RSK-001",
           title: "Prometheus exporter scraping interval load",
           severity: "LOW",
-          description: "High scraping frequency on small container configurations may impact API throughput.",
-          remediation: "Extend Prometheus metric scrape interval to 30 seconds."
+          // HONESTY (butir 5): BELUM TERUKUR — tidak ada exporter
+          // Prometheus yang berjalan dan tidak ada pengukuran beban
+          // scraping vs throughput API di mana pun. Dulu deskripsinya
+          // berbunyi seperti fakta ("may impact API throughput").
+          // Ini risiko hipotetis sampai ada pengukuran nyata.
+          measurementStatus: "NOT_MEASURED",
+          description: "Belum terukur: hipotesis bahwa frekuensi scraping yang tinggi pada konfigurasi container kecil dapat memengaruhi throughput API. Belum ada pengukuran beban scraping.",
+          remediation: "Bila terbukti setelah diukur: perpanjang interval scrape metrik Prometheus menjadi 30 detik."
         },
         {
           id: "RSK-002",
           title: "Cold starts on multi-region load spillover",
           severity: "MEDIUM",
-          description: "Instances booting up in secondary regions experience minor initial connection handshakes.",
-          remediation: "Set minimum pre-warmed instance pools to 1 in secondary failover regions."
+          // HONESTY (butir 5): BELUM TERUKUR — tidak ada deployment
+          // multi-region dan tidak ada pengukuran cold start /
+          // handshake koneksi awal di mana pun. Dulu deskripsinya
+          // berbunyi seperti fakta ("experience minor initial
+          // connection handshakes"). Ini risiko hipotetis.
+          measurementStatus: "NOT_MEASURED",
+          description: "Belum terukur: hipotesis bahwa instance yang boot di region sekunder mengalami handshake koneksi awal. Belum ada deployment multi-region maupun pengukuran cold start.",
+          remediation: "Bila terbukti setelah diukur: siapkan minimum 1 instance pre-warmed di region failover sekunder."
         }
       ]
     };

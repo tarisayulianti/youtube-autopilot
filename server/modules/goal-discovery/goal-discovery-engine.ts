@@ -10,14 +10,19 @@ import { GoalGenerator } from "./goal-generator";
 import { GoalPrioritizer } from "./goal-prioritizer";
 import { ScenarioEngine } from "./scenario-engine";
 import { FutureEngine } from "./future-engine";
+import { isAutonomousEnginesEnabled } from "../../autonomous-engines";
 
 export class GoalDiscoveryEngine {
   private static instance: GoalDiscoveryEngine;
   private intervalId: NodeJS.Timeout | null = null;
 
-  private constructor() {
-    this.startAutonomousRoutine();
-  }
+  // AUTONOMOUS ENGINES (default OFF): the constructor used to call
+  // startAutonomousRoutine(), so merely IMPORTING this module (e.g. via
+  // goal-routes.ts or the EAOS runtime manager) started the 10-second
+  // autonomous discovery ticks. Construction now stays inert; ticks only
+  // start via an explicit startAutonomousRoutine() call, which itself
+  // no-ops unless AUTONOMOUS_ENGINES_ENABLED=1.
+  private constructor() {}
 
   public static getInstance(): GoalDiscoveryEngine {
     if (!GoalDiscoveryEngine.instance) {
@@ -30,6 +35,10 @@ export class GoalDiscoveryEngine {
    * Starts non-blocking cyclic autonomous discovery ticks
    */
   public startAutonomousRoutine() {
+    if (!isAutonomousEnginesEnabled()) {
+      console.log("[GoalDiscoveryEngine] Autonomous routine NOT started (autonomous engines disabled).");
+      return;
+    }
     if (this.intervalId) return;
 
     // Run discovery tick immediately on start

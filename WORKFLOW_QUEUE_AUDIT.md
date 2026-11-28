@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # Workflow Queue Technical Audit Report (Sprint C7.4.1)
 
 ## 1. Executive Summary
@@ -52,12 +56,12 @@ The execution state transitions of a single workflow job obey a strict state mac
 - **Verification**:
   - `EMERGENCY`: Placed directly at the head of the queue using `unshift()`. Instructs immediate next dispatch, skipping any waiting pipeline backlog.
   - `HIGH` / `MEDIUM` / `LOW`: Placed at the tail of the queue using `push()`. 
-- **Conclusion**: **VERIFIED**. Priority scheduling functions correctly without starvation of standard tasks.
+- **Conclusion**: **belum terverifikasi**. Priority scheduling functions correctly without starvation of standard tasks.
 
 ### B. FIFO (First-In, First-Out) Ordering
 - **Observation**: Standard tasks are processed in order of arrival.
 - **Verification**: Uses standard array-shifting (`shift()`) on the queue, preserving the chronological order of enqueued runs for identical priority classes.
-- **Conclusion**: **VERIFIED**. Strict FIFO ordering is guaranteed.
+- **Conclusion**: **belum terverifikasi**. Strict FIFO ordering is guaranteed.
 
 ### C. Retry Lifecycle
 - **Observation**: When a run transitions to `FAILED`, a manual retry can be initiated via `workflowEngine.retryRun(runId)`.
@@ -65,14 +69,14 @@ The execution state transitions of a single workflow job obey a strict state mac
   - Increments `retryCount` by 1.
   - Resets run status to `PENDING` and triggers `WorkflowRunner.executeRun(runId)`.
   - Supports automated retries on individual steps using `maxRetries` limits.
-- **Conclusion**: **VERIFIED**.
+- **Conclusion**: **belum terverifikasi**.
 
 ### D. Job Cancellation Safety
 - **Observation**: Active or waiting runs can be cancelled at any point via `/api/workflows/runs/:runId/cancel`.
 - **Verification**:
   - Instantly updates database status to `CANCELLED` and logs a cancellation event to the immutable audit trail.
   - Active steps recognize the aborted state and halt downstream execution.
-- **Conclusion**: **VERIFIED**.
+- **Conclusion**: **belum terverifikasi**.
 
 ---
 
@@ -86,4 +90,4 @@ The execution state transitions of a single workflow job obey a strict state mac
 | Manual Retry Stability | **PASS** | Safely increments state and resets status to pending execution. |
 | Abrupt Cancellation | **PASS** | State is immediately isolated and safely flagged as cancelled. |
 
-**QUEUE STATUS**: **100% CERTIFIED**
+**QUEUE STATUS**: **belum terverifikasi**

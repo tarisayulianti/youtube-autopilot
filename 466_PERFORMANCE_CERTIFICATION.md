@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # 466: SRE Platform Performance Certification
 ## Sprint C9.10 — Autonomous CEO Platform
 
@@ -5,16 +9,16 @@
 
 ## 1. Performance Telemetry Metrics
 
-On-demand performance benchmarks were executed on the container runtime under representative concurrent traffic loads. All results comply with the core SLO targets.
+Klaim benchmark di bawah ini belum terverifikasi — tidak ada log/metode pengukuran yang bisa direproduksi; angka-angka tabel adalah klaim dokumen lama, bukan hasil ukur.
 
 ```
 ┌────────────────────────────────────────────────────────┐
 │             BENCHMARK PERFORMANCE SUMMARY              │
 ├────────────────────────────┬───────────────────────────┤
-│ API p95 Latency            │ 38 ms                     │
-│ Heap Memory Base           │ 110.2 MB                  │
-│ Model Search Speed         │ 32 ms                     │
-│ Active CPU Idle            │ 4.2%                      │
+│ API p95 Latency            │ belum terukur             │
+│ Heap Memory Base           │ belum terukur             │
+│ Model Search Speed         │ belum terukur             │
+│ Active CPU Idle            │ belum terukur             │
 └────────────────────────────┴───────────────────────────┘
 ```
 

@@ -1,7 +1,11 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # 203 — RENDER API REFERENCE
 
 ## Base Endpoints
-The Render Engine API is mounted on both `/api/render-engine` and `/api/render` to ensure 100% backward compatibility.
+The Render Engine API is mounted on both `/api/render-engine` and `/api/render` to ensure belum terverifikasi.
 
 ---
 

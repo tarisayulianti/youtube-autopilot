@@ -6,7 +6,7 @@ The Recommendation ROI Engine tracks the actual business impact of decisions exe
 
 ## Key Performance Indicators
 - **Recommendations Tracked:** 42 Total
-- **Average Implementation Rate:** 85%
+- **Average Implementation Rate:** belum terukur (klaim lama: 85%)
 - **Average Business Outcome Score:** 84/100
 - **Aggregate ROI Impact:** +21.4%
 

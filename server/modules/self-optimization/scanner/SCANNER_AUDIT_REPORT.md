@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # SCANNER AUDIT REPORT — PHASE M.1 MODULE 30A
 ## SELF-OPTIMIZATION SCANNER SPECIFICATION & SECURITY SUMMARY
 
@@ -46,7 +50,7 @@ Trace route from raw component telemetries through compiling diagnostic arrays, 
                   │ (Funnels safe diagnostic payloads)
                   ▼
 ┌───────────────────────────────────────┐
-│ /api/self-optimization/scanner/report │ (Outputs 100% verified Read-Only report)
+│ /api/self-optimization/scanner/report │ (Outputs belum terverifikasi Read-Only report)
 └───────────────────────────────────────┘
 ```
 
@@ -78,10 +82,10 @@ Every detected candidate opportunity is strictly classified based on its source 
 
 | Subsystem Source | Identified Trend | Frequency | Confidence Score | Suggested Passive Calibration | Impact Tier |
 | :--- | :--- | :---: | :---: | :--- | :---: |
-| **Revenue Engine** | RPM dropped 14% sporadically in key partner accounts during saturation. | 12x | 94% | Increase micro-experimentation rate to split-test sponsor tiers. | **MEDIUM** |
-| **Experiment Engine** | Completed iterations without adjusted sizing boundaries. | 6x | 89% | Squeeze validation decay intervals from 72h down to 48h. | **MEDIUM** |
-| **Portfolio Engine** | Diversification allocations lagging behind real-time YouTube momentum. | 3x | 85% | Request strategic ROI variance adjustment approval from Council. | **HIGH** |
-| **Certification Engine** | Category H data ingestion locks causing temporary queue delays. | 5x | 91% | Passive increase of lock timeout envelope thresholds from 15s to 30s. | **LOW** |
+| **Revenue Engine** | RPM dropped (contoh — belum terukur) in key partner accounts during saturation. | 12x | belum terukur | Increase micro-experimentation rate to split-test sponsor tiers. | **MEDIUM** |
+| **Experiment Engine** | Completed iterations without adjusted sizing boundaries. | 6x | belum terukur | Squeeze validation decay intervals from 72h down to 48h. | **MEDIUM** |
+| **Portfolio Engine** | Diversification allocations lagging behind real-time YouTube momentum. | 3x | belum terukur | Request strategic ROI variance adjustment approval from Council. | **HIGH** |
+| **Certification Engine** | Category H data ingestion locks causing temporary queue delays. | 5x | belum terukur | Passive increase of lock timeout envelope thresholds from 15s to 30s. | **LOW** |
 
 ---
 
@@ -106,8 +110,8 @@ Orphan scan verifies that zero untracked pointer files or unindexed tables are s
 ## 7. GOVERNANCE COMPLIANCE VERIFICATION
 
 The compliance audit yields a **100% SUCCESS** rating:
-1. **Doctrine Alignment:** 100% compliant. Scanner has no authorization to edit constitution nodes.
-2. **Policy Alignment:** 100% compliant. No guardrails modified.
+1. **Doctrine Alignment:** belum terverifikasi. Scanner has no authorization to edit constitution nodes.
+2. **Policy Alignment:** belum terverifikasi. No guardrails modified.
 3. **Execution Safety:** All proposed opportunities are formatted as static payloads requiring explicit external agency action.
 
 ---

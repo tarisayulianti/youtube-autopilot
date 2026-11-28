@@ -4,8 +4,11 @@
  */
 
 export interface ValidationScore {
-  score: number;
-  status: "PASS" | "FAIL";
+  // score null + status NOT_MEASURED = belum ada pengukuran nyata.
+  // JANGAN isi angka karangan (dulu: 95–100 + PASS hardcode tanpa
+  // memeriksa apa pun). Lihat tiap validator untuk sumber ukurannya.
+  score: number | null;
+  status: "PASS" | "FAIL" | "NOT_MEASURED";
   details: string;
   timestamp: string;
 }
@@ -23,45 +26,59 @@ export interface PerfMetrics {
   knowledgeSearchLatencyMs: number | null;
 }
 
+export type SecurityCheckState = "VERIFIED" | "FAILED" | "NOT_MEASURED";
+
 export interface SecurityStatus {
-  authentication: "VERIFIED" | "FAILED";
-  authorization: "VERIFIED" | "FAILED";
-  identityFederation: "VERIFIED" | "FAILED";
-  zeroTrust: "VERIFIED" | "FAILED";
-  rbac: "VERIFIED" | "FAILED";
-  abac: "VERIFIED" | "FAILED";
-  pbac: "VERIFIED" | "FAILED";
-  auditTrail: "VERIFIED" | "FAILED";
-  encryption: "VERIFIED" | "FAILED";
-  tenantIsolation: "VERIFIED" | "FAILED";
-  sessionSecurity: "VERIFIED" | "FAILED";
+  // NOT_MEASURED = belum ada pemeriksaan nyata yang membuktikannya.
+  // "VERIFIED" hanya boleh diisi oleh validator yang benar-benar
+  // memeriksa (bukan hardcode PASS). Lihat final-certification.ts.
+  authentication: SecurityCheckState;
+  authorization: SecurityCheckState;
+  identityFederation: SecurityCheckState;
+  zeroTrust: SecurityCheckState;
+  rbac: SecurityCheckState;
+  abac: SecurityCheckState;
+  pbac: SecurityCheckState;
+  auditTrail: SecurityCheckState;
+  encryption: SecurityCheckState;
+  tenantIsolation: SecurityCheckState;
+  sessionSecurity: SecurityCheckState;
 }
 
 export interface ReliabilityStatus {
-  availabilityPct: number;
+  // Semua null = belum terukur. DULU: availabilityPct 99.99,
+  // mtbfHours 720, slaCompliant/sloCompliant true, errorBudgetBurnRate
+  // 0.45, backupRecoveryTimeSec 8, failoverSuccess true,
+  // highAvailabilityStatus "ACTIVE_ACTIVE" — semuanya karangan tanpa
+  // satu pun pengukuran uptime/insiden/failover.
+  availabilityPct: number | null;
   mttrMinutes: number | null; // null bila belum ada insiden terukur
-  mtbfHours: number;
-  slaCompliant: boolean;
-  sloCompliant: boolean;
-  errorBudgetBurnRate: number;
-  backupRecoveryTimeSec: number;
-  failoverSuccess: boolean;
-  highAvailabilityStatus: string;
+  mtbfHours: number | null;
+  slaCompliant: boolean | null;
+  sloCompliant: boolean | null;
+  errorBudgetBurnRate: number | null;
+  backupRecoveryTimeSec: number | null;
+  failoverSuccess: boolean | null;
+  highAvailabilityStatus: string | null;
 }
 
 export interface CertificationReport {
   id: string;
   timestamp: string;
-  overallScore: number;
-  status: "PASS" | "FAIL";
+  // overallScore null + status NOT_MEASURED = belum ada kategori yang
+  // terukur (mis. DB kosong / semua validator NOT_MEASURED). Dulu
+  // overallScore 0 + FAIL di reset, lalu mesin menambalnya dengan
+  // fallback 95–100 + PASS — skor tanpa data. Jangan kembalikan itu.
+  overallScore: number | null;
+  status: "PASS" | "FAIL" | "NOT_MEASURED";
   scores: {
-    architecture: number;
-    security: number;
-    performance: number;
-    scalability: number;
-    reliability: number;
-    documentation: number;
-    maintainability: number;
+    architecture: number | null;
+    security: number | null;
+    performance: number | null;
+    scalability: number | null;
+    reliability: number | null;
+    documentation: number | null;
+    maintainability: number | null;
   };
   validations: Record<string, ValidationScore>;
   metrics: PerfMetrics;
@@ -73,6 +90,10 @@ export interface CertificationReport {
     severity: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
     description: string;
     remediation: string;
+    // HONESTY (butir 5): "NOT_MEASURED" = risiko ini hipotetis, belum
+    // pernah diukur (tidak ada data scraping Prometheus / cold start
+    // multi-region). Jangan tampilkan sebagai fakta terukur.
+    measurementStatus?: "NOT_MEASURED";
   }>;
 }
 
@@ -107,16 +128,16 @@ class CertificationDatabase {
     this.activeReport = {
       id: `CERT-${Date.now()}`,
       timestamp: new Date().toISOString(),
-      overallScore: 0,
-      status: "FAIL",
+      overallScore: null,
+      status: "NOT_MEASURED",
       scores: {
-        architecture: 0,
-        security: 0,
-        performance: 0,
-        scalability: 0,
-        reliability: 0,
-        documentation: 0,
-        maintainability: 0
+        architecture: null,
+        security: null,
+        performance: null,
+        scalability: null,
+        reliability: null,
+        documentation: null,
+        maintainability: null
       },
       validations: {},
       metrics: {
@@ -132,28 +153,28 @@ class CertificationDatabase {
         knowledgeSearchLatencyMs: null
       },
       securityState: {
-        authentication: "VERIFIED",
-        authorization: "VERIFIED",
-        identityFederation: "VERIFIED",
-        zeroTrust: "VERIFIED",
-        rbac: "VERIFIED",
-        abac: "VERIFIED",
-        pbac: "VERIFIED",
-        auditTrail: "VERIFIED",
-        encryption: "VERIFIED",
-        tenantIsolation: "VERIFIED",
-        sessionSecurity: "VERIFIED"
+        authentication: "NOT_MEASURED",
+        authorization: "NOT_MEASURED",
+        identityFederation: "NOT_MEASURED",
+        zeroTrust: "NOT_MEASURED",
+        rbac: "NOT_MEASURED",
+        abac: "NOT_MEASURED",
+        pbac: "NOT_MEASURED",
+        auditTrail: "NOT_MEASURED",
+        encryption: "NOT_MEASURED",
+        tenantIsolation: "NOT_MEASURED",
+        sessionSecurity: "NOT_MEASURED"
       },
       reliabilityState: {
-        availabilityPct: 99.99,
+        availabilityPct: null,
         mttrMinutes: null,
-        mtbfHours: 720,
-        slaCompliant: true,
-        sloCompliant: true,
-        errorBudgetBurnRate: 0.45,
-        backupRecoveryTimeSec: 8,
-        failoverSuccess: true,
-        highAvailabilityStatus: "ACTIVE_ACTIVE"
+        mtbfHours: null,
+        slaCompliant: null,
+        sloCompliant: null,
+        errorBudgetBurnRate: null,
+        backupRecoveryTimeSec: null,
+        failoverSuccess: null,
+        highAvailabilityStatus: null
       },
       risks: []
     };

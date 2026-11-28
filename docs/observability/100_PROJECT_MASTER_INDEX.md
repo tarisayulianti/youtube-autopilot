@@ -17,22 +17,22 @@ This index lists all official Sprint B documentation generated directly from cod
 
 | Document ID | Document Title | Primary Content & Focus | Status |
 | :--- | :--- | :--- | :--- |
-| **`80_FEATURE_INVENTORY.md`** | Complete Feature Inventory Matrix | Catalogue of all 48 primary dashboard components, APIs, tables, and keys. | **VERIFIED** |
-| **`81_IMPLEMENTATION_STATUS.md`** | Feature Implementation Status Audit | Source-code verified classification (Fully Functional, Hybrid, Backend Only). | **VERIFIED** |
-| **`82_OPERATOR_MANUAL.md`** | Enterprise Platform Operator Manual | Operating procedures by functional domain and recovery steps. | **VERIFIED** |
-| **`83_USER_ACCEPTANCE_TEST.md`** | User Acceptance Test (UAT) Plan | Sequential test suites, pass/fail criteria, and evidence requirements. | **VERIFIED** |
-| **`84_DEPENDENCY_GRAPH.md`** | Architectural Dependency Graph | Top-level data flow map and critical path analysis across modules. | **VERIFIED** |
-| **`85_REAL_VS_DUMMY_REPORT.md`** | Real vs External Dependency Report | Categorizes immediately testable features vs OAuth/key dependent features. | **VERIFIED** |
-| **`86_TESTING_ROADMAP.md`** | Strategic Testing & Operator Roadmap | 4-phase prioritized testing plan for non-developer operators. | **VERIFIED** |
+| **`80_FEATURE_INVENTORY.md`** | Complete Feature Inventory Matrix | Catalogue of all 48 primary dashboard components, APIs, tables, and keys. | **belum terverifikasi** |
+| **`81_IMPLEMENTATION_STATUS.md`** | Feature Implementation Status Audit | Source-code verified classification (Fully Functional, Hybrid, Backend Only). | **belum terverifikasi** |
+| **`82_OPERATOR_MANUAL.md`** | Enterprise Platform Operator Manual | Operating procedures by functional domain and recovery steps. | **belum terverifikasi** |
+| **`83_USER_ACCEPTANCE_TEST.md`** | User Acceptance Test (UAT) Plan | Sequential test suites, pass/fail criteria, and evidence requirements. | **belum terverifikasi** |
+| **`84_DEPENDENCY_GRAPH.md`** | Architectural Dependency Graph | Top-level data flow map and critical path analysis across modules. | **belum terverifikasi** |
+| **`85_REAL_VS_DUMMY_REPORT.md`** | Real vs External Dependency Report | Categorizes immediately testable features vs OAuth/key dependent features. | **belum terverifikasi** |
+| **`86_TESTING_ROADMAP.md`** | Strategic Testing & Operator Roadmap | 4-phase prioritized testing plan for non-developer operators. | **belum terverifikasi** |
 | **`87_PROJECT_COMPLETENESS_MATRIX.md`** | Project Completeness Matrix | Subsystem completeness scorecards (klaim 100% ditarik). | **TIDAK TERVERIFIKASI** |
-| **`93_SIDEBAR_COMPLETE_MAP.md`** | Complete Sidebar Navigation Map | Comprehensive audit of all 54 active sidebar items, endpoints, & status. | **VERIFIED** |
-| **`94_SCREEN_CATALOG.md`** | Screen & View Catalog | Deep dive into every screen: buttons, cards, tables, charts, APIs, watchdogs. | **VERIFIED** |
-| **`95_OPERATOR_WORKFLOW.md`** | End-to-End Enterprise Operator Workflow | Real 8-step daily operator workflow sequence and SOP. | **VERIFIED** |
-| **`96_HIDDEN_FEATURES.md`** | Hidden & Unreachable Feature Inventory | Identifies 36 unlinked components and 8 administrative endpoints. | **VERIFIED** |
-| **`97_BACKEND_FRONTEND_MATRIX.md`** | Backend-Frontend Compatibility Matrix | Verifies zero unconnected frontend screens & maps unconsumed APIs. | **VERIFIED** |
-| **`98_FEATURE_DEPENDENCY_GRAPH.md`** | Comprehensive Feature Relationship Graph | End-to-end lineage mapping across 8 system architecture layers. | **VERIFIED** |
-| **`99_ENTERPRISE_USER_GUIDE.md`** | Enterprise Comprehensive User Guide | Detailed operator manual covering scenarios, mistakes, and recovery. | **VERIFIED** |
-| **`100_PROJECT_MASTER_INDEX.md`** | Complete Product Master Index | Final master verification index and project audit summary. | **VERIFIED** |
+| **`93_SIDEBAR_COMPLETE_MAP.md`** | Complete Sidebar Navigation Map | Comprehensive audit of all 54 active sidebar items, endpoints, & status. | **belum terverifikasi** |
+| **`94_SCREEN_CATALOG.md`** | Screen & View Catalog | Deep dive into every screen: buttons, cards, tables, charts, APIs, watchdogs. | **belum terverifikasi** |
+| **`95_OPERATOR_WORKFLOW.md`** | End-to-End Enterprise Operator Workflow | Real 8-step daily operator workflow sequence and SOP. | **belum terverifikasi** |
+| **`96_HIDDEN_FEATURES.md`** | Hidden & Unreachable Feature Inventory | Identifies 36 unlinked components and 8 administrative endpoints. | **belum terverifikasi** |
+| **`97_BACKEND_FRONTEND_MATRIX.md`** | Backend-Frontend Compatibility Matrix | Verifies zero unconnected frontend screens & maps unconsumed APIs. | **belum terverifikasi** |
+| **`98_FEATURE_DEPENDENCY_GRAPH.md`** | Comprehensive Feature Relationship Graph | End-to-end lineage mapping across 8 system architecture layers. | **belum terverifikasi** |
+| **`99_ENTERPRISE_USER_GUIDE.md`** | Enterprise Comprehensive User Guide | Detailed operator manual covering scenarios, mistakes, and recovery. | **belum terverifikasi** |
+| **`100_PROJECT_MASTER_INDEX.md`** | Complete Product Master Index | Final master verification index and project audit summary. | **belum terverifikasi** |
 
 ---
 

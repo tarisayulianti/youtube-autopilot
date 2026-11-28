@@ -21,11 +21,18 @@ import { IntelligenceWatchdog, WatchdogAuditResult } from "./intelligence-watchd
 export interface MasterEnterpriseIntelligenceReport {
   timestamp: string;
   architectureStatus: {
-    dataSourcesActive: number;
-    normalizationLayerStatus: "HEALTHY" | "DEGRADED";
+    // 29 Nov 2026 — nullable: tidak ada registry sumber data yang bisa
+    // dihitung (FeatureStore adalah registry fitur berkategori, bukan
+    // sumber data). Angka 8 dulu hardcode tanpa dasar.
+    dataSourcesActive: number | null;
+    // 29 Nov 2026 — "HEALTHY" dulu hardcode tanpa pemeriksaan apa pun;
+    // tanpa pemeriksaan nyata, statusnya NOT_MEASURED.
+    normalizationLayerStatus: "HEALTHY" | "DEGRADED" | "NOT_MEASURED";
     featureEngineeringHealthScore: number;
     reasoningConfidencePct: number;
-    recommendationReadinessScore: number;
+    // 29 Nov 2026 — nullable: sumbernya impactMatrix.executionReadinessScore
+    // yang kini null bila belum terukur (dulu hardcode 92).
+    recommendationReadinessScore: number | null;
   };
   features: FeatureEngineeringReport;
   reasoning: ExecutiveReasoningResult;
@@ -81,8 +88,15 @@ export class EnterpriseIntelligenceCore {
     return {
       timestamp: new Date().toISOString(),
       architectureStatus: {
-        dataSourcesActive: 8,
-        normalizationLayerStatus: "HEALTHY",
+        // 29 Nov 2026 — dulu hardcode jumlah sumber (delapan) + status
+        // HEALTHY tanpa dasar hitungan.
+        // Tidak ada registry sumber data di FeatureStore (yang ada hanya
+        // deskriptor fitur berkategori FINANCIAL/MARKETING/INFRASTRUCTURE/
+        // SECURITY/PRODUCT — kategori bukan sumber data, jadi tidak dihitung
+        // sebagai jumlah sumber). Nilai tanpa dasar → null / NOT_MEASURED;
+        // konsumen (GET /api/intelligence/core) menampilkan "—"/"Belum terukur".
+        dataSourcesActive: null,
+        normalizationLayerStatus: "NOT_MEASURED",
         featureEngineeringHealthScore: featureReport.featureHealthScore,
         reasoningConfidencePct: reasoning.overallReasoningConfidence,
         recommendationReadinessScore: recommendations.impactMatrix.executionReadinessScore

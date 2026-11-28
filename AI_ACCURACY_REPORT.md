@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # AI Accuracy Report
 **Date:** July 6, 2026
 
@@ -15,5 +19,5 @@ The AI Accuracy Engine evaluates the predictive precision of the Executive Intel
 - **Engine Implementation:** `server/core/continuous-learning/ai-accuracy-engine.ts`
 
 ## Diagnostics
-- **Forecast Accountability:** 100% of forecasts are currently tracked and scored.
+- **Forecast Accountability:** Proporsi forecast yang dilacak dan dinilai belum terukur (klaim lama: 100% tracked and scored).
 - **Hallucination Rate:** 0.0% (Strictly gated by the Reconciliation Engine).

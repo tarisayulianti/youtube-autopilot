@@ -109,7 +109,7 @@ export interface CEOReadinessReport {
     executionReliability: number;
     approvalStability: number;
     actionSuccessRate: number;
-    executionRiskIndex: number;
+    executionRiskIndex: number | null;
   };
   failures: FailureAnalytic[];
   recommendations: CEORecommendation[];

@@ -16,16 +16,16 @@ Sprint A2 (Enterprise Runtime Observability & Health Monitoring) introduced a co
 
 | Observability Dimension | Target Requirement | Achieved Coverage | Certification Status |
 |---|---|---|---|
-| **Subsystem Health Coverage** | All 15 core domains monitored | `100%` (15/15 subsystems) | `CERTIFIED` |
-| **Connector Health Monitoring** | All 8 registered connectors monitored | `100%` (8/8 connectors) | `CERTIFIED` |
-| **Telemetry Bus Monitoring** | Ingestion throughput, queue, latency | `100%` Coverage | `CERTIFIED` |
-| **AI Engine Health & Cost** | Requests, tokens, costs, fallbacks | `100%` Coverage | `CERTIFIED` |
-| **Watchdogs Monitoring** | Execution status & recoveries | `100%` Coverage | `CERTIFIED` |
-| **REST API Metrics & p95/p99** | Latency, status codes, payload sizes | `100%` Coverage | `CERTIFIED` |
-| **Memory & Heap Diagnostics** | RSS, Heap, External, Allocations | `100%` Coverage | `CERTIFIED` |
-| **Error Classification** | 10-Domain Taxonomy | `100%` Coverage | `CERTIFIED` |
-| **Alert Engine Rules** | Warning, Critical, Fatal rules | `100%` Coverage | `CERTIFIED` |
-| **Observability Endpoints** | 8 REST API runtime endpoints | `100%` Implemented | `CERTIFIED` |
+| **Subsystem Health Coverage** | All 15 core domains monitored | `100%` (15/15 subsystems) | `belum terverifikasi` |
+| **Connector Health Monitoring** | All 8 registered connectors monitored | `100%` (8/8 connectors) | `belum terverifikasi` |
+| **Telemetry Bus Monitoring** | Ingestion throughput, queue, latency | `100%` Coverage | `belum terverifikasi` |
+| **AI Engine Health & Cost** | Requests, tokens, costs, fallbacks | `100%` Coverage | `belum terverifikasi` |
+| **Watchdogs Monitoring** | Execution status & recoveries | `100%` Coverage | `belum terverifikasi` |
+| **REST API Metrics & p95/p99** | Latency, status codes, payload sizes | `100%` Coverage | `belum terverifikasi` |
+| **Memory & Heap Diagnostics** | RSS, Heap, External, Allocations | `100%` Coverage | `belum terverifikasi` |
+| **Error Classification** | 10-Domain Taxonomy | `100%` Coverage | `belum terverifikasi` |
+| **Alert Engine Rules** | Warning, Critical, Fatal rules | `100%` Coverage | `belum terverifikasi` |
+| **Observability Endpoints** | 8 REST API runtime endpoints | `100%` Implemented | `belum terverifikasi` |
 
 ---
 

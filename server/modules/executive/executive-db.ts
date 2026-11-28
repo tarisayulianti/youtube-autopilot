@@ -50,28 +50,37 @@ export interface CEOOKR {
 }
 
 export interface SystemResourceSnapshot {
-  cpuUsagePct: number;
-  ramUsagePct: number;
-  gpuLoadPct: number;
-  diskUsagePct: number;
-  cloudStoragePct: number;
-  aiTokensUsedToday: number;
-  renderQueueCapacityPct: number;
-  uploadQueueCapacityPct: number;
-  recommendation: 'INCREASE' | 'REDUCE' | 'MAINTAIN';
-  notes: string;
+  // HONESTY (29 Nov 2026): dulu semua field ini konstanta hardcode
+  // (CPU 34.2%, GPU 78.4%, antrean render 82.0%, token AI 412500, dst.)
+  // yang tampil sebagai angka nyata. Sekarang hanya yang terukur dari
+  // proses/OS yang berisi angka; sisanya null karena tidak ada sumber
+  // pengukuran (GPU, antrean render/upload, token AI, storage cloud).
+  cpuUsagePct: number | null; // delta process.cpuUsage(); null pada sampel pertama
+  ramUsagePct: number | null; // RSS proses / total RAM (os.totalmem)
+  gpuLoadPct: number | null; // tidak ada GPU di lingkungan ini
+  diskUsagePct: number | null; // fs.statfsSync('/'); null bila gagal
+  cloudStoragePct: number | null; // tidak ada metering storage cloud
+  aiTokensUsedToday: number | null; // tidak ada ledger pemakaian token
+  renderQueueCapacityPct: number | null; // tidak ada sumber antrean render
+  uploadQueueCapacityPct: number | null; // tidak ada sumber antrean upload
+  recommendation: 'INCREASE' | 'REDUCE' | 'MAINTAIN' | null; // null bila tanpa sinyal kapasitas
+  notes: string | null;
 }
 
 export interface CapitalAllocationPlan {
-  totalCapitalUSD: number;
-  renderingBudgetUSD: number;
-  storageBudgetUSD: number;
-  aiBudgetUSD: number;
-  thumbnailBudgetUSD: number;
-  voiceBudgetUSD: number;
-  marketingBudgetUSD: number;
-  reserveBudgetUSD: number;
-  utilizationPercentage: number;
+  // HONESTY (29 Nov 2026): dulu semua field ini konstanta hardcode
+  // (total $2.500, rendering $900, AI $600, utilitas 88.5%) tanpa satu
+  // pun sumber anggaran nyata. Tidak ada data billing/pengeluaran di
+  // app ini, jadi semua null sampai ada sumber anggaran yang nyata.
+  totalCapitalUSD: number | null;
+  renderingBudgetUSD: number | null;
+  storageBudgetUSD: number | null;
+  aiBudgetUSD: number | null;
+  thumbnailBudgetUSD: number | null;
+  voiceBudgetUSD: number | null;
+  marketingBudgetUSD: number | null;
+  reserveBudgetUSD: number | null;
+  utilizationPercentage: number | null;
 }
 
 export interface RiskAssessmentItem {

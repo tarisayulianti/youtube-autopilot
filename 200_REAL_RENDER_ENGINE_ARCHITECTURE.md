@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # 200 — REAL VIDEO RENDERING ENGINE ARCHITECTURE (FFMPEG INTEGRATION)
 
 ## 1. Executive Summary
@@ -66,4 +70,4 @@ Worker & Publisher Engine (Resumable YouTube Uploader)
 ## 4. Pipeline Integration & Backward Compatibility
 
 - **Worker & Publisher Integration**: Worker executes `startRenderJob`, polls until status is `READY`, retrieves the generated file path (`renders/output/video.mp4`), and passes it to the YouTube Publisher Engine.
-- **API Surface**: Exposes `/api/render-engine/*` endpoints while keeping `/api/render/*` 100% backward compatible.
+- **API Surface**: Exposes `/api/render-engine/*` endpoints while keeping `/api/render/*` belum terverifikasi.

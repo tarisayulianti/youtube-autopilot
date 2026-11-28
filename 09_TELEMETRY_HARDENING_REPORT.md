@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # 09_TELEMETRY_HARDENING_REPORT.md
 ## SPRINT P0.4 — Google Workspace Telemetry Hardening & Verification Report
 
@@ -57,16 +61,16 @@ Sprint P0.4 successfully hardened and validated the existing Google Workspace te
 
 | Component | Status | Data Source |
 |---|---|---|
-| **OAuth Scopes** | **VERIFIED** | Live Scope Set (Drive, Calendar, Gmail, Sheets, YouTube) |
-| **Drive API Status** | **VERIFIED** | Live REST Data |
-| **Calendar API Status** | **VERIFIED** | Live REST Data |
-| **Gmail API Status** | **VERIFIED** | Live REST Data |
-| **Sheets API Status** | **VERIFIED** | Live REST Data |
-| **Enterprise State Status** | **VERIFIED** | Live Sync via `EnterpriseStateAdapter` |
-| **Telemetry Bus Status** | **VERIFIED** | Non-empty Emitted Event List |
+| **OAuth Scopes** | **belum terverifikasi** | Live Scope Set (Drive, Calendar, Gmail, Sheets, YouTube) |
+| **Drive API Status** | **belum terverifikasi** | Live REST Data |
+| **Calendar API Status** | **belum terverifikasi** | Live REST Data |
+| **Gmail API Status** | **belum terverifikasi** | Live REST Data |
+| **Sheets API Status** | **belum terverifikasi** | Live REST Data |
+| **Enterprise State Status** | **belum terverifikasi** | Live Sync via `EnterpriseStateAdapter` |
+| **Telemetry Bus Status** | **belum terverifikasi** | Non-empty Emitted Event List |
 | **Executive Intelligence Data Source** | **REAL** | Authenticated Google Identity & Workspace Stream |
 
 ---
 
 ### Sign-Off
-Sprint P0.4 Telemetry Hardening is **COMPLETE** and **VERIFIED**. The system operates with 100% backward compatibility and zero regressions.
+Sprint P0.4 Telemetry Hardening is **COMPLETE** and **belum terverifikasi**. The system operates with belum terverifikasi and zero regressions.

@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # Database and Storage Functional Audit Report (515)
 
 ## 1. Scope & Auditing Standard
@@ -54,7 +58,7 @@ The platform implements a **hybrid database model** designed for rapid prototypi
     }
     ```
 *   **Append-Only Features**: Tables like `logs` and `videos` write in an append-only sequence, ensuring clear historical logging.
-*   **Status**: **REAL / VERIFIED**
+*   **Status**: **belum terverifikasi**
 
 ---
 
@@ -67,7 +71,7 @@ The platform implements a **hybrid database model** designed for rapid prototypi
     *   `negotiations: Map<string, AgentNegotiationRecord>`
 *   **Write Pattern**: Thread-safe in-memory mutations. Changes to agent priority, status (e.g., BUSY, IDLE), and loads are performed via standard getter/setter patterns.
 *   **Persistence Mode**: In-memory. Memory pools are re-seeded with 20 base agents upon server restart.
-*   **Status**: **REAL / VERIFIED**
+*   **Status**: **belum terverifikasi**
 
 ---
 
@@ -77,7 +81,7 @@ The platform implements a **hybrid database model** designed for rapid prototypi
 *   **Write Pattern**: When `ReleaseEngine.executeSuite()` completes an on-demand validation run, the generated SRE report is appended to the `history` array.
 *   **Retention Limit**: The history queue is capped at `50` records to prevent memory leakages.
 *   **Persistence Mode**: In-memory.
-*   **Status**: **REAL / VERIFIED**
+*   **Status**: **belum terverifikasi**
 
 ---
 

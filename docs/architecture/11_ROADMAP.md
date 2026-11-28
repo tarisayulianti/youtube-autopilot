@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # Roadmap
 ## Architectural Evolution & Implementation Roadmap
 
@@ -59,7 +63,7 @@ Each upcoming milestone in Phase 3 depends on complete, verified coverage of the
 ---
 
 ### Current Status
-* **Phase 1 Implementation**: `Completed` (100% stable)
+* **Phase 1 Implementation**: `Completed` (belum terverifikasi)
 * **Phase 2 Implementation**: `Completed` (100% compiled & verified with zero errors or warnings)
 
 ---

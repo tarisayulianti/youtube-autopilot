@@ -92,7 +92,7 @@ The `YouTubeConnector` is registered with the central `ConnectorRegistry` under 
 
 ## 3. Telemetry Normalization
 
-Raw responses are normalized into a canonical `StandardNormalizedEntity` matching `EntityType.VIDEO_PERFORMANCE`:
+Raw responses are normalized into a canonical `StandardNormalizedEntity` matching `EntityType.VIDEO_PERFORMANCE` (angka pada contoh JSON di bawah adalah ilustrasi, bukan data nyata):
 
 ```json
 {

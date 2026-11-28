@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # OPTIMIZATION CANDIDATE GENERATOR AUDIT REPORT (MODULE 30C)
 ## SECURITY BOUNDARY VALIDATION, PROPOSAL LIFE-CYCLE & GOVERNANCE ISOLATION
 
@@ -93,10 +97,10 @@ Candidates are prioritized based on a composite priority equation:
 
 | Candidate ID | Subsystem Target | Confidence | Raw Risk (0-100) | Expected Revenue Impact | Priority Score | Ranking Index |
 | :--- | :--- | :---: | :---: | :--- | :---: | :---: |
-| **PC-RF-442** | Revenue Engine | 93% | 15 (LOW) | High (+8.2% RPM improvement via dynamic programmatic testing) | **84** | **#1** |
-| **PC-PF-443** | Portfolio Governance | 88% | 48 (MEDIUM) | High (+14% drift spread recovery) | **74** | **#2** |
-| **PC-EX-444** | Experiment Engine | 86% | 15 (LOW) | Medium (-33% transition sample latency) | **71** | **#3** |
-| **PC-ME-445** | Memory Engine | 83% | 15 (LOW) | Low (Resolves contradiction loops and optimizes traversal) | **70** | **#4** |
+| **PC-RF-442** | Revenue Engine | belum terukur | 15 (LOW) | High (klaim peningkatan RPM — belum terukur) | belum terukur | **#1** |
+| **PC-PF-443** | Portfolio Governance | belum terukur | 48 (MEDIUM) | High (klaim — belum terukur) | belum terukur | **#2** |
+| **PC-EX-444** | Experiment Engine | belum terukur | 15 (LOW) | Medium (klaim — belum terukur) | belum terukur | **#3** |
+| **PC-ME-445** | Memory Engine | belum terukur | 15 (LOW) | Low (Resolves contradiction loops and optimizes traversal) | belum terukur | **#4** |
 
 ---
 

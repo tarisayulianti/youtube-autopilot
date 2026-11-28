@@ -72,9 +72,9 @@ To validate that the routes are functioning properly and returning sanitized, ty
       "metricB": "mrr",
       "nameA": "YouTube Views",
       "nameB": "MRR",
-      "coefficient": 0.88,
+      "coefficient": null, // belum terukur — contoh lama: 0.88
       "strength": "STRONG",
-      "narrative": "A strong positive correlation (0.88) exists between YouTube Views and MRR..."
+      "narrative": "Korelasi antara YouTube Views dan MRR belum terukur (narasi lama mengklaim 0.88 — contoh, bukan hasil ukur)..."
     }
   ],
   "risks": [

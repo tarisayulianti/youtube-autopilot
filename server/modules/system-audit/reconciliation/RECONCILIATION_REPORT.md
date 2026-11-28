@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # CERTIFICATION RECONCILIATION & LEGACY AUTHORITY HARDENING REPORT
 
 **Generated Date**: 2026-06-19
@@ -15,10 +19,10 @@
 ---
 
 ## 2. Historical Weight Consistency Audit
-- **Phase L (M23-F)**: 12 categories, $\sum w_i = 1.0000$ (100% Normalized). **VERIFIED**.
+- **Phase L (M23-F)**: 12 categories, $\sum w_i = 1.0000$ (100% Normalized). **belum terverifikasi**.
 - **Phase M (M26-B)**: 13 categories, $\sum w_i = 0.9700$ (97.00% Sum). **DISPERSION WARNING**.
-- **Phase N (M26-C)**: 14 categories, $\sum w_i = 1.0000$ (100% Normalized). **VERIFIED**.
-- **Phase O (M26-D)**: 15 categories, $\sum w_i = 1.0000$ (100% Normalized). **VERIFIED**.
+- **Phase N (M26-C)**: 14 categories, $\sum w_i = 1.0000$ (100% Normalized). **belum terverifikasi**.
+- **Phase O (M26-D)**: 15 categories, $\sum w_i = 1.0000$ (100% Normalized). **belum terverifikasi**.
 
 Historical normalization drift is completely resolved starting from Phase N.
 

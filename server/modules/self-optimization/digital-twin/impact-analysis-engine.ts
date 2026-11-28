@@ -40,8 +40,17 @@ export function performImpactAnalysis(params: SimulationParameters): ImpactForec
 
   // 4. Engineering Load
   // Engineering load increases if demand increase > engineering capacity increase
+  // SISA 2d: risiko ini DULU dihitung murni dari parameter slider
+  // (demand - kapasitas*10) sehingga dari NOL data baseline pun keluar
+  // "MEDIUM/HIGH/CRITICAL" — angka yang tampil sebagai data padahal
+  // tidak ada sinyal. Tanpa baseline engineering yang terukur, risiko
+  // = UNKNOWN ("Belum ada data").
+  const engBaselineMeasured =
+    current.engineeringFTEAllocated !== null && sim.engineeringFTEAllocated !== null;
   const engLoadVar = params.demandIncreasePercent - (params.capacityAdjustmentFTE * 10);
-  const engRisk = engLoadVar > 30 ? 'CRITICAL' : engLoadVar > 15 ? 'HIGH' : 'MEDIUM';
+  const engRisk = !engBaselineMeasured
+    ? 'UNKNOWN'
+    : engLoadVar > 30 ? 'CRITICAL' : engLoadVar > 15 ? 'HIGH' : 'MEDIUM';
 
   // 5. Customer Metrics (Conversion efficiency)
   const convVar = variance(sim.conversionRatePercent, current.conversionRatePercent);

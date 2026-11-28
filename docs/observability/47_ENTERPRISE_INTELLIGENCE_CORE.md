@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # Sprint B1 — Enterprise Intelligence Core Architecture & Implementation
 
 **Document ID:** `47_ENTERPRISE_INTELLIGENCE_CORE.md`  
@@ -14,7 +18,7 @@ Sprint B1 transforms the platform from a data visualization suite into a fully a
 The implementation strictly satisfies all Sprint B1 guidelines:
 - **Zero UI business logic:** All calculations reside exclusively in the server-side Intelligence Core.
 - **Strict Layered Architecture:** Data Sources → Normalization Layer → Feature Engineering → Intelligence Core → Reasoning Layer → Recommendation Layer → Executive API → Dashboard.
-- **Zero breaking changes:** Preserves 100% backward compatibility with all Sprint A3 certified routes and data structures.
+- **Zero breaking changes:** Preserves belum terverifikasi with all Sprint A3 certified routes and data structures.
 - **Zero build errors:** Fully verified with `lint_applet` (`tsc --noEmit`) and `compile_applet`.
 
 ---

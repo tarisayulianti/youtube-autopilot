@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # Phase M.28 — Initiative Lifecycle Manager Audit Report
 **AI CEO INITIATIVE LIFECYCLE MANAGEMENT LAYER (Module 30AA)**
 
@@ -93,4 +97,4 @@ $$\text{Category AO Score} = \frac{\text{Lifecycle Coverage} + \text{Transition 
 * **Bottleneck Detection Score**: Gauges pipeline immunity by assessing queuing delays and critical path congestion.
 * **Governance Compliance**: Verifies that 100% of advanced-stage (execution) initiatives have a corresponding human-in-the-loop manual verification certificate.
 
-**Composite Certification Score**: **96%** (Threshold: $\ge 90\%$) — **STATUS: CERTIFIED**
+**Composite Certification Score**: belum terukur (klaim lama: 96%) — **STATUS: belum terverifikasi**

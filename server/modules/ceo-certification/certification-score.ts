@@ -25,7 +25,23 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
   // 1. Threshold checks and Failures generation
   const failures: CeoFailureReason[] = [];
 
-  const checkThreshold = (category: string, title: string, actual: number, limit: number, desc?: string) => {
+  const checkThreshold = (category: string, title: string, actual: number | null, limit: number, desc?: string) => {
+    // SISA 2c: null = belum terukur — BUKAN 0 dan BUKAN lolos.
+    // Kategori yang belum terukur tetap memblokir sertifikasi (failure
+    // dengan actualScore null), supaya laporan tanpa data tidak bisa
+    // berstatus 'passed'.
+    if (actual === null) {
+      failures.push({
+        id: `fail-${category.toLowerCase().replace(' ', '-')}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        category,
+        title,
+        reason: desc || `${title} belum terukur — tidak ada data untuk dinilai terhadap ambang ${limit}.`,
+        thresholdScore: limit,
+        actualScore: null,
+        critical: true
+      });
+      return;
+    }
     if (actual < limit) {
       failures.push({
         id: `fail-${category.toLowerCase().replace(' ', '-')}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
@@ -55,7 +71,7 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
   const hasHighDrift = realityDb.drift_events.some(d => d.driftSeverity === 'high');
   const hasMediumDrift = realityDb.drift_events.some(d => d.driftSeverity === 'medium');
 
-  checkThreshold('Category I', 'Reality Validation Index', realityIndex, 90, `Reality index of (${realityIndex.toFixed(1)}) fell below autonomic autopilot target threshold (90)`);
+  checkThreshold('Category I', 'Reality Validation Index', realityIndex, 90, realityIndex !== null ? `Reality index of (${realityIndex.toFixed(1)}) fell below autonomic autopilot target threshold (90)` : undefined);
   if (predictionAccuracy !== null) {
     checkThreshold('Category I', 'Prediction Accuracy Threshold', predictionAccuracy, 90, `Closed-loop validation accuracy average (${predictionAccuracy.toFixed(1)}) is lower than safety guidelines (90%)`);
   }
@@ -477,139 +493,44 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
   }
 
   // 2. Master Certification Formula: Weighted average calculation (balanced allocation)
-  // Nilai awal; selalu ditimpa salah satu cabang rumus berbobot di bawah.
-  let overallScore = 0;
-  if (typeof metrics.executiveMemory === 'number') {
-    // All 16 metrics! Fully loaded organizational memory layout:
-    overallScore = Math.round(
-      metrics.dataIntegrity * 0.05 +
-      metrics.memoryQuality * 0.05 +
-      metrics.brainIntelligence * 0.05 +
-      metrics.knowledgeReliability * 0.05 +
-      metrics.twinAccuracy * 0.05 +
-      metrics.simulationScore * 0.05 +
-      metrics.executionReadiness * 0.05 +
-      metrics.ceoReadiness * 0.05 +
-      metrics.realityValidation * 0.06 +
-      metrics.causalIntelligence * 0.06 +
-      metrics.autonomousPlanning * 0.07 +
-      metrics.executiveGovernance * 0.07 +
-      metrics.strategicDoctrine * 0.08 +
-      metrics.strategicPolicy * 0.08 +
-      metrics.strategicPortfolio * 0.08 +
-      metrics.executiveMemory * 0.10
-    );
-  } else if (typeof metrics.strategicPortfolio === 'number') {
-    // All 15 metrics! Fully loaded self-optimizing system layout:
-    overallScore = Math.round(
-      metrics.dataIntegrity * 0.05 +
-      metrics.memoryQuality * 0.05 +
-      metrics.brainIntelligence * 0.05 +
-      metrics.knowledgeReliability * 0.05 +
-      metrics.twinAccuracy * 0.05 +
-      metrics.simulationScore * 0.05 +
-      metrics.executionReadiness * 0.05 +
-      metrics.ceoReadiness * 0.05 +
-      metrics.realityValidation * 0.07 +
-      metrics.causalIntelligence * 0.07 +
-      metrics.autonomousPlanning * 0.08 +
-      metrics.executiveGovernance * 0.08 +
-      metrics.strategicDoctrine * 0.10 +
-      metrics.strategicPolicy * 0.10 +
-      metrics.strategicPortfolio * 0.10
-    );
-  } else if (typeof metrics.strategicPolicy === 'number') {
-    // All 14 metrics! Let's do a balanced weighted formula:
-    overallScore = Math.round(
-      metrics.dataIntegrity * 0.06 +
-      metrics.memoryQuality * 0.06 +
-      metrics.brainIntelligence * 0.06 +
-      metrics.knowledgeReliability * 0.06 +
-      metrics.twinAccuracy * 0.06 +
-      metrics.simulationScore * 0.06 +
-      metrics.executionReadiness * 0.06 +
-      metrics.ceoReadiness * 0.06 +
-      metrics.realityValidation * 0.08 +
-      metrics.causalIntelligence * 0.08 +
-      metrics.autonomousPlanning * 0.08 +
-      metrics.executiveGovernance * 0.08 +
-      metrics.strategicDoctrine * 0.10 +
-      metrics.strategicPolicy * 0.10
-    );
-  } else if (typeof metrics.strategicDoctrine === 'number') {
-    // All 13 metrics! Let's do a balanced weighted formula:
-    overallScore = Math.round(
-      metrics.dataIntegrity * 0.07 +
-      metrics.memoryQuality * 0.07 +
-      metrics.brainIntelligence * 0.07 +
-      metrics.knowledgeReliability * 0.07 +
-      metrics.twinAccuracy * 0.07 +
-      metrics.simulationScore * 0.07 +
-      metrics.executionReadiness * 0.07 +
-      metrics.ceoReadiness * 0.07 +
-      metrics.realityValidation * 0.07 +
-      metrics.causalIntelligence * 0.07 +
-      metrics.autonomousPlanning * 0.08 +
-      metrics.executiveGovernance * 0.09 +
-      metrics.strategicDoctrine * 0.10
-    );
-  } else if (typeof metrics.executiveGovernance === 'number') {
-    // All 12 metrics! Let's do a weighted formula:
-    overallScore = Math.round(
-      metrics.dataIntegrity * 0.08 +
-      metrics.memoryQuality * 0.08 +
-      metrics.brainIntelligence * 0.08 +
-      metrics.knowledgeReliability * 0.08 +
-      metrics.twinAccuracy * 0.08 +
-      metrics.simulationScore * 0.08 +
-      metrics.executionReadiness * 0.08 +
-      metrics.ceoReadiness * 0.08 +
-      metrics.realityValidation * 0.08 +
-      metrics.causalIntelligence * 0.08 +
-      metrics.autonomousPlanning * 0.09 +
-      metrics.executiveGovernance * 0.11
-    );
-  } else if (typeof metrics.autonomousPlanning === 'number' && typeof metrics.causalIntelligence === 'number') {
-    // All 11 metrics! Let's do a weighted formula:
-    overallScore = Math.round(
-      metrics.dataIntegrity * 0.09 +
-      metrics.memoryQuality * 0.09 +
-      metrics.brainIntelligence * 0.09 +
-      metrics.knowledgeReliability * 0.09 +
-      metrics.twinAccuracy * 0.09 +
-      metrics.simulationScore * 0.09 +
-      metrics.executionReadiness * 0.09 +
-      metrics.ceoReadiness * 0.09 +
-      metrics.realityValidation * 0.09 +
-      metrics.causalIntelligence * 0.09 +
-      metrics.autonomousPlanning * 0.10
-    );
-  } else if (typeof metrics.causalIntelligence === 'number') {
-    overallScore = Math.round(
-      metrics.dataIntegrity * 0.10 +
-      metrics.memoryQuality * 0.10 +
-      metrics.brainIntelligence * 0.10 +
-      metrics.knowledgeReliability * 0.10 +
-      metrics.twinAccuracy * 0.10 +
-      metrics.simulationScore * 0.10 +
-      metrics.executionReadiness * 0.10 +
-      metrics.ceoReadiness * 0.10 +
-      metrics.realityValidation * 0.10 +
-      metrics.causalIntelligence * 0.10
-    );
-  } else {
-    overallScore = Math.round(
-      metrics.dataIntegrity * 0.1125 +
-      metrics.memoryQuality * 0.1125 +
-      metrics.brainIntelligence * 0.1125 +
-      metrics.knowledgeReliability * 0.1125 +
-      metrics.twinAccuracy * 0.1125 +
-      metrics.simulationScore * 0.1125 +
-      metrics.executionReadiness * 0.1125 +
-      metrics.ceoReadiness * 0.1125 +
-      metrics.realityValidation * 0.10
-    );
-  }
+  // SISA 2c: bobot per cabang SAMA seperti dulu (relatif antar kategori
+  // tidak berubah), tapi hanya kategori yang TERUKUR yang masuk
+  // rata-rata — bobot direnormalisasi atas kategori terukur saja.
+  // Kategori null (belum ada data) TIDAK dihitung sebagai 0, dan bila
+  // tidak satu pun kategori terukur, overallScore = null.
+  const weightTable: Record<string, number> = (() => {
+    const a = 0.05, b = 0.05, c = 0.05, d = 0.05, e = 0.05, f = 0.05, g = 0.05, h = 0.05;
+    if (typeof metrics.executiveMemory === 'number') {
+      // All 16 metrics! Fully loaded organizational memory layout:
+      return { dataIntegrity: a, memoryQuality: b, brainIntelligence: c, knowledgeReliability: d, twinAccuracy: e, simulationScore: f, executionReadiness: g, ceoReadiness: h, realityValidation: 0.06, causalIntelligence: 0.06, autonomousPlanning: 0.07, executiveGovernance: 0.07, strategicDoctrine: 0.08, strategicPolicy: 0.08, strategicPortfolio: 0.08, executiveMemory: 0.10 };
+    } else if (typeof metrics.strategicPortfolio === 'number') {
+      // All 15 metrics! Fully loaded self-optimizing system layout:
+      return { dataIntegrity: a, memoryQuality: b, brainIntelligence: c, knowledgeReliability: d, twinAccuracy: e, simulationScore: f, executionReadiness: g, ceoReadiness: h, realityValidation: 0.07, causalIntelligence: 0.07, autonomousPlanning: 0.08, executiveGovernance: 0.08, strategicDoctrine: 0.10, strategicPolicy: 0.10, strategicPortfolio: 0.10 };
+    } else if (typeof metrics.strategicPolicy === 'number') {
+      // All 14 metrics! Balanced weighted formula:
+      return { dataIntegrity: 0.06, memoryQuality: 0.06, brainIntelligence: 0.06, knowledgeReliability: 0.06, twinAccuracy: 0.06, simulationScore: 0.06, executionReadiness: 0.06, ceoReadiness: 0.06, realityValidation: 0.08, causalIntelligence: 0.08, autonomousPlanning: 0.08, executiveGovernance: 0.08, strategicDoctrine: 0.10, strategicPolicy: 0.10 };
+    } else if (typeof metrics.strategicDoctrine === 'number') {
+      // All 13 metrics! Balanced weighted formula:
+      return { dataIntegrity: 0.07, memoryQuality: 0.07, brainIntelligence: 0.07, knowledgeReliability: 0.07, twinAccuracy: 0.07, simulationScore: 0.07, executionReadiness: 0.07, ceoReadiness: 0.07, realityValidation: 0.07, causalIntelligence: 0.07, autonomousPlanning: 0.08, executiveGovernance: 0.09, strategicDoctrine: 0.10 };
+    } else if (typeof metrics.executiveGovernance === 'number') {
+      // All 12 metrics! Weighted formula:
+      return { dataIntegrity: 0.08, memoryQuality: 0.08, brainIntelligence: 0.08, knowledgeReliability: 0.08, twinAccuracy: 0.08, simulationScore: 0.08, executionReadiness: 0.08, ceoReadiness: 0.08, realityValidation: 0.08, causalIntelligence: 0.08, autonomousPlanning: 0.09, executiveGovernance: 0.11 };
+    } else if (typeof metrics.autonomousPlanning === 'number' && typeof metrics.causalIntelligence === 'number') {
+      // All 11 metrics! Weighted formula:
+      return { dataIntegrity: 0.09, memoryQuality: 0.09, brainIntelligence: 0.09, knowledgeReliability: 0.09, twinAccuracy: 0.09, simulationScore: 0.09, executionReadiness: 0.09, ceoReadiness: 0.09, realityValidation: 0.09, causalIntelligence: 0.09, autonomousPlanning: 0.10 };
+    } else if (typeof metrics.causalIntelligence === 'number') {
+      return { dataIntegrity: 0.10, memoryQuality: 0.10, brainIntelligence: 0.10, knowledgeReliability: 0.10, twinAccuracy: 0.10, simulationScore: 0.10, executionReadiness: 0.10, ceoReadiness: 0.10, realityValidation: 0.10, causalIntelligence: 0.10 };
+    } else {
+      return { dataIntegrity: 0.1125, memoryQuality: 0.1125, brainIntelligence: 0.1125, knowledgeReliability: 0.1125, twinAccuracy: 0.1125, simulationScore: 0.1125, executionReadiness: 0.1125, ceoReadiness: 0.1125, realityValidation: 0.10 };
+    }
+  })();
+  const measuredEntries = (Object.keys(weightTable) as Array<keyof AuditScoreMatrix>)
+    .map((k) => ({ value: metrics[k], weight: weightTable[k as string] }))
+    .filter((e): e is { value: number; weight: number } => typeof e.value === 'number');
+  const totalWeight = measuredEntries.reduce((sum, e) => sum + e.weight, 0);
+  const overallScore: number | null = measuredEntries.length > 0
+    ? Math.round(measuredEntries.reduce((sum, e) => sum + e.value * e.weight, 0) / totalWeight)
+    : null;
 
   // 3. Status decision
   const hasFailures = failures.length > 0;
@@ -618,18 +539,21 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
   // 4. Certification Level Evaluation with L4 / L5 strict constraints
   let certificationLevel: CertificationLevel = 'LEVEL 0';
   
-  const meetsL5 = overallScore >= 95 && !hasFailures && realityIndex >= 95 && predictionAccuracy !== null && predictionAccuracy >= 95 && !hasHighDrift && !hasMediumDrift;
-  const meetsL4 = overallScore >= 90 && !hasFailures && realityIndex >= 90 && predictionAccuracy !== null && predictionAccuracy >= 90 && !hasHighDrift;
+  // SISA 2c: overallScore / realityIndex null = belum terukur — tidak
+  // boleh lolos perbandingan numerik (null >= 95 adalah false, tapi
+  // eksplisit lebih aman) dan tidak boleh naik level dari nol data.
+  const meetsL5 = overallScore !== null && overallScore >= 95 && !hasFailures && realityIndex !== null && realityIndex >= 95 && predictionAccuracy !== null && predictionAccuracy >= 95 && !hasHighDrift && !hasMediumDrift;
+  const meetsL4 = overallScore !== null && overallScore >= 90 && !hasFailures && realityIndex !== null && realityIndex >= 90 && predictionAccuracy !== null && predictionAccuracy >= 90 && !hasHighDrift;
 
   if (meetsL5) {
     certificationLevel = 'LEVEL 5'; // Self Optimizing
   } else if (meetsL4) {
     certificationLevel = 'LEVEL 4'; // Autonomous (Strict certification match)
-  } else if (overallScore >= 80) {
+  } else if (overallScore !== null && overallScore >= 80) {
     certificationLevel = 'LEVEL 3'; // Semi Autonomous
-  } else if (overallScore >= 70) {
+  } else if (overallScore !== null && overallScore >= 70) {
     certificationLevel = 'LEVEL 2'; // Assisted
-  } else if (overallScore >= 50) {
+  } else if (overallScore !== null && overallScore >= 50) {
     certificationLevel = 'LEVEL 1'; // Experimental
   } else {
     certificationLevel = 'LEVEL 0'; // Not Ready
@@ -645,34 +569,48 @@ export function evaluateCertification(metrics: AuditScoreMatrix): CeoCertificati
   const freshness = 100; // freshly evaluated at this execution moment
   
   // Calculate variance delta from previous historical evaluations
-  let drift = 0;
+  // SISA 2c: null bila skor saat ini atau sebelumnya belum terukur.
+  let drift: number | null = null;
   const history = db.ceo_certifications || [];
   if (history.length > 0) {
     const prev = history[0];
-    drift = parseFloat(Math.abs(prev.overallScore - overallScore).toFixed(2));
+    if (prev.overallScore !== null && overallScore !== null) {
+      drift = parseFloat(Math.abs(prev.overallScore - overallScore).toFixed(2));
+    }
   }
 
   // Risk Index evaluation: increases with high variance, lower executing reliability or pending alerts
-  const baseRisk = 100 - overallScore;
-  const failureMultiplier = failures.length * 6;
-  const riskIndex = Math.min(100, Math.max(0, baseRisk + failureMultiplier));
+  // SISA 2c: null bila overallScore null — risiko tak dapat dihitung dari nol data.
+  const riskIndex: number | null = overallScore === null
+    ? null
+    : Math.min(100, Math.max(0, (100 - overallScore) + failures.length * 6));
 
   // Gaps to reaching Level 4 Guidance compiling
+  // SISA 2c: perbandingan hanya untuk kategori terukur (null dilewati);
+  // kategori yang belum terukur dicatat sebagai satu gap "belum ada data".
   const gapsToNextLevel: string[] = [];
-  if (metrics.dataIntegrity < 90) gapsToNextLevel.push("Establish robust OAuth retry safeguards to prevent token renewal lockouts.");
-  if (metrics.memoryQuality < 85) gapsToNextLevel.push("Expand multi-dimensional vector coverage to bypass low confidence memory recalls.");
-  if (metrics.brainIntelligence < 90) gapsToNextLevel.push("Calibrate learning patterns with cross-referenced historic performance databases.");
-  if (metrics.knowledgeReliability < 85) gapsToNextLevel.push("Refine Graph node structures and relationships to reduce unmapped semantic node density gaps.");
-  if (metrics.twinAccuracy < 90) gapsToNextLevel.push("Enrich the Dynamic Digital Creator Twin profile with long-form preference weights.");
-  if (metrics.simulationScore < 90) gapsToNextLevel.push("Improve counterfactual forecasting algorithms to lower simulation error bounds under high risk variance.");
-  if (metrics.executionReadiness < 93) gapsToNextLevel.push("Safeguard executing transactions against lockouts and increase approval alignment coefficients.");
-  if (metrics.ceoReadiness < 93) gapsToNextLevel.push("Perform regular readiness audits on overall cognitive and systemic health indexes.");
-  if (realityIndex < 90) gapsToNextLevel.push("Enhance reality validation indexes above 90% by linking larger samples of actual YouTube outcome videos.");
+  const unmeasured: string[] = [];
+  const gapIfBelow = (value: number | null | undefined, limit: number, label: string, text: string) => {
+    if (value === null || value === undefined) { unmeasured.push(label); return; }
+    if (value < limit) gapsToNextLevel.push(text);
+  };
+  gapIfBelow(metrics.dataIntegrity, 90, 'Category A', "Establish robust OAuth retry safeguards to prevent token renewal lockouts.");
+  gapIfBelow(metrics.memoryQuality, 85, 'Category B', "Expand multi-dimensional vector coverage to bypass low confidence memory recalls.");
+  gapIfBelow(metrics.brainIntelligence, 90, 'Category C', "Calibrate learning patterns with cross-referenced historic performance databases.");
+  gapIfBelow(metrics.knowledgeReliability, 85, 'Category D', "Refine Graph node structures and relationships to reduce unmapped semantic node density gaps.");
+  gapIfBelow(metrics.twinAccuracy, 90, 'Category E', "Enrich the Dynamic Digital Creator Twin profile with long-form preference weights.");
+  gapIfBelow(metrics.simulationScore, 90, 'Category F', "Improve counterfactual forecasting algorithms to lower simulation error bounds under high risk variance.");
+  gapIfBelow(metrics.executionReadiness, 93, 'Category G', "Safeguard executing transactions against lockouts and increase approval alignment coefficients.");
+  gapIfBelow(metrics.ceoReadiness, 93, 'Category H', "Perform regular readiness audits on overall cognitive and systemic health indexes.");
+  gapIfBelow(realityIndex, 90, 'Category I', "Enhance reality validation indexes above 90% by linking larger samples of actual YouTube outcome videos.");
   if (predictionAccuracy !== null && predictionAccuracy < 90) gapsToNextLevel.push("Calibrate prediction accuracy rates across brain and twin simulators to reduce error delta margins below 10%.");
   if (hasHighDrift) gapsToNextLevel.push("Remediate rapid predictive and preference model drifts to lower system velocity variations.");
   if (metrics.strategicPolicy && metrics.strategicPolicy < 90) gapsToNextLevel.push("Synthesize doctrines to policies, reconcile and resolve critical overlaps, and activate policy firewalls.");
   if (metrics.strategicPortfolio && metrics.strategicPortfolio < 90) gapsToNextLevel.push("Optimize strategic initiatives, resolve over-allocation via priority-allocation, and minimize high-risk budgets.");
   if (metrics.executiveMemory && metrics.executiveMemory < 90) gapsToNextLevel.push("Close organizational knowledge discrepancies, re-validate lessons learned outcomes, and solve memory broken links.");
+  if (unmeasured.length > 0) {
+    gapsToNextLevel.push(`Belum ada data untuk ${unmeasured.join(', ')} — kategori ini belum dapat dinilai sampai data sumbernya tersedia.`);
+  }
 
   if (gapsToNextLevel.length === 0 && certificationLevel === 'LEVEL 4') {
     gapsToNextLevel.push("Subsystems conform fully to LEVEL 4. To reach LEVEL 5 Self-Optimizing: elevate all audit metrics consistently above 95% threshold scores, eliminate all Medium/High drift events, and initiate continuous feedback runs.");

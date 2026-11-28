@@ -159,7 +159,7 @@ The following elements represent hardcoded defaults, simulated behaviors, or san
     *   *Value*: Returns static credential variables `mock_access_token_v3` and `mock_refresh_token_v3` with static 1-hour expiry when credentials are absent in `.env`.
 2.  **Mock Channel Identity**:
     *   *Location*: `api-connector.ts` (Lines 43–49).
-    *   *Value*: Resolves to name `"Autonomous Creator AI"` with a static `154200` subscriber count and `3120000` total views when operating in sandbox mode.
+    *   *Value*: Resolves to name `"Autonomous Creator AI"` dengan jumlah subscriber dan views statis CONTOH (154.200 / 3.120.000 — data mock mode sandbox, bukan data nyata).
 3.  **High-Fidelity Mock Videos Catalog**:
     *   *Location*: `api-connector.ts` (Lines 89–281).
     *   *Value*: Houses over 190 lines of detailed video lists, description bodies, categories, tags, and view/like metrics representing a premium realistic creator channel. Serves as sandbox fallbacks to ensure rich UI visualization with zero credential dependency.

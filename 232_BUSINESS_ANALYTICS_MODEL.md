@@ -4,10 +4,10 @@
 
 ### 1. Revenue & Financial Analytics
 - **ARR (Annual Run Rate):** $\text{MRR} \times 12$
-- **MRR (Monthly Recurring Revenue):** Current month total net revenue ($6,062.50 USD)
+- **MRR (Monthly Recurring Revenue):** belum terukur (angka lama $6.062,50 adalah contoh/seed, bukan pendapatan nyata)
 - **Net Profit:** $\text{Total Revenue} - \text{Total Compute Expenses}$
-- **Gross Margin %:** $(\text{Net Profit} / \text{Total Revenue}) \times 100 = 86.8\%$
-- **ROI %:** $(\text{Net Profit} / \text{Total Expenses}) \times 100 = 657.8\%$
+- **Gross Margin %:** $(	ext{Net Profit} / 	ext{Total Revenue}) 	imes 100 = belum terukur (angka lama 86,8% adalah contoh, bukan hasil ukur)$
+- **ROI %:** $(	ext{Net Profit} / 	ext{Total Expenses}) 	imes 100 = belum terukur (angka lama 657,8% adalah contoh, bukan hasil ukur)$
 
 ### 2. Operational Efficiency & Compute Cost Model
 - **Cost per Video:** $\text{Total Expenses} / \text{Total Videos Published} = \$66.67$

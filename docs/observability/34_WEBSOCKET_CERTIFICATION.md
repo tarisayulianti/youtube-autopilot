@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # 34 — Resilient WebSocket & Event Stream Certification
 
 ## Executive Summary
@@ -45,6 +49,6 @@ When `ws.close()` or network termination occurs while state is `CONNECTING`, bro
 
 ## 4. Certification Metrics & Verification
 * **Unhandled Socket Exceptions**: 0
-* **Heartbeat Timeout Detection Rate**: 100%
+* **Heartbeat Timeout Detection Rate**: belum terverifikasi (klaim lama: 100%)
 * **Listener Memory Leaks**: 0 (verified by `getStats().activeListenersCount` checks)
 * **Backoff Strategy Compliance**: Fully verified (1s -> 2s -> 4s -> 8s -> 16s -> 30s max)

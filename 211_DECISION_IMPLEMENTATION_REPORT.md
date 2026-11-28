@@ -1,8 +1,12 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # 211 - AI DECISION INTELLIGENCE ENGINE IMPLEMENTATION REPORT
 
 ## Executive Summary
 
-Sprint C5.1 — AI Decision Intelligence Engine has been successfully implemented and integrated into the platform architecture as an additive, 100% backward-compatible module.
+Sprint C5.1 — AI Decision Intelligence Engine has been successfully implemented and integrated into the platform architecture as an additive, belum terverifikasi module.
 
 The engine acts as the primary brain of the autonomous CEO, intercepting candidates produced by the Content Factory and evaluating them before they reach the Render Engine or Publishing Queue.
 

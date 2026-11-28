@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # 467: High-Scale Capacity & Scalability Certification
 ## Sprint C9.10 — Autonomous CEO Platform
 
@@ -19,9 +23,9 @@ To ensure absolute stability during enterprise adoption, the platform was subjec
 
 ## 2. Load Simulation Results
 
-* **100 Tenants Concurrency:** System maintains 100% data partition isolation. Average latencies remain static at **38 ms**.
-* **1,000 Tenants Concurrency:** Minor thread pool expansion initiated. CPU usage rises to 14.5% with zero dropped connections.
-* **100,000 Burst Requests:** Automatic regional spillover to secondary nodes in `europe-west3` and `us-east1` routes traffic efficiently with 0% queue saturation.
+* **100 Tenants Concurrency:** System maintains isolasi partisi data (belum terverifikasi). latensi rata-rata belum terukur (klaim lama: 38 ms).
+* **1,000 Tenants Concurrency:** Minor thread pool expansion initiated. penggunaan CPU dan dropped connections belum terukur (klaim lama: 14.5%, zero dropped).
+* **100,000 Burst Requests:** Automatic regional spillover to secondary nodes in `europe-west3` and `us-east1` dengan saturasi antrean belum terukur (klaim lama: 0% queue saturation).
 
 ---
 

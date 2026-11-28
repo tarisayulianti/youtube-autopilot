@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # SECURITY HARDENING & AUDIT REPORT: SPRINT EH-3
 **Document Ref:** EOS-DT-EH3-SECURITY-2026  
 **Auditor:** Lead Security Engineer & Chief Information Security Architect  
@@ -116,7 +120,7 @@ We verified all advisory and simulation endpoints to ensure they meet our strict
 *   **`/api/self-optimization/blueprint` (GET):** Read-only calculations. Pulls configuration matrices, risk metrics, and watchdogs. Does not write, alter, or purge any state on disk.
 *   **`/api/self-optimization/validate-target` (POST):** Evaluates requested simulation values against boundaries. Pure functional evaluation, completely non-destructive.
 *   **`/api/predictions/simulate-reality` (POST):** A controlled simulation tool that modifies virtual metrics in `app_db.json` and writes evaluation logs. It is non-destructive, isolated strictly to simulation metrics, and performs zero system or credential modifications.
-*   **General Compliance Status:** **100% compliant**. All advisory systems remain clean, advisory, and non-destructive.
+*   **General Compliance Status:** **belum terverifikasi**. All advisory systems remain clean, advisory, and non-destructive.
 
 ---
 

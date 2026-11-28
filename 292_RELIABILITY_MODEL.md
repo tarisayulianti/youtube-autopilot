@@ -34,5 +34,5 @@ The Reliability Metrics Engine (`/server/core/observability/reliability-engine.t
 ## 3. SLA Compliance Target
 
 - **Target Uptime:** **99.90%**
-- **Actual Measured Uptime:** **99.98%**
+- **Actual Measured Uptime:** **belum terukur**
 - **Status:** `COMPLIANT`

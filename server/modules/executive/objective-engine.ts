@@ -1,41 +1,11 @@
 import { CEOObjective } from './executive-db.js';
 
 export function evaluateObjectives(): CEOObjective[] {
-  return [
-    {
-      id: 'obj-1',
-      missionId: 'msn-1',
-      title: 'Increase Upload Quality & GPU Render Throughput',
-      status: 'IN_PROGRESS',
-      completionPercentage: 85
-    },
-    {
-      id: 'obj-2',
-      missionId: 'msn-1',
-      title: 'Expand High-RPM B2B SaaS Topic Coverage',
-      status: 'IN_PROGRESS',
-      completionPercentage: 70
-    },
-    {
-      id: 'obj-3',
-      missionId: 'msn-1',
-      title: 'Integrate Premium Sponsorship Outreach Pipeline',
-      status: 'IN_PROGRESS',
-      completionPercentage: 60
-    },
-    {
-      id: 'obj-4',
-      missionId: 'msn-2',
-      title: 'Improve Title & Thumbnail CTR Conversion',
-      status: 'IN_PROGRESS',
-      completionPercentage: 78
-    },
-    {
-      id: 'obj-5',
-      missionId: 'msn-2',
-      title: 'Optimize Audience Retention via Dynamic Scripting',
-      status: 'IN_PROGRESS',
-      completionPercentage: 82
-    }
-  ];
+  // HONESTY (29 Nov 2026): fungsi ini dulu mengembalikan 5 objective fiktif
+  // (obj-1..5: completion 85/70/60/78/82) pada SETIAP panggilan, terikat ke
+  // missionId msn-1/msn-2 yang sudah dihapus sebagai data fiktif — jadi
+  // objective ini mengacu ke misi yang tidak ada. Tidak ada sumber data nyata
+  // untuk objective ini: kembalikan [] dan jangan mengarang apa pun.
+  // Objective baru hanya masuk dari input nyata.
+  return [];
 }

@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # 170. UI Feedback Audit
 
 This document traces the operator interface synchronization and live visual state updates.
@@ -27,10 +31,10 @@ The **Autonomous Publisher Console Dashboard** panel was audited live on the `Pu
 ## 2. Risk & Diagnostics Mapping
 
 - **Stale States**: None. Polling interval clears correctly on unmount to prevent memory leaks.
-- **Delayed Renders**: Extremely low latency (<15ms render loop).
+- **Delayed Renders**: Latensi render belum terukur (klaim lama: <15ms render loop).
 - **Inconsistent Values**: In-sync. Metrics in the health cards match corresponding table records.
 - **Severity**: Low
-- **Reproducibility**: 100% stable
+- **Reproducibility**: belum terverifikasi
 - **Risk**: None. Highly responsive and robust visual feedback.
 
 ---

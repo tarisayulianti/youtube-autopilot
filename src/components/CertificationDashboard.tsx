@@ -24,14 +24,23 @@ import {
 } from 'lucide-react';
 
 interface AuditScoreMatrix {
-  dataIntegrity: number;
-  memoryQuality: number;
-  brainIntelligence: number;
-  knowledgeReliability: number;
-  twinAccuracy: number;
-  simulationScore: number;
-  executionReadiness: number;
-  ceoReadiness: number;
+  // SISA 2c: null = belum ada data — tampilkan "—" / "Belum ada data".
+  dataIntegrity: number | null;
+  memoryQuality: number | null;
+  brainIntelligence: number | null;
+  knowledgeReliability: number | null;
+  twinAccuracy: number | null;
+  simulationScore: number | null;
+  executionReadiness: number | null;
+  ceoReadiness: number | null;
+  realityValidation: number | null;
+  causalIntelligence?: number | null;
+  autonomousPlanning?: number | null;
+  executiveGovernance?: number | null;
+  strategicDoctrine?: number | null;
+  strategicPolicy?: number | null;
+  strategicPortfolio?: number | null;
+  executiveMemory?: number | null;
 }
 
 interface CeoFailureReason {
@@ -40,21 +49,21 @@ interface CeoFailureReason {
   title: string;
   reason: string;
   thresholdScore: number;
-  actualScore: number;
+  actualScore: number | null;
   critical: boolean;
 }
 
 interface CeoCertificationReport {
   certId: string;
   timestamp: string;
-  overallScore: number;
+  overallScore: number | null;
   certificationLevel: 'LEVEL 0' | 'LEVEL 1' | 'LEVEL 2' | 'LEVEL 3' | 'LEVEL 4' | 'LEVEL 5';
   status: 'passed' | 'failed';
   metrics: AuditScoreMatrix;
   confidence: number;
   freshness: number;
-  drift: number;
-  riskIndex: number;
+  drift: number | null;
+  riskIndex: number | null;
   failures: CeoFailureReason[];
   gapsToNextLevel: string[];
   effortToCloseGaps: string;
@@ -62,7 +71,7 @@ interface CeoCertificationReport {
 
 interface CeoCertificationHistoryLog {
   date: string;
-  score: number;
+  score: number | null;
   level: string;
   status: 'passed' | 'failed';
 }
@@ -169,7 +178,10 @@ export default function CertificationDashboard() {
     }
   };
 
-  const categoryLabels: Record<keyof AuditScoreMatrix, { label: string; desc: string; thresh: number }> = {
+  // SISA 2c: hanya kategori A–I yang dirender di sini (J–P opsional,
+  // tidak masuk matriks dashboard ini).
+  type MatrixKey = 'dataIntegrity' | 'memoryQuality' | 'brainIntelligence' | 'knowledgeReliability' | 'twinAccuracy' | 'simulationScore' | 'executionReadiness' | 'ceoReadiness' | 'realityValidation';
+  const categoryLabels: Record<MatrixKey, { label: string; desc: string; thresh: number }> = {
     dataIntegrity: { label: 'Category A: YouTube Data Integrity', desc: 'OAuth tokens validation, recovery thresholds, duplicate avoidance.', thresh: 85 },
     memoryQuality: { label: 'Category B: Vector Memory Quality', desc: 'Deduplicated node density, multi-dimensional embedding recall indices.', thresh: 80 },
     brainIntelligence: { label: 'Category C: Learning Brain Validation', desc: 'Pattern accuracy margins, confidence score drift metrics.', thresh: 85 },
@@ -178,6 +190,7 @@ export default function CertificationDashboard() {
     simulationScore: { label: 'Category F: Counterfactual Simulation', desc: 'Scenario replication, low error bounds on opportunity projections.', thresh: 85 },
     executionReadiness: { label: 'Category G: Execution Engine Validation', desc: 'Lock mechanisms resilience, human-algorithm approval integrity.', thresh: 90 },
     ceoReadiness: { label: 'Category H: CEO Readiness Validation', desc: 'Unified readiness indicators and system stability metrics.', thresh: 90 },
+    realityValidation: { label: 'Category I: Reality Validation', desc: 'Closed-loop validation against actual YouTube outcomes.', thresh: 90 },
   };
 
   return (
@@ -272,8 +285,11 @@ export default function CertificationDashboard() {
                   <div>
                     <span className="text-[9px] font-mono text-slate-500 uppercase block">Verification Score</span>
                     <strong className="text-3xl font-mono text-white font-black block tracking-tight mt-0.5">
-                      {report.overallScore}<span className="text-sm font-normal text-slate-500">/100</span>
+                      {report.overallScore != null ? report.overallScore : "—"}<span className="text-sm font-normal text-slate-500">/100</span>
                     </strong>
+                    {report.overallScore == null && (
+                      <span className="text-[10px] font-mono text-slate-500 block mt-1">Belum ada data — tidak satu pun kategori terukur.</span>
+                    )}
                   </div>
                 </div>
 
@@ -284,7 +300,7 @@ export default function CertificationDashboard() {
 
               <div className="flex justify-between text-[10px] font-mono text-slate-500 pt-4 border-t border-white/5 mt-4">
                 <span>Confidence Index: <strong className="text-indigo-400 font-bold">{report.confidence}%</strong></span>
-                <span>Drift: <strong className="text-slate-200">{report.drift}%</strong></span>
+                <span>Drift: <strong className="text-slate-200">{report.drift != null ? `${report.drift}%` : "—"}</strong></span>
                 <span>Freshness: <strong className="text-emerald-400 font-bold">{report.freshness}% (Fresh)</strong></span>
               </div>
             </div>
@@ -297,7 +313,7 @@ export default function CertificationDashboard() {
                 <div className="flex items-center justify-between border-b border-white/5 pb-2">
                   <span className="text-xs font-mono text-slate-300">Composite Risk Index</span>
                   <div className="text-right">
-                    <strong className={`font-mono text-sm ${report.riskIndex > 30 ? 'text-red-400' : 'text-slate-250'}`}>{report.riskIndex}%</strong>
+                    <strong className={`font-mono text-sm ${report.riskIndex != null && report.riskIndex > 30 ? 'text-red-400' : 'text-slate-250'}`}>{report.riskIndex != null ? `${report.riskIndex}%` : "—"}</strong>
                   </div>
                 </div>
 
@@ -375,17 +391,23 @@ export default function CertificationDashboard() {
             {activeTab === 'matrix' && (
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {(Object.keys(categoryLabels) as Array<keyof AuditScoreMatrix>).map((key) => {
+                  {(Object.keys(categoryLabels) as Array<MatrixKey>).map((key) => {
                     const item = categoryLabels[key];
                     const val = report.metrics[key];
-                    const failedThresh = val < item.thresh;
+                    // SISA 2c: null = belum ada data — tampilkan "—" dan
+                    // JANGAN warnai merah seolah gagal terukur, dan
+                    // JANGAN isi bar dari 0.
+                    const unmeasured = val == null;
+                    const failedThresh = !unmeasured && (val as number) < item.thresh;
 
                     return (
-                      <div 
-                        key={key} 
+                      <div
+                        key={key}
                         className={`p-3.5 rounded-xl border font-mono ${
-                          failedThresh 
-                            ? 'bg-red-500/5 border-red-500/20' 
+                          unmeasured
+                            ? 'bg-slate-950/40 border-white/5'
+                            : failedThresh
+                            ? 'bg-red-500/5 border-red-500/20'
                             : 'bg-slate-950/40 border-white/5'
                         }`}
                       >
@@ -394,19 +416,19 @@ export default function CertificationDashboard() {
                             <span className="text-xs font-bold text-slate-100 block">{item.label}</span>
                             <span className="text-[10px] text-slate-500 block leading-normal mt-0.5">{item.desc}</span>
                           </div>
-                          
+
                           <div className="text-right">
-                            <span className={`text-base font-black ${failedThresh ? 'text-red-400' : 'text-emerald-400'}`}>
-                              {val}
+                            <span className={`text-base font-black ${unmeasured ? 'text-slate-400' : failedThresh ? 'text-red-400' : 'text-emerald-400'}`}>
+                              {unmeasured ? "—" : val}
                             </span>
-                            <span className="text-[9px] text-slate-500 block">Thresh: {item.thresh}</span>
+                            <span className="text-[9px] text-slate-500 block">{unmeasured ? "Belum ada data" : `Thresh: ${item.thresh}`}</span>
                           </div>
                         </div>
 
                         <div className="w-full bg-slate-950 h-1 rounded-full overflow-hidden">
-                          <div 
-                            className={`h-full ${failedThresh ? 'bg-red-500' : 'bg-emerald-500'}`} 
-                            style={{ width: `${val}%` }} 
+                          <div
+                            className={`h-full ${unmeasured ? 'bg-slate-600' : failedThresh ? 'bg-red-500' : 'bg-emerald-500'}`}
+                            style={{ width: `${unmeasured ? 0 : (val as number)}%` }}
                           />
                         </div>
                       </div>
@@ -433,7 +455,7 @@ export default function CertificationDashboard() {
                         <p className="text-slate-300 text-[11px] leading-relaxed pt-1">{f.reason}</p>
                         <div className="flex gap-4 pt-1 text-[10px] text-slate-500">
                           <span>Threshold expected: <strong className="text-red-400">{f.thresholdScore}</strong></span>
-                          <span>Actual: <strong className="text-red-400">{f.actualScore}</strong></span>
+                          <span>Actual: <strong className="text-red-400">{f.actualScore != null ? f.actualScore : "— (belum terukur)"}</strong></span>
                         </div>
                       </div>
                     </div>
@@ -481,7 +503,7 @@ export default function CertificationDashboard() {
                       <div className="flex gap-4 text-slate-400">
                         <span>[{log.date}]</span>
                         <span className="text-slate-100 font-bold">Autonomy: {log.level}</span>
-                        <span>Verification score: <strong className="text-slate-200">{log.score}</strong></span>
+                        <span>Verification score: <strong className="text-slate-200">{log.score != null ? log.score : "—"}</strong></span>
                       </div>
                       
                       {log.status === 'passed' ? (

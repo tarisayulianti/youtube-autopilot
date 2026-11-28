@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # EAOS v2 Extension SDK & Plugin Runtime
 
 Welcome to the **EAOS v2 Extension SDK & Plugin Runtime** documentation. This isolated module provides a highly secure, deterministic, and failure-isolated runtime contract for registering, loading, and managing third-party extensions, connectors, and adapters without modifying or destabilizing the frozen EAOS core kernel.
@@ -136,6 +140,6 @@ Standardized lifecycle events are published onto the `EventBridge` as soon as tr
 ## 7. Development Rules & Policy
 
 1. **Strict Core Isolation**: Never modify `/server/core/**`.
-2. **Backward Compatibility**: Ensure 100% backward compatibility of existing REST endpoints.
+2. **Backward Compatibility**: Ensure belum terverifikasi of existing REST endpoints.
 3. **Additive Modules**: Add all extensions as isolated folders under `/server/extensions/`.
 4. **Failure Isolation**: Wrap all custom hook execution loops inside `try...catch` handlers so plugin failures are contained.

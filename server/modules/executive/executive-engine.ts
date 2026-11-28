@@ -61,7 +61,10 @@ export function generateExecutiveReport(reportType: 'DAILY_BRIEF' | 'WEEKLY' | '
     generatedAt: new Date().toISOString(),
     healthScore: health,
     missionStatusSummary: missions.length === 0 ? 'Belum ada data' : `${missions.filter(m => m.status === 'ACTIVE').length} Active Missions.`,
-    goalProgressSummary: goals.length === 0 ? 'Belum ada data' : `Primary Revenue Goal at ${goals.find(g => g.id === 'gol-2')?.progressPercentage ?? '—'}% completion.`,
+    // HONESTY (29 Nov 2026): dulu ringkasan ini mencari goal id 'gol-2'
+    // (goal fiktif yang sudah dihapus). Sekarang pakai goal CRITICAL pertama,
+    // atau goal pertama bila tidak ada yang CRITICAL.
+    goalProgressSummary: goals.length === 0 ? 'Belum ada data' : `Primary Goal "${(goals.find(g => g.priority === 'CRITICAL') ?? goals[0]).name}" at ${(goals.find(g => g.priority === 'CRITICAL') ?? goals[0]).progressPercentage ?? '—'}% completion.`,
     okrSummary: okrs.length === 0 ? 'Belum ada data' : `Q3 2026 OKRs tracking at ${okrs[0]?.overallProgressPercentage ?? '—'}% completion (${okrs[0]?.status ?? '—'}).`,
     topRisks: risks,
     // HONESTY (Worker 8): peluang + alokasi modal dulu berisi angka karangan

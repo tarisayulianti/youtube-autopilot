@@ -102,9 +102,11 @@ export class AutonomousRecommendationEngine {
       totalRecommendations: recommendations.length,
       criticalCount,
       highCount,
-      expectedRevenueImpactUsd: 45000,
-      riskReductionPct: criticalCount > 0 ? 85 : 30,
-      executionReadinessScore: 92
+      // 29 Nov 2026 — dulu hardcode 45000 / 85-or-30 / 92 tanpa sumber data.
+      // Tidak ada pengukuran nyata untuk ketiganya → null (belum terukur).
+      expectedRevenueImpactUsd: null,
+      riskReductionPct: null,
+      executionReadinessScore: null
     };
 
     return {

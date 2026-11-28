@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # 261 - TECHNICAL DEBT ROADMAP
 
 ## Executive Summary
@@ -43,4 +47,4 @@ This document provides a prioritized remediation roadmap for resolving technical
 
 ## 2. Execution Summary & Total Effort
 - **Total Estimated Remediation Effort**: ~17.5 Developer Hours across Sprints C6.1 to C6.4.
-- **Risk Assessment**: Extremely low risk. All refactorings are non-breaking and maintain 100% backward compatibility.
+- **Risk Assessment**: Extremely low risk. All refactorings are non-breaking and maintain belum terverifikasi.

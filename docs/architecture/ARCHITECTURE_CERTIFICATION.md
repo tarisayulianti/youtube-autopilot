@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # ARCHITECTURE_CERTIFICATION.md
 ## Enterprise Autonomous Intelligence Platform — Architecture Certification & Audit Report
 
@@ -57,7 +61,7 @@ Sprint A0 (Enterprise Architecture Foundation) completed a thorough static analy
 - **Finding**: All 8 registered enterprise connectors actively sync data into `EnterpriseState`.
 
 #### 5. Recommended Cleanup
-- **Recommendation**: Maintain optional/null-safety rules in `TelemetryValidator` for non-corporate `@gmail.com` accounts to preserve 100% validation pass rates.
+- **Recommendation**: Maintain optional/null-safety rules in `TelemetryValidator` for non-corporate `@gmail.com` accounts to preserve belum terverifikasiation pass rates.
 
 ---
 
@@ -77,7 +81,7 @@ Sprint A0 (Enterprise Architecture Foundation) completed a thorough static analy
                ARCHITECTURE CERTIFICATION SIGN-OFF
 ===============================================================================
  Number of Modules Documented : 132
- Architecture Completeness %  : 100%
+ Architecture Completeness %  : belum terverifikasi (klaim lama: 100%)
  Remaining Undocumented       : 0
  Highest-Risk Subsystem      : Google OAuth / Token Lifecycle (Mitigated)
  Recommended Sprint A1        : High-Throughput WebSockets & Telemetry Bus Streaming

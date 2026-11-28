@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # Master Architecture Blueprint
 ## Enterprise Autonomous Operating System (EAOS) v2 platform
 
@@ -31,7 +35,7 @@ This **Master Architecture Blueprint** serves as the authoritative, single sourc
 1. **Unidirectional Command Flow**: Presentation and controllers utilize backend repositories; repositories never make presentation queries.
 2. **Process Segregation via Adapters**: Background daemons are isolated from Express server lifecycles, preventing memory leakage and ensuring supervisor self-healing.
 3. **Decoupled Asynchrony**: Long-running loops (such as agent prompt resolution and rendering) execute asynchronously on the EventBus.
-4. **Strict Additive Engineering**: System capabilities expand solely by adding self-contained modules under `/server/modules/`, ensuring 100% backward compatibility.
+4. **Strict Additive Engineering**: System capabilities expand solely by adding self-contained modules under `/server/modules/`, ensuring belum terverifikasi.
 
 ---
 

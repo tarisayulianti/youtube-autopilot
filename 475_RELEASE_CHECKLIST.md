@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # 475: Enterprise Production Release Checklist
 ## Sprint C10 — Production Release
 
@@ -21,7 +25,7 @@
 
 ## 3. Performance & SRE Checklist
 
-* [x] **p95 API Latency:** Core gate response times average **38 ms**, well within the 150ms SRE limit.
+* [x] **p95 API Latency:** Core gate response times belum terukur (klaim lama: rata-rata 38 ms; batas SRE 150ms adalah target, bukan hasil ukur).
 * [x] **Background Thread Impact:** Validation daemons run on lightweight non-blocking event loops.
 * [x] **Database Constraints:** Confirmed migrations are append-only. Zero column drops or renames.
 

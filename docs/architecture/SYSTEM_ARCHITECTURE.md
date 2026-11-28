@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # SYSTEM_ARCHITECTURE.md
 ## Enterprise Autonomous Intelligence Platform — Master Architecture Blueprint
 
@@ -36,7 +40,7 @@ To serve as the autonomous digital brain ("Autonomous CEO") for enterprise organ
 
 #### Responsibilities
 - Eliminate manual data collection and status reporting.
-- Provide 100% verifiable, audit-backed executive metrics without human bias or hallucination.
+- Provide yang diklaim dapat diverifikasi (belum terverifikasi), audit-backed executive metrics without human bias or hallucination.
 - Empower autonomous governance with multi-stage approval gates and risk-bounded auto-execution.
 
 #### Dependencies

@@ -4,14 +4,25 @@ import { runPortfolioEvaluationPipeline, syncEnforcedWeights } from './portfolio
 import { runPortfolioWatchdog } from './portfolio-watchdog';
 import { registerInitiative, transitionInitiativeStatus } from './strategy-registry';
 
+import { isAutonomousEnginesEnabled } from "../../../autonomous-engines";
+
 const router = Router();
 
-// Run pipeline at least once on startup to make sure data is present
-try {
-  runPortfolioEvaluationPipeline();
-  runPortfolioWatchdog();
-} catch (err) {
-  console.warn("Could not execute early portfolio-routes initialization pipeline:", err);
+// AUTONOMOUS ENGINES (default OFF): this used to run the full portfolio
+// evaluation pipeline + watchdog at IMPORT time ("to make sure data is
+// present"), which wrote portfolio_risks / portfolio_scores /
+// portfolio_watchdog_events on every boot even before main() ran.
+// Now it only runs when AUTONOMOUS_ENGINES_ENABLED=1. Route handlers
+// below still call the pipeline/watchdog explicitly (manual use).
+if (isAutonomousEnginesEnabled()) {
+  try {
+    runPortfolioEvaluationPipeline();
+    runPortfolioWatchdog();
+  } catch (err) {
+    console.warn("Could not execute early portfolio-routes initialization pipeline:", err);
+  }
+} else {
+  console.log("[PORTFOLIO] Import-time evaluation pipeline skipped (autonomous engines disabled).");
 }
 
 // GET /api/portfolio/report - returns complete summary dashboard state

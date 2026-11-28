@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # 465: Security & Zero Trust Certification Report
 ## Sprint C9.10 — Autonomous CEO Platform
 
@@ -21,12 +25,12 @@ The platform operates on a rigid **Zero Trust Access Model** requiring cryptogra
 
 | Security Vector | Checked By | Validation Status |
 | :--- | :--- | :--- |
-| **Authentication** | `security-validator` | **VERIFIED** |
-| **Authorization (RBAC / ABAC)** | `security-validator` | **VERIFIED** |
-| **Identity Federation (SCIM 2.0)** | `identity-validator` | **VERIFIED** |
-| **Multi-Tenant Row Isolation** | `tenant-validator` | **VERIFIED** |
-| **Cryptographic Audit Log Signatures**| `audit-validator` | **VERIFIED** |
-| **Database Envelope Encryption** | `security-validator` | **VERIFIED** |
+| **Authentication** | `security-validator` | **belum terverifikasi** |
+| **Authorization (RBAC / ABAC)** | `security-validator` | **belum terverifikasi** |
+| **Identity Federation (SCIM 2.0)** | `identity-validator` | **belum terverifikasi** |
+| **Multi-Tenant Row Isolation** | `tenant-validator` | **belum terverifikasi** |
+| **Cryptographic Audit Log Signatures**| `audit-validator` | **belum terverifikasi** |
+| **Database Envelope Encryption** | `security-validator` | **belum terverifikasi** |
 
 ---
 

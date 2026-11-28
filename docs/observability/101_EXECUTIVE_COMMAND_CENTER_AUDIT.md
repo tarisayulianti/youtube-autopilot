@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # Sprint C1 — Executive Command Center Functional Audit
 
 **Document ID:** `101_EXECUTIVE_COMMAND_CENTER_AUDIT.md`  
@@ -25,7 +29,7 @@ Every control and API pathway was inspected directly against frontend React comp
 * **UI Consumes API Response:** **YES** — Standard state hooks (`setChannel`, `setRecommendations`) parse response payloads and update metric cards & recommendation lists.
 * **Visible State Change:** **YES** — Sync button displays loading spinner, top notification banner updates status, and key metrics re-render.
 * **Database State Changes:** **YES** — Updates `channel` timestamp, refreshed `recommendations` array, and logs sync job in `sync_jobs`.
-* **Verdict:** **PASS** (100% Functional & Wired)
+* **Verdict:** **PASS** (belum terverifikasi & Wired)
 
 ---
 
@@ -36,7 +40,7 @@ Every control and API pathway was inspected directly against frontend React comp
 * **UI Consumes API Response:** **YES** — Statistical values (mean, stdDev, z-score, volatility) and Pearson correlation matrix ($r$) are rendered directly into heatmaps and tables.
 * **Visible State Change:** **YES** — Metric selection triggers real-time statistical recalculation and vector updates.
 * **Database State Changes:** **YES** — Reads and writes analytics execution state to `monitoringLogs` and `intelligence`.
-* **Verdict:** **PASS** (100% Functional & Wired)
+* **Verdict:** **PASS** (belum terverifikasi & Wired)
 
 ---
 
@@ -47,7 +51,7 @@ Every control and API pathway was inspected directly against frontend React comp
 * **UI Consumes API Response:** **YES** — Consumes live request counts, average latency (ms), and HTTP status code distribution.
 * **Visible State Change:** **YES** — Refresh button fetches updated telemetry snapshots and re-renders distribution charts.
 * **Database State Changes:** **YES** — Persists runtime metrics in memory and periodically flushes to `metrics`.
-* **Verdict:** **PASS** (100% Functional & Wired)
+* **Verdict:** **PASS** (belum terverifikasi & Wired)
 
 ---
 
@@ -58,7 +62,7 @@ Every control and API pathway was inspected directly against frontend React comp
 * **UI Consumes API Response:** **YES** — Renders background job progress, active sync job states, and system logs.
 * **Visible State Change:** **YES** — Auto-polling updates progress percentages and job status badges dynamically.
 * **Database State Changes:** **YES** — Updates job status in `sync_jobs` collection upon job completion or recovery.
-* **Verdict:** **PASS** (100% Functional & Wired)
+* **Verdict:** **PASS** (belum terverifikasi & Wired)
 
 ---
 
@@ -69,7 +73,7 @@ Every control and API pathway was inspected directly against frontend React comp
 * **UI Consumes API Response:** **YES** — Renders target vs actual discrepancy percentages, severity badges, and remediation advice.
 * **Visible State Change:** **YES** — Clicking "Execute Gap Audit" triggers verification checks and updates target radar charts.
 * **Database State Changes:** **YES** — Appends audit log entries to `audit_logs`.
-* **Verdict:** **PASS** (100% Functional & Wired)
+* **Verdict:** **PASS** (belum terverifikasi & Wired)
 
 ---
 
@@ -80,7 +84,7 @@ Every control and API pathway was inspected directly against frontend React comp
 * **UI Consumes API Response:** **YES** — Displays raw API payload hashes, OAuth token expiration timestamps, and evidence chains.
 * **Visible State Change:** **YES** — Refresh button updates evidence log entries and verification badges.
 * **Database State Changes:** **YES** — Reads token and evidence entries from `google_tokens` and `evidence_logs`.
-* **Verdict:** **PASS** (100% Functional & Wired)
+* **Verdict:** **PASS** (belum terverifikasi & Wired)
 
 ---
 
@@ -91,7 +95,7 @@ Every control and API pathway was inspected directly against frontend React comp
 * **UI Consumes API Response:** **YES** — Renders autonomous corporate decisions, execution confidence scores, and strategy trees.
 * **Visible State Change:** **YES** — Action dispatch updates state tree and displays execution outcome cards.
 * **Database State Changes:** **YES** — Updates `ceo_state` table with newly generated corporate decisions.
-* **Verdict:** **PASS** (100% Functional & Wired)
+* **Verdict:** **PASS** (belum terverifikasi & Wired)
 
 ---
 
@@ -102,7 +106,7 @@ Every control and API pathway was inspected directly against frontend React comp
 * **UI Consumes API Response:** **YES** — Renders historical time-series charts, quarterly growth trajectories, and trend records.
 * **Visible State Change:** **YES** — Date range selector updates historical charts and metric comparison tables.
 * **Database State Changes:** **YES** — Reads historical snapshots from `history_records`.
-* **Verdict:** **PASS** (100% Functional & Wired)
+* **Verdict:** **PASS** (belum terverifikasi & Wired)
 
 ---
 

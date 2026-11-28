@@ -49,7 +49,7 @@ Phase M.14 introduces a highly advanced **Continuous Intelligence Compaction Lay
 
 ### 3. DYNAMIC CRITERIA & COMPRESSION METRICS
 To confirm absolute transparency, the orchestrator reports the following metrics in real-time:
-1. **Compression Ratio (%)**: Measures the reduction size from raw JSON payload buffers to the structural compressed index. Typically achieves **~85% to 95% reduction**.
+1. **Compression Ratio (%)**: Measures the reduction size from raw JSON payload buffers to the structural compressed index. Tingkat kompresi belum terukur (klaim lama: ~85%–95% reduction).
 2. **Insight Reduction Level**: Condenses thousands of high-frequency pulses down to a highly relevant list of **10 to 50 insights** emphasizing critical events.
 3. **Pattern Merge Count**: Tracks the total number of redundant cycles compressed into singular folded vectors.
 4. **Memory Integrity Score**: A continuous verification scale (0-100%). It degrades if a critical warning or risk event is dropped or omitted during semantic folding.

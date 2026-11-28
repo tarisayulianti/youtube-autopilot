@@ -25,13 +25,11 @@ import { getDB } from '../../db.js';
  * tampak lolos tinggi tanpa bukti.
  *
  * SEKARANG:
- * - Kategori A–I bertipe `number` wajib di AuditScoreMatrix, jadi
- *   "belum ada data" dinyatakan sebagai 0 (bukan nilai terukur).
- *   Bila ada bukti di DB, skor = 100 dikurangi penalti yang
+ * - Kategori A–I bertipe `number | null` di AuditScoreMatrix (SISA 2c):
+ *   null = "belum ada data" (DULU: 0, sehingga 0 tampil sebagai nilai
+ *   terukur). Bila ada bukti di DB, skor = 100 dikurangi penalti yang
  *   didefinisikan per kategori (rubrik, bukan karangan).
- *   Mengubah A–I menjadi `number | null` butuh refactor
- *   certification-types.ts + certification-score.ts (rumus berbobot)
- *   + CertificationDashboard.tsx + rute API — dicatat sebagai SISA.
+ *   certification-score.ts hanya merata-ratakan kategori yang terukur.
  * - Kategori J–P sudah opsional di AuditScoreMatrix: bila modul
  *   sumbernya tidak punya data, nilainya `undefined` (dulu: 93–95).
  * - Math.random() dihapus: skor yang dikembalikan persis hasil hitung.
@@ -49,8 +47,8 @@ import { getDB } from '../../db.js';
  * (executive/doctrine/policy/portfolio/memory-score.ts) kini juga
  * mengembalikan null bila tidak ada data yang mengukurnya — jadi
  * "tanpa data" tidak lagi tampak sebagai skor tinggi. Yang masih
- * SISA: pembersihan seed di DB itu sendiri (bukan di file ini), dan
- * A–I yang memakai 0 untuk "belum ada data" (lihat catatan di atas).
+ * SISA: pembersihan seed di DB itu sendiri (bukan di file ini).
+ * A–I kini `number | null` (SISA 2c, selesai): null = belum ada data.
  */
 export function validateSubsystems(): AuditScoreMatrix {
   const rootDb = getDB() as any;
@@ -59,10 +57,10 @@ export function validateSubsystems(): AuditScoreMatrix {
   const realityDb = getRealityDB();
 
   // --- Category A: YouTube Data Integrity ---
-  // 0 = belum ada akun YouTube tersimpan sama sekali.
+  // null = belum ada akun YouTube tersimpan sama sekali.
   // Bila ada akun: 100 dikurangi penalti atas cacat yang ditemukan
   // (tanpa token, tanpa riwayat sync, ada duplikat video).
-  let dataIntegrity = 0;
+  let dataIntegrity: number | null = null;
   if (rootDb.youtube_account) {
     dataIntegrity = 100;
     const acc = rootDb.youtube_account;
@@ -86,9 +84,9 @@ export function validateSubsystems(): AuditScoreMatrix {
   }
 
   // --- Category B: Vector Memory Quality ---
-  // 0 = tidak ada memori semantik tersimpan. Bila ada: 100 dikurangi
+  // null = tidak ada memori semantik tersimpan. Bila ada: 100 dikurangi
   // penalti (node < 5, tidak ada embedding).
-  let memoryQuality = 0;
+  let memoryQuality: number | null = null;
   const semanticMemory = rootDb.semantic_memory || rootDb.memory || {};
   if (semanticMemory.nodes) {
     memoryQuality = 100;
@@ -99,11 +97,11 @@ export function validateSubsystems(): AuditScoreMatrix {
   }
 
   // --- Category C: Learning Brain Validation ---
-  // 0 = tidak ada pola otak / tidak ada pola yang membawa confidence
+  // null = tidak ada pola otak / tidak ada pola yang membawa confidence
   // yang bisa dinilai. Bila ada: 100 dikurangi proporsi pola
   // ber-confidence rendah. Field confidence di data tersimpan bernama
   // `confidenceScore` (0–1); `confidence` (0–100) juga diterima.
-  let brainIntelligence = 0;
+  let brainIntelligence: number | null = null;
   const brainPatterns = rootDb.brain_patterns || rootDb.patterns || [];
   if (brainPatterns.length > 0) {
     const confidences = brainPatterns
@@ -123,11 +121,12 @@ export function validateSubsystems(): AuditScoreMatrix {
   }
 
   // --- Category D: Knowledge Graph Validation ---
-  // 0 = tidak ada knowledge graph tersimpan. Bila ada node: 100
-  // dikurangi penalti bila graf jarang terhubung (density < 0.5).
-  let knowledgeReliability = 0;
+  // null = tidak ada knowledge graph tersimpan (atau graf kosong).
+  // Bila ada node: 100 dikurangi penalti bila graf jarang terhubung
+  // (density < 0.5).
+  let knowledgeReliability: number | null = null;
   const knowledgeGraph = rootDb.knowledge_graph || {};
-  if (knowledgeGraph.nodes && Array.isArray(knowledgeGraph.nodes)) {
+  if (knowledgeGraph.nodes && Array.isArray(knowledgeGraph.nodes) && knowledgeGraph.nodes.length > 0) {
     knowledgeReliability = 100;
     const totalNodes = knowledgeGraph.nodes.length;
     const totalEdges = Array.isArray(knowledgeGraph.edges) ? knowledgeGraph.edges.length : 0;
@@ -140,9 +139,9 @@ export function validateSubsystems(): AuditScoreMatrix {
   }
 
   // --- Category E: Channel Twin Validation ---
-  // 0 = tidak ada profil twin tersimpan. Bila ada preferensi: 100
+  // null = tidak ada profil twin tersimpan. Bila ada preferensi: 100
   // dikurangi penalti bila preferensi < 3.
-  let twinAccuracy = 0;
+  let twinAccuracy: number | null = null;
   const twinProfile = rootDb.channel_twin || rootDb.twin_profile || {};
   if (twinProfile.preferences) {
     twinAccuracy = 100;
@@ -151,9 +150,9 @@ export function validateSubsystems(): AuditScoreMatrix {
   }
 
   // --- Category F: Counterfactual Engine Validation ---
-  // 0 = belum ada simulasi tersimpan. Bila ada: 100 dikurangi penalti
+  // null = belum ada simulasi tersimpan. Bila ada: 100 dikurangi penalti
   // atas simulasi bermargin error tinggi (> 20).
-  let simulationScore = 0;
+  let simulationScore: number | null = null;
   const simulations = rootDb.simulations || [];
   if (simulations.length > 0) {
     simulationScore = 100;
@@ -162,21 +161,37 @@ export function validateSubsystems(): AuditScoreMatrix {
   }
 
   // --- Category G: Execution Engine Validation ---
-  // 0 = tidak ada metrik eksekusi tersimpan (atau reliability-nya null).
+  // null = tidak ada metrik eksekusi tersimpan (atau reliability-nya null).
   // Nilai yang dipakai adalah executionReliabilityScore dari modul
   // eksekusi — modul itu sendiri sudah K4 (null bila belum terhitung).
-  // CATATAN: nilai tersimpan saat ini (98) berasal dari
-  // execution_actions seed 26 Nov 2026 — provenance belum terverifikasi.
-  let executionReadiness = 0;
-  if (execDb && execDb.execution_metrics && typeof execDb.execution_metrics.executionReliabilityScore === 'number') {
+  // PROVENANCE (29 Nov 2026, diverifikasi): nilai tersimpan lama (98,
+  // successRate 100, approvalRate 100, accuracy 94, totalCompleted 1,
+  // totalPending 4, lastUpdated 2026-11-26T08:27:02Z) adalah SEED
+  // KARANGAN — execution_actions / execution_runs / execution_queue /
+  // execution_approvals semuanya KOSONG di data/app_db.json maupun di
+  // kedua backup 28 Nov 2026, jadi tidak ada satu pun action nyata yang
+  // bisa menghasilkan angka itu. Seed itu sudah DIHAPUS (execution_metrics
+  // kini null di app_db.json). Penjaga di bawah ini mencegah skor
+  // "terukur" dari metrik tersimpan yang tidak punya bukti: metrik hanya
+  // dipakai bila ada minimal satu execution_action yang mendasarinya
+  // (updateRunningMetrics menghitung ulang dari action itu; tanpa action,
+  // semua komponennya null).
+  let executionReadiness: number | null = null;
+  const hasExecutionEvidence =
+    Array.isArray((execDb as any).execution_actions) &&
+    (execDb as any).execution_actions.length > 0;
+  if (
+    hasExecutionEvidence &&
+    execDb && execDb.execution_metrics && typeof execDb.execution_metrics.executionReliabilityScore === 'number'
+  ) {
     executionReadiness = execDb.execution_metrics.executionReliabilityScore;
   }
 
   // --- Category H: CEO Readiness Validation ---
-  // 0 = belum ada riwayat readiness. Kunci yang dibaca adalah
+  // null = belum ada riwayat readiness. Kunci yang dibaca adalah
   // `ceo_readiness_history` (dulu salah: `readiness_history`, yang
   // tidak pernah ada sehingga H selalu 88 karangan).
-  let ceoReadiness = 0;
+  let ceoReadiness: number | null = null;
   const readinessHistory = (readinessDb && (readinessDb.ceo_readiness_history || readinessDb.readiness_history)) || [];
   if (readinessHistory.length > 0) {
     const lastRun = readinessHistory[0];
@@ -186,10 +201,11 @@ export function validateSubsystems(): AuditScoreMatrix {
   }
 
   // --- Category I: Reality Validation (Module 23 Patch G) ---
-  // 0 = belum ada audit realita tersimpan.
-  let realityValidation = 0;
+  // null = belum ada audit realita tersimpan.
+  let realityValidation: number | null = null;
   if (realityDb && realityDb.reality_audits && realityDb.reality_audits.length > 0) {
-    realityValidation = realityDb.reality_audits[0].overallRealityIndex;
+    const idx = realityDb.reality_audits[0].overallRealityIndex;
+    realityValidation = typeof idx === 'number' ? idx : null;
   }
 
   // --- Category J: Causal Intelligence (Module 24) ---
@@ -332,22 +348,24 @@ export function validateSubsystems(): AuditScoreMatrix {
     console.warn("Failed to load executive memory score in validator, no score.", err);
   }
 
-  // K4 — DULU: tiap skor digoyang Math.random() ±1 ("drift wiggle").
-  // Sekarang skor dikembalikan persis apa adanya: tanpa bukti = 0
+  // SISA 2c — DULU: tiap skor digoyang Math.random() ±1 ("drift wiggle").
+  // Sekarang skor dikembalikan persis apa adanya: tanpa bukti = null
   // (A–I) atau undefined (J–P), dan tanpa angka acak apa pun.
   // Penjaga `!= null` (bukan `!== undefined`): skor komposit modul
   // kini bisa null, dan null TIDAK boleh lolos ke Math.max(0, null)
   // yang diam-diam mengubahnya jadi 0.
+  const clamp = (v: number | null): number | null =>
+    v == null ? null : Math.min(100, Math.max(0, v));
   return {
-    dataIntegrity: Math.min(100, Math.max(0, dataIntegrity)),
-    memoryQuality: Math.min(100, Math.max(0, memoryQuality)),
-    brainIntelligence: Math.min(100, Math.max(0, brainIntelligence)),
-    knowledgeReliability: Math.min(100, Math.max(0, knowledgeReliability)),
-    twinAccuracy: Math.min(100, Math.max(0, twinAccuracy)),
-    simulationScore: Math.min(100, Math.max(0, simulationScore)),
-    executionReadiness: Math.min(100, Math.max(0, executionReadiness)),
-    ceoReadiness: Math.min(100, Math.max(0, ceoReadiness)),
-    realityValidation: Math.min(100, Math.max(0, realityValidation)),
+    dataIntegrity: clamp(dataIntegrity),
+    memoryQuality: clamp(memoryQuality),
+    brainIntelligence: clamp(brainIntelligence),
+    knowledgeReliability: clamp(knowledgeReliability),
+    twinAccuracy: clamp(twinAccuracy),
+    simulationScore: clamp(simulationScore),
+    executionReadiness: clamp(executionReadiness),
+    ceoReadiness: clamp(ceoReadiness),
+    realityValidation: clamp(realityValidation),
     causalIntelligence: causalIntelligence != null ? Math.min(100, Math.max(0, causalIntelligence)) : undefined,
     autonomousPlanning: autonomousPlanning != null ? Math.min(100, Math.max(0, autonomousPlanning)) : undefined,
     executiveGovernance: executiveGovernance != null ? Math.min(100, Math.max(0, executiveGovernance)) : undefined,

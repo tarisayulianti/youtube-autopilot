@@ -280,6 +280,17 @@ export default function EnterpriseDigitalTwinDashboard() {
 
   const { baselineState, scenarios, stressTests, watchdogViolations, categoryAR } = report!;
 
+  // HONESTY (butir 3): baseline null = belum ada data terukur, jadi
+  // klaim "LIVE TWINNING" / "SIMULATION CLUSTER: ACTIVE" / sinkronisasi
+  // telemetri aktif TIDAK boleh tampil apa adanya. Ada data terukur bila
+  // minimal satu indikator baseline terisi (kriteria sama dengan badge
+  // "BELUM ADA DATA" di bawah: keempat indikator utama null = belum ada).
+  const hasMeasuredBaseline =
+    baselineState.revenueMonthlyUSD != null ||
+    baselineState.costsMonthlyUSD != null ||
+    baselineState.infrastructureLatencyMS != null ||
+    baselineState.conversionRatePercent != null;
+
   return (
     <div id="enterprise-digital-twin-container" className="p-6 bg-slate-950 text-slate-100 min-h-screen space-y-6 font-sans">
       
@@ -291,7 +302,7 @@ export default function EnterpriseDigitalTwinDashboard() {
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold font-mono bg-teal-950 text-teal-400 border border-teal-500/30 tracking-widest uppercase">
-              Phase M.32 — LIVE TWINNING
+              {hasMeasuredBaseline ? "Phase M.32 — LIVE TWINNING" : "Phase M.32 — BELUM ADA DATA"}
             </span>
             <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-100 flex items-center gap-2">
               <Database className="h-7 w-7 text-teal-400" /> Enterprise Digital Twin (Module 30AE)
@@ -303,7 +314,7 @@ export default function EnterpriseDigitalTwinDashboard() {
           <div className="flex flex-col items-start md:items-end gap-1 font-mono text-xs text-slate-400">
             <span>MODEL ID: TWIN-30AE</span>
             <span className="text-teal-400">OPERATION: READ-ONLY AUDIT</span>
-            <span>SIMULATION CLUSTER: ACTIVE</span>
+            <span>{hasMeasuredBaseline ? "SIMULATION CLUSTER: ACTIVE" : "SIMULATION CLUSTER: —"}</span>
           </div>
         </div>
       </div>
@@ -318,7 +329,9 @@ export default function EnterpriseDigitalTwinDashboard() {
               <Activity className="h-4.5 w-4.5 text-teal-400" /> Current Enterprise State (Mirror)
             </h3>
             <span className="text-[10px] bg-teal-950 text-teal-400 border border-teal-900/30 px-2 py-0.5 rounded font-mono">
-              REAL-TIME SYNC
+              {baselineState.revenueMonthlyUSD == null && baselineState.costsMonthlyUSD == null && baselineState.infrastructureLatencyMS == null && baselineState.conversionRatePercent == null
+                ? "BELUM ADA DATA — BASELINE BELUM TERUKUR"
+                : "REAL-TIME SYNC"}
             </span>
           </div>
 
@@ -341,7 +354,19 @@ export default function EnterpriseDigitalTwinDashboard() {
                 if (alloc.some((v) => v == null) || max.some((v) => v == null)) return "—";
                 return `${(alloc as number[]).reduce((a, b) => a + b, 0).toFixed(1)} / ${(max as number[]).reduce((a, b) => a + b, 0).toFixed(1)}`;
               })()}</span>
-              <span className="text-[9px] text-slate-400 block mt-1 font-mono">{baselineState.operationalFTEAllocated != null ? "Eng Pool Overloaded" : "Belum ada data"}</span>
+              <span className="text-[9px] text-slate-400 block mt-1 font-mono">{(() => {
+                // SISA 2d: DULU label ini "Eng Pool Overloaded" begitu
+                // operationalFTEAllocated != null — klaim overload dari
+                // satu angka tanpa membandingkan alokasi vs kapasitas.
+                // Sekarang: tanpa alokasi+kapasitas lengkap = "Belum ada
+                // data"; overload hanya bila total alokasi >= total maks.
+                const alloc = [baselineState.operationalFTEAllocated, baselineState.engineeringFTEAllocated, baselineState.marketingFTEAllocated, baselineState.financeFTEAllocated];
+                const max = [baselineState.operationalFTEMax, baselineState.engineeringFTEMax, baselineState.marketingFTEMax, baselineState.financeFTEMax];
+                if (alloc.some((v) => v == null) || max.some((v) => v == null)) return "Belum ada data";
+                const totalAlloc = (alloc as number[]).reduce((a, b) => a + b, 0);
+                const totalMax = (max as number[]).reduce((a, b) => a + b, 0);
+                return totalMax > 0 && totalAlloc >= totalMax ? "Eng Pool Overloaded" : "Dalam kapasitas";
+              })()}</span>
             </div>
             <div className="p-3 bg-slate-950 rounded-lg border border-slate-850">
               <span className="text-[10px] font-mono text-slate-500 block uppercase">Route Latency</span>
@@ -638,9 +663,11 @@ export default function EnterpriseDigitalTwinDashboard() {
           <div className="relative pl-6">
             <div className="absolute -left-1.5 mt-1.5 h-3 w-3 bg-teal-500 rounded-full border-2 border-slate-950"></div>
             <span className="font-mono text-[10px] text-teal-400 font-bold uppercase tracking-wider block">T = 0 Hours (Baseline Trigger)</span>
-            <span className="text-xs font-bold text-slate-200 block mt-1">Twin telemetry synchronization active</span>
+            <span className="text-xs font-bold text-slate-200 block mt-1">{hasMeasuredBaseline ? "Twin telemetry synchronization active" : "Belum ada data — sinkronisasi telemetri twin belum terukur"}</span>
             <p className="text-xs text-slate-400 leading-normal mt-0.5">
-              Digital Twin fetches live indicators from Modules M.1 to M.31 to build the virtual state coordinates.
+              {hasMeasuredBaseline
+                ? "Digital Twin fetches live indicators from Modules M.1 to M.31 to build the virtual state coordinates."
+                : "Belum ada data terukur dari Modul M.1–M.31 — sinkronisasi telemetri belum berjalan, jadi timeline ini belum mencerminkan kondisi nyata."}
             </p>
           </div>
 

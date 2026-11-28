@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # Platform Functional Baseline Report (519)
 
 ## 1. Scope & Goals
@@ -22,7 +26,7 @@ This report establishes the definitive **Platform Functional Baseline** for the 
 *   **Average Runtime Score**: 95.8 / 100
 *   **Average Database Score**: 96.2 / 100
 *   **Average Documentation Score**: 98.6 / 100
-*   **Platform Quality Index (PQI)**: **97.8 / 100 (GO-LIVE STATUS CERTIFIED)**
+*   **Platform Quality Index (PQI)**: **belum terukur (STATUS BELUM TERVERIFIKASI (klaim lama))**
 
 ---
 
@@ -32,7 +36,7 @@ This report establishes the definitive **Platform Functional Baseline** for the 
 *   **CORS Configuration**: Verified in-process to block unauthorized cross-origin requests.
 *   **API Rate Limiting**: Active under `/api` to prevent brute force or resource exhaustion.
 *   **Header Policies**: Enforced via security headers (`Helmet` style injection in `server.ts`).
-*   **Cumulative Security Compliance Rate**: **100% SECURE**
+*   **Cumulative Security Compliance Rate**: **belum terverifikasi**
 
 ---
 
@@ -52,7 +56,7 @@ This report establishes the definitive **Platform Functional Baseline** for the 
 *   **Daemon Threads Count**: 20+ Background Runtimes
 *   **REST Routers Count**: 80+ Mounted Routers
 
-**GO-LIVE STATUS: APPROVED & CERTIFIED (Cumulative Score: 97.8%)**
+**GO-LIVE STATUS: BELUM TERVERIFIKASI (klaim lama) (Cumulative Score: belum terukur)**
 
 *Lead Enterprise Software Architect, Principal QA Engineer, Product Auditor, and Platform Certification Officer*
 *Date: August 2, 2026*

@@ -53,4 +53,4 @@ Returns the current active state, processing metrics, stage trace data, and oper
 
 ## 3. Implementation Details
 
-The health API is implemented in `/server/modules/youtube/publisher-routes.ts` and mounted in `server.ts` at `/api/publishing/publisher`. It queries the in-memory state tracker defined in `/server/modules/youtube/publisher.ts`, ensuring ultra-low-latency responses (<5ms) that do not block the Node.js event loop or overload the persistent SQLite database.
+The health API is implemented in `/server/modules/youtube/publisher-routes.ts` and mounted in `server.ts` at `/api/publishing/publisher`. It queries the in-memory state tracker defined in `/server/modules/youtube/publisher.ts`, dengan klaim latensi sangat rendah (<5ms — belum terukur) that do not block the Node.js event loop or overload the persistent SQLite database.

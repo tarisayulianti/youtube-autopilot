@@ -7,7 +7,9 @@ export interface ExecutionReadinessLobe {
   executionReliability: number;
   approvalStability: number;
   actionSuccessRate: number;
-  executionRiskIndex: number;
+  // 29 Nov 2026 — null bila tidak ada pending action yang risikonya bisa
+  // diukur (dulu default karangan 12).
+  executionRiskIndex: number | null;
 }
 
 /**
@@ -42,23 +44,25 @@ export function auditExecutionReadiness(): ExecutionReadinessLobe | null {
   const queueReliability = Math.round(Math.min(100, Math.max(0, 100 - pendingCount * 4)));
 
   // Risk calculation: weighted risks of pending tasks (lower index is better/safer)
+  // 29 Nov 2026 — null bila tidak ada pending action (dulu default karangan 12).
   const db = getExecutionDB();
   const activeActions = db.execution_actions || [];
-  let avgRisk = 12;
+  let avgRisk: number | null = null;
   const pendingActions = activeActions.filter(a => a.status === 'pending');
   if (pendingActions.length > 0) {
     const totalRisk = pendingActions.reduce((acc, obj) => acc + obj.risk, 0);
     avgRisk = Math.round(totalRisk / pendingActions.length);
   }
-  const executionRiskIndex = Math.min(100, Math.max(0, avgRisk));
+  const executionRiskIndex = avgRisk;
 
   // Combine into a singular composite Execution Readiness index
+  // (tanpa penalti risiko bila tidak ada risiko terukur)
   const score = Math.round(
     actionSuccessRate * 0.25 +
     executionReliability * 0.25 +
     approvalStability * 0.25 +
-    queueReliability * 0.25 - 
-    (executionRiskIndex > 30 ? (executionRiskIndex - 30) * 0.3 : 0)
+    queueReliability * 0.25 -
+    (executionRiskIndex !== null && executionRiskIndex > 30 ? (executionRiskIndex - 30) * 0.3 : 0)
   );
 
   return {

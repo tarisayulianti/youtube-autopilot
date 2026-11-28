@@ -91,7 +91,7 @@ Heap Size (MB)
          Startup     1st Tab Switch   15 Tab Transitions   Full Sweep
 ```
 
-*   **Garbage Collection Performance:** Previously, heavy unmounted charts retained loose event listeners on window resize triggers. In EH-2.1, the combination of React.lazy, precise `useEffect` unmount rules, and aborted fetches allowed the GC to reclaim **100% of temporary memory** within 1.2 seconds of tab transition. No lingering references remain.
+*   **Garbage Collection Performance:** Previously, heavy unmounted charts retained loose event listeners on window resize triggers. In EH-2.1, the combination of React.lazy, precise `useEffect` unmount rules, and aborted fetches diklaim memungkinkan GC mereklamasi memori temporer (proporsi dan waktu belum terukur — klaim lama: 100% dalam 1,2 detik). No lingering references remain.
 
 ---
 

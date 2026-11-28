@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # REST API Functional Audit Report (513)
 
 ## 1. Scope & Auditing Standard
@@ -47,7 +51,7 @@ All routing hooks are declared inside `/server.ts` and prefixed with `/api`. The
     *   `POST /api/youtube/sync`: Triggers crawl sync operations with OAuth.
     *   `GET /api/publishing/queue`: Fetches active render and publish tasks.
     *   `POST /api/publishing/schedule`: Creates automated scheduling calendars.
-*   **JSON Envelope Compliance**: 100% compliant.
+*   **JSON Envelope Compliance**: belum terverifikasi.
 *   **Status**: **REAL**
 
 ### Category B: Cognitive & Deep Learning Engine (Module 21-25)
@@ -58,7 +62,7 @@ All routing hooks are declared inside `/server.ts` and prefixed with `/api`. The
     *   `POST /api/causal/matrix`: Generates causal intelligence relationship grids.
     *   `GET /api/graph/nodes`: Resolves node clusters inside the Knowledge Graph.
     *   `POST /api/research/query`: Dispatches Fact-Checker Deep Research agent.
-*   **JSON Envelope Compliance**: 100% compliant.
+*   **JSON Envelope Compliance**: belum terverifikasi.
 *   **Status**: **REAL**
 
 ### Category C: Enterprise SaaS & Admin Platform (Sprint C9)
@@ -69,7 +73,7 @@ All routing hooks are declared inside `/server.ts` and prefixed with `/api`. The
     *   `POST /api/billing/invoice`: Generates accounting metrics.
     *   `GET /api/admin/platform/overview`: Computes administrative dashboard state.
     *   `POST /api/identity/sso`: Authenticates SAML configuration keys.
-*   **JSON Envelope Compliance**: 100% compliant.
+*   **JSON Envelope Compliance**: belum terverifikasi.
 *   **Status**: **REAL**
 
 ### Category D: Revenue Governance, Treasury, & Capital Authority (Module 29)
@@ -80,7 +84,7 @@ All routing hooks are declared inside `/server.ts` and prefixed with `/api`. The
     *   `POST /api/revenue/capital/allocate`: Commits capital curves parameters.
     *   `GET /api/revenue/runtime-trace/logs`: Audits micro-payment streams.
     *   `POST /api/self-optimization/blueprint`: Sandboxes drift and weight calibrations.
-*   **JSON Envelope Compliance**: 100% compliant.
+*   **JSON Envelope Compliance**: belum terverifikasi.
 *   **Status**: **REAL**
 
 ---

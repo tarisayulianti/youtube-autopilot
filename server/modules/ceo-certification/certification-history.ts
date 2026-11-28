@@ -32,6 +32,14 @@ export function analyzePerformanceRegression(): CertificationRegressionAnalysis 
 
   const current = certs[0];
   const previous = certs[1];
+  // SISA 2c: skor null = belum terukur — regresi tidak dapat dihitung.
+  if (current.overallScore === null || previous.overallScore === null) {
+    return {
+      hasRegression: false,
+      scoreDifference: 0,
+      message: "Belum dapat dibandingkan — skor sertifikasi belum terukur."
+    };
+  }
   const diff = current.overallScore - previous.overallScore;
 
   if (diff < 0) {

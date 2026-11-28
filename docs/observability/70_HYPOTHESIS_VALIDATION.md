@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # Sprint B2 — Strategic Hypothesis Engine Validation Report
 
 **Document ID:** `70_HYPOTHESIS_VALIDATION.md`  
@@ -18,10 +22,10 @@ Phase 4 of Sprint B2 evaluates `HypothesisEvaluator.evaluateHypotheses()` across
 ### Hypothesis 1: SLA Availability Breach Hypothesis (`hyp-01`)
 - **Description:** Evaluates whether system uptime has dropped below enterprise SLA threshold ($99.5\%$).
 - **Condition:** `System Uptime (%) < 99.5`
-- **Observed Value:** `99.98%`
+- **Observed Value:** `belum terukur`
 - **Likelihood Score:** `10 / 100`
 - **Status:** **`REFUTED`**
-- **Evidence Text:** *"System uptime (99.98%) satisfies enterprise SLA requirements."*
+- **Evidence Text:** *"System uptime (belum terukur) satisfies enterprise SLA requirements."*
 - **Result:** **PASS**
 
 ### Hypothesis 2: Capital Runway Constraint Hypothesis (`hyp-02`)
@@ -48,7 +52,7 @@ Phase 4 of Sprint B2 evaluates `HypothesisEvaluator.evaluateHypotheses()` across
 
 | Hypothesis ID | Name | Threshold | Observed | Expected Status | Actual Status | Pass / Fail |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `hyp-01` | SLA Availability Breach | $< 99.5\%$ | `99.98%` | `REFUTED` | `REFUTED` | **PASS** |
+| `hyp-01` | SLA Availability Breach | $< 99.5\%$ | `belum terukur` | `REFUTED` | `REFUTED` | **PASS** |
 | `hyp-02` | Capital Runway Constraint | $< 12$ mos | `18 mos` | `REFUTED` | `REFUTED` | **PASS** |
 | `hyp-03` | Security CVE Exposure | $> 0$ vulns | `1 vuln` | `VALIDATED` | `VALIDATED` | **PASS** |
 

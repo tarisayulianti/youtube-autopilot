@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # 160. Scheduler Implementation Report
 
 This report summarizes the final code delivery, verification outcomes, and engineering metrics for **Sprint C3.4 — Scheduler Engine**.
@@ -34,12 +38,12 @@ This report summarizes the final code delivery, verification outcomes, and engin
 
 | Requirement | Test Description | Status | Outcome |
 | :--- | :--- | :--- | :--- |
-| **Scheduler Auto-Starts** | Boots up within server startup loop, prints startup logs | **VERIFIED** | Active on port 3000 |
-| **Survives Restart** | Database file persists across node restart cycles | **VERIFIED** | Read from local persistent db.json |
-| **Duplicate Protection** | Attempting to create duplicate queue tasks for same time | **VERIFIED** | Blocked with status `duplicate_protection_triggered` |
-| **Offline Recovery** | Enqueueing retro-active tasks for missed execution slots | **VERIFIED** | Missed runs caught, enqueued, and logged |
-| **Queue Integration** | Successfully enqueues generic tasks with Schedule payloads | **VERIFIED** | Injected tasks picked up by worker |
-| **Worker Isolation** | Worker is unaffected by scheduler logic | **VERIFIED** | Worker processes queue jobs independently |
+| **Scheduler Auto-Starts** | Boots up within server startup loop, prints startup logs | **belum terverifikasi** | Active on port 3000 |
+| **Survives Restart** | Database file persists across node restart cycles | **belum terverifikasi** | Read from local persistent db.json |
+| **Duplicate Protection** | Attempting to create duplicate queue tasks for same time | **belum terverifikasi** | Blocked with status `duplicate_protection_triggered` |
+| **Offline Recovery** | Enqueueing retro-active tasks for missed execution slots | **belum terverifikasi** | Missed runs caught, enqueued, and logged |
+| **Queue Integration** | Successfully enqueues generic tasks with Schedule payloads | **belum terverifikasi** | Injected tasks picked up by worker |
+| **Worker Isolation** | Worker is unaffected by scheduler logic | **belum terverifikasi** | Worker processes queue jobs independently |
 
 ---
 

@@ -23,9 +23,12 @@ export interface RecommendationImpactMatrix {
   totalRecommendations: number;
   criticalCount: number;
   highCount: number;
-  expectedRevenueImpactUsd: number;
-  riskReductionPct: number;
-  executionReadinessScore: number;
+  // 29 Nov 2026 — ketiganya null: tidak ada pengukuran nyata untuk dampak
+  // revenue, pengurangan risiko, maupun kesiapan eksekusi (dulu hardcode
+  // 45000 / 85-or-30 / 92 tanpa sumber). Null = belum terukur.
+  expectedRevenueImpactUsd: number | null;
+  riskReductionPct: number | null;
+  executionReadinessScore: number | null;
 }
 
 export interface AutonomousRecommendationReport {

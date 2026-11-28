@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # Workflow Runtime Log Audit Report (Sprint C7.4.1)
 
 ## 1. Executive Summary
@@ -89,4 +93,4 @@ This document presents the technical audit of the **Workflow Runtime Engine logs
 | Loop Recursion Guard | **PASS** | Flat loop traversal prevents infinite step-to-step repetition. |
 | Retry Loop Caps | **PASS** | Compares current retry count against limits to prevent run loops. |
 
-**RUNTIME LOG COGNIZANCE**: **100% CERTIFIED**
+**RUNTIME LOG COGNIZANCE**: **belum terverifikasi**

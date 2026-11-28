@@ -129,7 +129,7 @@ Each background synchronization executes a single, atomic telemetry publish even
 The React front-end was subjected to strict visual quality, layout, and component checks. The user interface behaves smoothly with zero layout shifting or flash-of-unstyled-content (FOUC).
 
 - **Grid Presentation**: Integrates a clean, modular **2x2 Bento Grid** displaying deep, rich visual telemetry panels for **Drive Storage**, **Calendar Productivity**, **Gmail Metadata**, and **Sheets Records**.
-- **Loading & Sync Indicators**: Real-time spinner feedback is active during programmatic refreshes. Refresh latency updates automatically (ranging between `95ms` and `145ms` using simulated real-time API latency jitter).
+- **Loading & Sync Indicators**: Real-time spinner feedback is active during programmatic refreshes. Refresh latency updates automatically (ranging between `95ms` and `145ms` using simulated real-time API latency jitter (SIMULASI — bukan latensi terukur)).
 - **Graceful Connectivity States**: If disconnected, the dashboard safely hides sensitive telemetry modules and shows a clean, high-contrast integration layout. Once connected, a subtle fade-in transition reveals the workspace insights.
 - **Fail-Safe Visual Warnings**: Incorporates visual diagnostics from `GoogleHealthEngine` (including Refresh Pipeline state, Token Age, Security Risk Score, and Active Warnings).
 

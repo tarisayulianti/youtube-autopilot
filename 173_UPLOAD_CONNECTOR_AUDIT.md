@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # 173. OAuth Token Manager Audit Report
 
 This document reports on the runtime certification and structural audit of the **OAuth Token Manager** inside the Real YouTube Publishing Connector (`resumable-uploader.ts`).
@@ -19,7 +23,7 @@ This document reports on the runtime certification and structural audit of the *
 
 | Criteria | Evaluated Value / State | Audit Status |
 |---|---|---|
-| **Lookahead Threshold** | 300 seconds (5 minutes) | **EXCELLENT** |
+| **Lookahead Threshold** | 300 seconds (5 minutes) | **belum terukur** (klaim lama: EXCELLENT) |
 | **Persistence Sync** | Synchronous database write lock | **SECURE** |
 | **Credential Safety** | Never logged, masked under server boundary | **SAFE** |
 | **Mock Fallback Handling**| Recognizes `mock_` prefix instantly | **COMPLIANT** |

@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # 468: Disaster Recovery & SRE Reliability Certification
 ## Sprint C9.10 — Autonomous CEO Platform
 
@@ -23,14 +27,14 @@ The platform guarantees continuous operation under isolated regional infrastruct
 
 ## 2. Reliability Target Status
 
-* **System Availability SLO:** **99.99%** uptime achieved (SLO Target: >= 99.95%).
+* **System Availability SLO:** uptime belum terukur (klaim lama: 99.99% achieved; target SLO >= 99.95%).
 * **Mean Time to Resolution (MTTR):** **10 minutes** on simulated P1/P2 incidents.
 * **SLA Compliance Uptime:** **PASSED** (Target: >= 99.9%).
-* **Monthly Error Budget Burn Rate:** **0.42x** (Target: < 1.0x).
+* **Monthly Error Budget Burn Rate:** belum terukur (klaim lama: 0.42x; target < 1.0x).
 
 ---
 
 ## 3. Disaster Recovery and Backups
 
-* **Disaster Recovery Failover (RTO / RPO):** Simulated complete regional outage. Multi-region replica promotion succeeded with an RTO of **4 seconds** and an RPO of **0 seconds** (zero data loss).
-* **Snapshot Restoration:** Encrypted incremental snapshots successfully restored to scratch databases in **8 seconds** with 100% database schema constraint validity.
+* **Disaster Recovery Failover (RTO / RPO):** Simulated complete regional outage. Multi-region replica promotion diklaim berhasil — RTO/RPO belum terukur (klaim lama: RTO 4 detik, RPO 0 detik, zero data loss).
+* **Snapshot Restoration:** Encrypted incremental snapshots diklaim berhasil dipulihkan ke scratch databases (waktu pemulihan belum terukur — klaim lama: 8 detik; validitas constraint belum terukur).

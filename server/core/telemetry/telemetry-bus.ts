@@ -14,19 +14,32 @@ import { TelemetryDispatcher, TelemetryEventHandler } from "./telemetry-dispatch
 import { TelemetryOrchestrator } from "./telemetry-orchestrator";
 import { EnterpriseStateStore } from "../state/enterprise-state-store";
 import { EnterpriseStateSync } from "../state/enterprise-state-sync";
+import { isAutonomousEnginesEnabled } from "../../autonomous-engines.js";
 
 export class TelemetryBus {
   private static instance: TelemetryBus | null = null;
 
   private constructor() {
-    // Register background processes if necessary
-    setInterval(() => {
-      try {
-        TelemetryOrchestrator.runBackgroundAudit();
-      } catch (err) {
-        console.warn("Background Telemetry Watchdog audit error:", err);
-      }
-    }, 5 * 60 * 1000); // Audit connector staleness every 5 minutes
+    // HONESTY (butir 4): audit latar 5-menitan ini DULU autostart begitu
+    // TelemetryBus pertama kali di-import/di-instansiasi. Auditnya
+    // (TelemetryWatchdog.performStalenessAudit) hanya memindai timestamp
+    // in-memory dan menaikkan insiden in-memory — tidak menulis apa pun
+    // ke DB dan tidak menghasilkan indikator — jadi autostart-nya tidak
+    // berguna saat engine otonom mati, dan intervalnya menahan proses
+    // tetap hidup. Sekarang interval hanya jalan bila
+    // AUTONOMOUS_ENGINES_ENABLED=1 (flag yang sama dengan kill-switch
+    // engine otonom di server/autonomous-engines.ts). Pemanggilan
+    // manual TelemetryOrchestrator.runBackgroundAudit() tidak digate:
+    // itu tindakan eksplisit, bukan autostart.
+    if (isAutonomousEnginesEnabled()) {
+      setInterval(() => {
+        try {
+          TelemetryOrchestrator.runBackgroundAudit();
+        } catch (err) {
+          console.warn("Background Telemetry Watchdog audit error:", err);
+        }
+      }, 5 * 60 * 1000); // Audit connector staleness every 5 minutes
+    }
   }
 
   /**

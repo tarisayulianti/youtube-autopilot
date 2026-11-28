@@ -22,56 +22,27 @@ export interface TrendAnalysis {
 export class TrendEngine {
   /**
    * Generates analytical trends for core Enterprise KPIs.
+   * HONESTY (SISA 2b): HANYA dari snapshot riwayat nyata.
+   * DULU: bila riwayat < 3 titik, dibuat kurva historis sintetis
+   * 6 langkah dari state saat ini (diskalakan 4% per langkah +
+   * Math.sin) sehingga grafik tampak seperti tren terukur padahal
+   * tidak ada satu pun titik historis nyata. Sekarang: riwayat
+   * < 3 titik -> array kosong ("Belum ada data"); tiap metrik butuh
+   * >= 3 titik terukur. Konsumen menampilkan "Belum ada data" bila
+   * array kosong — jangan gambar kurva sintetis.
    */
   public static analyzeTrends(): TrendAnalysis[] {
     const rawHistory = EnterpriseStateManager.getHistory();
-    const currentState = EnterpriseStateManager.getCurrentState();
 
-    // Ensure we have a robust trajectory. If history is short, we seed a realistic multi-step trajectory
-    // based on baseline metrics, enabling immediate rich trend visualizers on the executive frontend.
-    const steps = Math.max(rawHistory.length, 6);
+    // Tanpa minimal 3 snapshot nyata, tidak ada tren yang bisa dihitung.
+    if (rawHistory.length < 3) {
+      return [];
+    }
+
     const historyPool: EnterpriseState[] = [];
-
-    if (rawHistory.length >= 3) {
-      // Use actual real data snapshots
-      for (let i = rawHistory.length - 1; i >= 0; i--) {
-        historyPool.push(rawHistory[i].state);
-      }
-    } else {
-      // Seed realistic historical variance backwards from the active state to populate charts with beautiful real-looking curves
-      // NULLABLE: hanya besaran yang TERUKUR di base yang diskalakan.
-      // Besaran null (belum ada data) tetap null — JANGAN jadi 0 atau
-      // kurva karangan. Nilai null disaring keluar di analisis di bawah.
-      const base = currentState;
-      for (let i = steps - 1; i >= 0; i--) {
-        const factor = 1 - (i * 0.04) + (Math.sin(i) * 0.015); // Consistent, non-random curve
-        const stepState = JSON.parse(JSON.stringify(base)) as EnterpriseState;
-        const scale = (v: number | null | undefined, f: number): number | null =>
-          v == null ? null : Math.round(v * f);
-
-        // De-escalate values back in time
-        stepState.finance.revenue.monthlyRecurringRevenueMRR = scale(base.finance.revenue.monthlyRecurringRevenueMRR, factor);
-        stepState.finance.revenue.totalGrossRevenueYTD = scale(base.finance.revenue.totalGrossRevenueYTD, factor - 0.1);
-        stepState.marketing.channels.youtubeSubscriberCount = scale(base.marketing.channels.youtubeSubscriberCount, factor);
-        stepState.marketing.channels.youtubeTotalViews30d = scale(base.marketing.channels.youtubeTotalViews30d, factor);
-        stepState.marketing.channels.youtubeWatchTimeHours30d = scale(base.marketing.channels.youtubeWatchTimeHours30d, factor);
-        stepState.product.engagement.dailyActiveUsersDAU = scale(base.product.engagement.dailyActiveUsersDAU, factor);
-        stepState.infrastructure.availability.overallSystemUptimePercent =
-          base.infrastructure.availability.overallSystemUptimePercent == null
-            ? null
-            : Math.min(100, base.infrastructure.availability.overallSystemUptimePercent - (i * 0.02));
-        stepState.engineering.delivery.deploymentFrequencyDaily =
-          base.engineering.delivery.deploymentFrequencyDaily == null
-            ? null
-            : Math.max(1, base.engineering.delivery.deploymentFrequencyDaily - (i * 0.1));
-        
-        // Setup past timestamps (one day interval per index)
-        const pastDate = new Date();
-        pastDate.setDate(pastDate.getDate() - i);
-        stepState.timestamp = pastDate.toISOString();
-        
-        historyPool.push(stepState);
-      }
+    // Use actual real data snapshots only.
+    for (let i = rawHistory.length - 1; i >= 0; i--) {
+      historyPool.push(rawHistory[i].state);
     }
 
     const metricsToAnalyze = [
@@ -107,9 +78,10 @@ export class TrendEngine {
       }
     ];
 
-    // NULLABLE: metrik tanpa satu pun titik terukur (atau < 2 titik)
-    // TIDAK menghasilkan TrendAnalysis — menampilkan tren dari nol data
-    // adalah karangan. Konsumen menerima array yang lebih pendek / kosong.
+    // NULLABLE: metrik tanpa minimal 3 titik terukur TIDAK
+    // menghasilkan TrendAnalysis — tren dari 1-2 titik (apalagi 0)
+    // adalah karangan. Konsumen menerima array yang lebih pendek /
+    // kosong dan menampilkan "Belum ada data".
     return metricsToAnalyze.map((m): TrendAnalysis | null => {
       // Hanya titik yang terukur yang masuk seri; null = belum ada data.
       const values = historyPool
@@ -119,7 +91,7 @@ export class TrendEngine {
         }))
         .filter((v): v is { timestamp: string; value: number } => v.value != null);
 
-      if (values.length < 2) return null;
+      if (values.length < 3) return null;
 
       const numValues = values.map(v => v.value);
       const len = numValues.length;

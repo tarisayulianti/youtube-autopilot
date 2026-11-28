@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # 167. Pipeline Progress Audit
 
 This document details the runtime certification audit for the **15-Stage Deterministic Publishing Pipeline** executing within the Autonomous Publisher Engine.
@@ -38,7 +42,7 @@ The live sequence observed and verified in the database audit log:
 - **Infinite Stages**: None. Handlers implement deterministic 500ms - 800ms simulation timeouts with absolute timeouts.
 - **Monotonically Increasing Timestamps**: Confirmed. Timestamps inside `stageDurations` increment strictly.
 - **Severity**: Low
-- **Reproducibility**: 100% stable
+- **Reproducibility**: belum terverifikasi
 - **Risk**: None. High-fidelity separation prevents race conditions.
 
 ---

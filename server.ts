@@ -155,6 +155,7 @@ import {
 } from "./server/validation";
 import { getEncryptionKey } from "./server/credentials";
 import { CompanyBrainKernel } from "./server/core/eaos/kernel";
+import { isAutonomousEnginesEnabled } from "./server/autonomous-engines";
 import monitoringRouter from "./server/core/eaos/monitoring-routes";
 import cognitionRouter from "./server/modules/cognition/cognition-routes";
 import marketplaceRouter from "./server/extensions/marketplace/marketplace-routes";
@@ -1010,9 +1011,22 @@ async function main() {
   // Run the background sync recovery watchdog to fail stale jobs from previous restarts
   initializeSyncWatchdog();
 
+  // AUTONOMOUS ENGINES (default OFF — server/autonomous-engines.ts):
+  // boot-time watchdogs/pipelines below only run when
+  // AUTONOMOUS_ENGINES_ENABLED=1. Otherwise they never start, so module
+  // DBs (causal/planner/portfolio/policy/...) stay empty at boot.
+  // Manual/on-demand route handlers that call these watchdogs are NOT
+  // gated — an explicit user call is not an automatic boot-time write.
+  const autonomousEnginesEnabled = isAutonomousEnginesEnabled();
+  if (!autonomousEnginesEnabled) {
+    console.log("[SERVER] Autonomous engines DISABLED (AUTONOMOUS_ENGINES_ENABLED is not set). Boot-time watchdogs, causal/planning pipelines and the EAOS kernel will not start.");
+  }
+
   // Run Strategic Policy watchdog immediately at boot
   // T9: catat tiap run ke registry runtime-health supaya /api/health/detail
   // bisa melaporkan apakah watchdog ini benar-benar jalan (bukan klaim).
+  // AUTONOMOUS ENGINES: only when explicitly enabled (default OFF).
+  if (autonomousEnginesEnabled) {
   try {
     runPolicyWatchdog();
     recordWatchdogRun("policy", true);
@@ -1029,9 +1043,12 @@ async function main() {
     recordWatchdogRun("policy", false, err instanceof Error ? err.message : String(err));
     console.warn("Could not initiate early Strategic Policy watchdog execution:", err);
   }
+  }
 
   // Run Strategic Portfolio watchdog immediately at boot (Module 26 Patch D)
   // T9: catat tiap run ke registry runtime-health (lihat watchdog policy).
+  // AUTONOMOUS ENGINES: only when explicitly enabled (default OFF).
+  if (autonomousEnginesEnabled) {
   try {
     runPortfolioWatchdog();
     recordWatchdogRun("portfolio", true);
@@ -1048,20 +1065,33 @@ async function main() {
     recordWatchdogRun("portfolio", false, err instanceof Error ? err.message : String(err));
     console.warn("Could not initiate early Strategic Portfolio watchdog execution:", err);
   }
+  }
 
   // Run causal pipeline calculation in the background at startup
+  // AUTONOMOUS ENGINES: only when explicitly enabled (default OFF).
+  if (autonomousEnginesEnabled) {
   executeSynchronizedCausalPipeline().then(() => {
     // Run strategic planning pipeline once causal states are primed
     return executeStrategicPlanningPipeline();
   }).catch(err => {
     console.warn("Initial causal or planning pipeline calculation failed to complete at startup:", err);
   });
+  }
 
   // Start background publishing worker automatically on startup
+  // AUTONOMOUS ENGINES: the EAOS kernel boot (all 23 runtimes, incl.
+  // publishing worker, scheduler engine, planner/goal-discovery/execution/
+  // optimization/graph/research/evolution/company-brain loops) only runs
+  // when explicitly enabled (default OFF). The Telemetry Durability
+  // Spooler is NOT an analysis engine, so it still initializes.
   try {
-    // Boot up EAOS v2 Core Kernel (registers, manages and starts all 23 adapted runtimes under RuntimeSupervisor)
-    await CompanyBrainKernel.getInstance().boot();
-    console.log("[SERVER] Enterprise Autonomous Operating System (EAOS) v2 Core Kernel and all 23 managed runtimes started successfully under supervisor orchestration.");
+    if (autonomousEnginesEnabled) {
+      // Boot up EAOS v2 Core Kernel (registers, manages and starts all 23 adapted runtimes under RuntimeSupervisor)
+      await CompanyBrainKernel.getInstance().boot();
+      console.log("[SERVER] Enterprise Autonomous Operating System (EAOS) v2 Core Kernel and all 23 managed runtimes started successfully under supervisor orchestration.");
+    } else {
+      console.log("[SERVER] EAOS v2 Core Kernel boot skipped (autonomous engines disabled).");
+    }
 
     // Phase 27.1: Initialize Telemetry Durability Spooler
     const { recoveredCount } = await TelemetrySpooler.getInstance().initialize();

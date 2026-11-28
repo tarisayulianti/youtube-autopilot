@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # YouTube Real Data Validation Plan
 
 This document details the validation procedures, test scenarios, and diagnostic steps for verifying real-data accuracy inside the YouTube Intelligence Platform.
@@ -13,7 +17,7 @@ This document details the validation procedures, test scenarios, and diagnostic 
     2.  Hit `POST /api/youtube/sync/:channelId`.
     3.  Assert the sync logs report successful execution.
     4.  Verify `EnterpriseState` incorporates mock channel views and MRR gains correctly.
-*   **Expected Result:** Ingestion succeeds smoothly with 100% stable mock fallback metrics.
+*   **Expected Result:** Ingestion succeeds smoothly with belum terverifikasi mock fallback metrics.
 
 ### Test Scenario 2: OAuth Initial Authentication & Authorization
 *   **Purpose:** Verify that requesting a connection generates correct YouTube read-only scopes.

@@ -1,3 +1,7 @@
+> **KOREKSI — 29 Nov 2026:** Klaim skor, persentase, status "CERTIFIED" / "100% ..." / "GO-LIVE", dan angka kinerja (uptime, latensi, MRR, skor) di dokumen ini dibuat SEBELUM audit independen 28 Nov 2026 dan TIDAK PERNAH diukur dengan metode yang bisa direproduksi. Audit 28 Nov 2026 menemukan 6 temuan kritis (K1–K6), 9 tinggi (T1–T9), dan 6 sedang (S1–S6). Jangan jadikan dokumen ini sebagai bukti kesiapan produksi, kualitas, atau kinerja. Klaim individual yang sudah dikoreksi ditandai "belum terverifikasi" / "belum terukur" / "contoh" di tempatnya.
+
+---
+
 # 11_RUNTIME_OPTIMIZATION_REPORT.md
 ## SPRINT A1 — Runtime Optimization & Duplicate Execution Audit Report
 
@@ -27,4 +31,4 @@ Sprint A1 performed a comprehensive runtime optimization audit across the React 
 
 1. **API Call De-duplication**: In-flight HTTP request caching was verified via `ConnectorCache`. Simultaneous component mounts share single-flight REST promises.
 2. **Timer Stabilization**: Background sync timers are managed centrally in `google-watchdog.ts` and `enterprise-state-watchdog.ts` with strict single-instance interval locks.
-3. **Functional Preservation**: 100% of functional capabilities, state persistence, and REST API triggers remain identical and fully operational.
+3. **Functional Preservation**: Fungsionalitas, state persistence, dan REST API triggers diklaim tetap identik (belum terverifikasi — klaim lama: 100%).
