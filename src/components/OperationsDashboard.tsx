@@ -373,7 +373,7 @@ export default function OperationsDashboard() {
                   <div className="text-[10px] text-slate-500 mt-1">Schedule: {m.schedule}</div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="text-emerald-400 font-bold text-sm">+{m.freedMb} MB</div>
+                  <div className="text-emerald-400 font-bold text-sm">{m.freedMb != null ? `+${m.freedMb} MB` : "—"}</div>
                   <div className="text-[10px] text-slate-500">{m.status}</div>
                 </div>
               </div>
@@ -422,7 +422,7 @@ export default function OperationsDashboard() {
               <HardDrive className="w-4 h-4 text-cyan-400" />
               Capacity Planning & Resource Growth Forecast (30/90/180/365 Days)
             </span>
-            <span className="text-xs text-emerald-400 font-mono font-bold">LOW EXHAUSTION RISK</span>
+            <span className="text-xs text-slate-400 font-mono font-bold">{capacity.some((c: any) => c.exhaustionRisk != null) ? "EXHAUSTION RISK TERUKUR" : "Belum terukur"}</span>
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -431,30 +431,30 @@ export default function OperationsDashboard() {
                 <div className="flex justify-between items-center">
                   <span className="font-bold text-white">{cap.metric} ({cap.unit})</span>
                   <span className="px-2 py-0.5 text-[10px] font-black rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                    RISK: {cap.exhaustionRisk}
+                    RISK: {cap.exhaustionRisk ?? "Belum terukur"}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-5 gap-2 text-center text-[11px]">
                   <div className="bg-slate-900 p-2 rounded border border-slate-800">
                     <div className="text-slate-400 text-[10px]">CURRENT</div>
-                    <div className="font-bold text-cyan-400">{cap.currentUsage}</div>
+                    <div className="font-bold text-cyan-400">{cap.currentUsage ?? "—"}</div>
                   </div>
                   <div className="bg-slate-900 p-2 rounded border border-slate-800">
                     <div className="text-slate-400 text-[10px]">30 DAYS</div>
-                    <div className="font-bold text-slate-200">{cap.forecast30d}</div>
+                    <div className="font-bold text-slate-200">{cap.forecast30d ?? "—"}</div>
                   </div>
                   <div className="bg-slate-900 p-2 rounded border border-slate-800">
                     <div className="text-slate-400 text-[10px]">90 DAYS</div>
-                    <div className="font-bold text-slate-200">{cap.forecast90d}</div>
+                    <div className="font-bold text-slate-200">{cap.forecast90d ?? "—"}</div>
                   </div>
                   <div className="bg-slate-900 p-2 rounded border border-slate-800">
                     <div className="text-slate-400 text-[10px]">180 DAYS</div>
-                    <div className="font-bold text-slate-200">{cap.forecast180d}</div>
+                    <div className="font-bold text-slate-200">{cap.forecast180d ?? "—"}</div>
                   </div>
                   <div className="bg-slate-900 p-2 rounded border border-slate-800">
                     <div className="text-slate-400 text-[10px]">365 DAYS</div>
-                    <div className="font-bold text-slate-200">{cap.forecast365d}</div>
+                    <div className="font-bold text-slate-200">{cap.forecast365d ?? "—"}</div>
                   </div>
                 </div>
               </div>

@@ -910,7 +910,7 @@ export default function IdentityFederationDashboard() {
               <span>Register Hardware Key</span>
             </h3>
             <p className="text-xs text-slate-400">
-              Enroll modern WebAuthn FIDO2 cryptographically secure security keys for high-integrity workspace protection.
+              Enroll a WebAuthn FIDO2 security key (simulasi — server ini belum memverifikasi attestation, jadi pendaftaran ditolak sampai verifikasi nyata tersedia; tidak ada kunci yang terdaftar di sini yang terverifikasi).
             </p>
 
             <div className="space-y-3 text-xs">
@@ -965,7 +965,8 @@ export default function IdentityFederationDashboard() {
                     <div className="space-y-1 text-xs">
                       <div className="font-bold text-slate-200 flex items-center gap-1.5">
                         <Fingerprint className="w-3.5 h-3.5 text-cyan-400" />
-                        <span>{typeof c.publicKey === "string" && (c.publicKey.startsWith("fido2-pub-key-") || c.publicKey === "mock-fido2-pubkey") ? "FIDO2 Security Token (simulasi)" : "FIDO2 Security Token"}</span>
+                        {/* SECURITY (W5, butir 9): every credential listed here was stored without real WebAuthn attestation verification, so none may be presented as a verified FIDO2 token. All are labelled (simulasi); previously only mock-pattern keys got the label and plausible-looking keys were shown as real tokens. */}
+                        <span>FIDO2 Security Token (simulasi — belum terverifikasi)</span>
                       </div>
                       <div className="text-slate-400 font-mono text-[10px]">Credential ID: {c.credentialId}</div>
                       <div className="text-slate-500 font-mono text-[10px] truncate max-w-[300px]">Public Key: {c.publicKey}</div>

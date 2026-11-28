@@ -34,15 +34,17 @@ import {
 } from "recharts";
 
 // Types matching backend history structures
+// Nullable: null = salah satu sisi belum terukur, delta tidak dapat dihitung.
+// direction null = belum terukur (bukan FLAT).
 interface MetricDelta {
   key: string;
   displayName: string;
-  beforeValue: number;
-  afterValue: number;
-  absoluteChange: number;
-  percentageChange: number;
-  direction: "UPWARD" | "DOWNWARD" | "FLAT";
-  velocityPerDay: number;
+  beforeValue: number | null;
+  afterValue: number | null;
+  absoluteChange: number | null;
+  percentageChange: number | null;
+  direction: "UPWARD" | "DOWNWARD" | "FLAT" | null;
+  velocityPerDay: number | null;
 }
 
 interface SchemaStructuralDelta {
@@ -72,7 +74,8 @@ interface ForecastResult {
   methodUsed: "MOVING_AVERAGE" | "LINEAR_REGRESSION" | "EXPONENTIAL_SMOOTHING";
   historicalPoints: { timestamp: string; value: number }[];
   forecastPoints: { timestamp: string; value: number }[];
-  confidenceScore: number;
+  // null = belum terukur (server: tidak cukup data historis).
+  confidenceScore: number | null;
   explanation: string;
   rSquared?: number;
   mape?: number;
@@ -470,14 +473,16 @@ export default function HistoricalIntelligenceDashboard() {
           {currentDeltaReport.kpiDeltas.map((kpi) => {
             const isUp = kpi.direction === "UPWARD";
             const isFlat = kpi.direction === "FLAT";
-            
-            // Determine styling colors
-            const changeColor = isFlat ? "text-slate-400" : isUp ? "text-green-400" : "text-red-400";
-            const badgeBg = isFlat ? "bg-slate-500/10 border-slate-500/10 text-slate-400" : isUp ? "bg-green-500/10 border-green-500/10 text-green-400" : "bg-red-500/10 border-red-500/10 text-red-400";
-            const Icon = isFlat ? Sparkles : isUp ? ArrowUpRight : ArrowDownRight;
+            const isUnmeasured = kpi.direction == null;
 
-            // Format numbers nicely
-            const formatVal = (val: number) => {
+            // Determine styling colors
+            const changeColor = isUnmeasured || isFlat ? "text-slate-400" : isUp ? "text-green-400" : "text-red-400";
+            const badgeBg = isUnmeasured || isFlat ? "bg-slate-500/10 border-slate-500/10 text-slate-400" : isUp ? "bg-green-500/10 border-green-500/10 text-green-400" : "bg-red-500/10 border-red-500/10 text-red-400";
+            const Icon = isUnmeasured || isFlat ? Sparkles : isUp ? ArrowUpRight : ArrowDownRight;
+
+            // Format numbers nicely; null = belum ada data ("—"), bukan 0.
+            const formatVal = (val: number | null) => {
+              if (val == null) return "—";
               if (kpi.key.includes("Revenue") || kpi.key.includes("MRR")) {
                 return `$${val.toLocaleString()}`;
               }
@@ -495,13 +500,13 @@ export default function HistoricalIntelligenceDashboard() {
                   <span className="text-lg font-bold text-white">{formatVal(kpi.afterValue)}</span>
                   <div className={`flex items-center gap-0.5 px-2 py-0.5 text-xs font-mono font-bold border rounded-lg ${badgeBg}`}>
                     <Icon className="w-3 h-3" />
-                    <span>{isFlat ? "0%" : `${isUp ? "+" : ""}${kpi.percentageChange}%`}</span>
+                    <span>{kpi.percentageChange == null || isUnmeasured ? "—" : isFlat ? "0%" : `${isUp ? "+" : ""}${kpi.percentageChange}%`}</span>
                   </div>
                 </div>
 
                 <div className="mt-3 pt-3 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-400 font-mono">
                   <span>Previous: {formatVal(kpi.beforeValue)}</span>
-                  {!isFlat && (
+                  {!isFlat && kpi.velocityPerDay != null && (
                     <span className="text-[10px] opacity-80">
                       V: {kpi.velocityPerDay > 0 ? "+" : ""}{kpi.velocityPerDay.toFixed(1)}/day
                     </span>
@@ -592,12 +597,12 @@ export default function HistoricalIntelligenceDashboard() {
           {forecastResult && (
             <div className="bg-white/5 border border-white/5 rounded-2xl p-4 flex flex-col items-center justify-center text-center lg:w-48 shrink-0">
               <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest">Confidence Score</span>
-              <span className="text-3xl font-extrabold text-cyan-400 mt-1 font-mono">{forecastResult.confidenceScore}%</span>
-              
+              <span className="text-3xl font-extrabold text-cyan-400 mt-1 font-mono">{forecastResult.confidenceScore ?? "—"}{forecastResult.confidenceScore != null ? "%" : ""}</span>
+
               <div className="mt-2 w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
-                <div 
-                  className="bg-cyan-400 h-full rounded-full" 
-                  style={{ width: `${forecastResult.confidenceScore}%` }}
+                <div
+                  className="bg-cyan-400 h-full rounded-full"
+                  style={{ width: `${forecastResult.confidenceScore ?? 0}%` }}
                 />
               </div>
 
@@ -767,27 +772,27 @@ export default function HistoricalIntelligenceDashboard() {
                                 <div className="grid grid-cols-2 gap-2 text-[11px]">
                                   <div className="flex justify-between py-1 border-b border-white/5">
                                     <span className="text-slate-400">Global Health Score:</span>
-                                    <span className="text-white font-bold">{snap.state?.globalHealthScore || 0}%</span>
+                                    <span className="text-white font-bold">{snap.state?.globalHealthScore ?? "—"}{snap.state?.globalHealthScore != null ? "%" : ""}</span>
                                   </div>
                                   <div className="flex justify-between py-1 border-b border-white/5">
                                     <span className="text-slate-400">MRR (USD):</span>
-                                    <span className="text-white font-bold">${(snap.state?.finance?.revenue?.monthlyRecurringRevenueMRR || 0).toLocaleString()}</span>
+                                    <span className="text-white font-bold">{snap.state?.finance?.revenue?.monthlyRecurringRevenueMRR != null ? `$${snap.state.finance.revenue.monthlyRecurringRevenueMRR.toLocaleString()}` : "—"}</span>
                                   </div>
                                   <div className="flex justify-between py-1 border-b border-white/5">
                                     <span className="text-slate-400">Gross Margin:</span>
-                                    <span className="text-white font-bold">{snap.state?.finance?.profitability?.grossMarginPercent || 0}%</span>
+                                    <span className="text-white font-bold">{snap.state?.finance?.profitability?.grossMarginPercent ?? "—"}{snap.state?.finance?.profitability?.grossMarginPercent != null ? "%" : ""}</span>
                                   </div>
                                   <div className="flex justify-between py-1 border-b border-white/5">
                                     <span className="text-slate-400">Runway (Months):</span>
-                                    <span className="text-white font-bold">{snap.state?.finance?.profitability?.runwayMonths || 0}m</span>
+                                    <span className="text-white font-bold">{snap.state?.finance?.profitability?.runwayMonths ?? "—"}{snap.state?.finance?.profitability?.runwayMonths != null ? "m" : ""}</span>
                                   </div>
                                   <div className="flex justify-between py-1 border-b border-white/5">
                                     <span className="text-slate-400">YouTube Subs:</span>
-                                    <span className="text-white font-bold">{(snap.state?.marketing?.channels?.youtubeSubscriberCount || 0).toLocaleString()}</span>
+                                    <span className="text-white font-bold">{snap.state?.marketing?.channels?.youtubeSubscriberCount != null ? snap.state.marketing.channels.youtubeSubscriberCount.toLocaleString() : "—"}</span>
                                   </div>
                                   <div className="flex justify-between py-1 border-b border-white/5">
                                     <span className="text-slate-400">Product DAU:</span>
-                                    <span className="text-white font-bold">{(snap.state?.product?.engagement?.dailyActiveUsersDAU || 0).toLocaleString()}</span>
+                                    <span className="text-white font-bold">{snap.state?.product?.engagement?.dailyActiveUsersDAU != null ? snap.state.product.engagement.dailyActiveUsersDAU.toLocaleString() : "—"}</span>
                                   </div>
                                 </div>
                               </div>

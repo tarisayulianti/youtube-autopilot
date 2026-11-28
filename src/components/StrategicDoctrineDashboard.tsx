@@ -28,7 +28,7 @@ interface StrategicDoctrine {
   category: string;
   description: string;
   confidence: number;
-  evidenceCount: number;
+  evidenceCount: number | null;
   causalSupport: number;
   realitySupport: number;
   survivalRate: number;
@@ -50,10 +50,11 @@ interface DoctrineConflict {
 
 interface DoctrineScore {
   id: string;
-  overallDoctrineHealth: number;
-  doctrineStability: number;
-  constitutionIntegrity: number;
-  conflictResolutionAccuracy: number;
+  // K4 follow-up — skor nullable dari backend: null = belum ada data.
+  overallDoctrineHealth: number | null;
+  doctrineStability: number | null;
+  constitutionIntegrity: number | null;
+  conflictResolutionAccuracy: number | null;
   timestamp: number;
 }
 
@@ -169,12 +170,11 @@ export default function StrategicDoctrineDashboard() {
     );
   }
 
-  const latestScore = scores[scores.length - 1] || {
-    overallDoctrineHealth: 94.0,
-    doctrineStability: 95.0,
-    constitutionIntegrity: 98.0,
-    conflictResolutionAccuracy: 100
-  };
+  // K4 follow-up — tanpa skor yang tercatat, tampilkan "Belum ada data"
+  // (dulu: fallback karangan 94.0/95.0/98.0/100).
+  const latestScore: DoctrineScore | null = scores.length > 0
+    ? scores[scores.length - 1]
+    : null;
 
   // Filter doctrines
   const filteredDoctrines = doctrines.filter(d => {
@@ -228,13 +228,13 @@ export default function StrategicDoctrineDashboard() {
             </span>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tracking-tight text-white">{latestScore.overallDoctrineHealth}%</span>
+            <span className="text-2xl font-bold tracking-tight text-white">{latestScore?.overallDoctrineHealth != null ? `${latestScore.overallDoctrineHealth}%` : "—"}</span>
             <span className="text-[10px] text-emerald-400 font-mono flex items-center">
-              <TrendingUp className="w-3 h-3" /> HIGH
+              <TrendingUp className="w-3 h-3" /> {latestScore?.overallDoctrineHealth != null ? "HIGH" : "Belum ada data"}
             </span>
           </div>
           <div className="mt-2 w-full bg-slate-800 h-1 rounded-full overflow-hidden">
-            <div className="bg-cyan-400 h-full rounded-full" style={{ width: `${latestScore.overallDoctrineHealth}%` }}></div>
+            <div className="bg-cyan-400 h-full rounded-full" style={{ width: `${latestScore?.overallDoctrineHealth ?? 0}%` }}></div>
           </div>
         </div>
 
@@ -247,11 +247,11 @@ export default function StrategicDoctrineDashboard() {
             </span>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tracking-tight text-white">{latestScore.doctrineStability}%</span>
-            <span className="text-[10px] text-emerald-400 font-mono">STABLE</span>
+            <span className="text-2xl font-bold tracking-tight text-white">{latestScore?.doctrineStability != null ? `${latestScore.doctrineStability}%` : "—"}</span>
+            <span className="text-[10px] text-emerald-400 font-mono">{latestScore?.doctrineStability != null ? "STABLE" : "Belum ada data"}</span>
           </div>
           <div className="mt-2 w-full bg-slate-800 h-1 rounded-full overflow-hidden">
-            <div className="bg-emerald-400 h-full rounded-full" style={{ width: `${latestScore.doctrineStability}%` }}></div>
+            <div className="bg-emerald-400 h-full rounded-full" style={{ width: `${latestScore?.doctrineStability ?? 0}%` }}></div>
           </div>
         </div>
 
@@ -264,11 +264,11 @@ export default function StrategicDoctrineDashboard() {
             </span>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tracking-tight text-white">{latestScore.constitutionIntegrity}%</span>
-            <span className="text-[10px] text-cyan-400 font-mono">PERMANENT</span>
+            <span className="text-2xl font-bold tracking-tight text-white">{latestScore?.constitutionIntegrity != null ? `${latestScore.constitutionIntegrity}%` : "—"}</span>
+            <span className="text-[10px] text-cyan-400 font-mono">{latestScore?.constitutionIntegrity != null ? "PERMANENT" : "Belum ada data"}</span>
           </div>
           <div className="mt-2 w-full bg-slate-800 h-1 rounded-full overflow-hidden">
-            <div className="bg-indigo-400 h-full rounded-full" style={{ width: `${latestScore.constitutionIntegrity}%` }}></div>
+            <div className="bg-indigo-400 h-full rounded-full" style={{ width: `${latestScore?.constitutionIntegrity ?? 0}%` }}></div>
           </div>
         </div>
 
@@ -281,11 +281,11 @@ export default function StrategicDoctrineDashboard() {
             </span>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tracking-tight text-white">{latestScore.conflictResolutionAccuracy}%</span>
-            <span className="text-[10px] text-emerald-400 font-mono">RESOLVED</span>
+            <span className="text-2xl font-bold tracking-tight text-white">{latestScore?.conflictResolutionAccuracy != null ? `${latestScore.conflictResolutionAccuracy}%` : "—"}</span>
+            <span className="text-[10px] text-emerald-400 font-mono">{latestScore?.conflictResolutionAccuracy != null ? "RESOLVED" : "Belum ada data"}</span>
           </div>
           <div className="mt-2 w-full bg-slate-800 h-1 rounded-full overflow-hidden">
-            <div className="bg-amber-400 h-full rounded-full" style={{ width: `${latestScore.conflictResolutionAccuracy}%` }}></div>
+            <div className="bg-amber-400 h-full rounded-full" style={{ width: `${latestScore?.conflictResolutionAccuracy ?? 0}%` }}></div>
           </div>
         </div>
 
@@ -455,7 +455,7 @@ export default function StrategicDoctrineDashboard() {
                       </div>
                       <div>
                         <span className="text-[10px] text-slate-500 block">Evidence Count</span>
-                        <span className="text-xs font-semibold font-mono text-slate-300">{doc.evidenceCount} samples</span>
+                        <span className="text-xs font-semibold font-mono text-slate-300">{doc.evidenceCount != null ? `${doc.evidenceCount} samples` : "—"}</span>
                       </div>
                       <div>
                         <span className="text-[10px] text-slate-500 block">Reality Support</span>

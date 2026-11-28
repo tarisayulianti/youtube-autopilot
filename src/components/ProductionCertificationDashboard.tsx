@@ -29,16 +29,16 @@ interface ValidationScore {
 }
 
 interface PerfMetrics {
-  startupTimeMs: number;
-  memoryUsageMb: number;
-  cpuUsagePct: number;
-  apiLatencyMs: number;
-  queueThroughputRps: number;
-  workflowThroughputRps: number;
-  researchThroughputRps: number;
-  executionThroughputRps: number;
-  companyBrainLatencyMs: number;
-  knowledgeSearchLatencyMs: number;
+  startupTimeMs: number | null;
+  memoryUsageMb: number | null;
+  cpuUsagePct: number | null;
+  apiLatencyMs: number | null;
+  queueThroughputRps: number | null;
+  workflowThroughputRps: number | null;
+  researchThroughputRps: number | null;
+  executionThroughputRps: number | null;
+  companyBrainLatencyMs: number | null;
+  knowledgeSearchLatencyMs: number | null;
 }
 
 interface SecurityStatus {
@@ -57,7 +57,7 @@ interface SecurityStatus {
 
 interface ReliabilityStatus {
   availabilityPct: number;
-  mttrMinutes: number;
+  mttrMinutes: number | null;
   mtbfHours: number;
   slaCompliant: boolean;
   sloCompliant: boolean;
@@ -359,12 +359,12 @@ export default function ProductionCertificationDashboard() {
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
                   {[
-                    { label: "Daemon Boot Time", value: `${report.metrics.startupTimeMs} ms`, desc: "Node compilation lag" },
-                    { label: "Heap Memory Base", value: `${report.metrics.memoryUsageMb} MB`, desc: "Express container usage" },
-                    { label: "Core CPU Idle", value: `${report.metrics.cpuUsagePct}%`, desc: "Interval background cost" },
-                    { label: "p95 API Latency", value: `${report.metrics.apiLatencyMs} ms`, desc: "REST Gateway round-trip" },
-                    { label: "Queue Load Limit", value: `${report.metrics.queueThroughputRps} RPS`, desc: "In-memory message capacity" },
-                    { label: "Brain Search Delay", value: `${report.metrics.knowledgeSearchLatencyMs} ms`, desc: "Graph lookup latency" }
+                    { label: "Daemon Boot Time", value: report.metrics.startupTimeMs != null ? `${report.metrics.startupTimeMs} ms` : "—", desc: "Node compilation lag" },
+                    { label: "Heap Memory Base", value: report.metrics.memoryUsageMb != null ? `${report.metrics.memoryUsageMb} MB` : "—", desc: "Express container usage" },
+                    { label: "Core CPU Idle", value: report.metrics.cpuUsagePct != null ? `${report.metrics.cpuUsagePct}%` : "—", desc: "Interval background cost" },
+                    { label: "p95 API Latency", value: report.metrics.apiLatencyMs != null ? `${report.metrics.apiLatencyMs} ms` : "—", desc: "REST Gateway round-trip" },
+                    { label: "Queue Load Limit", value: report.metrics.queueThroughputRps != null ? `${report.metrics.queueThroughputRps} RPS` : "—", desc: "In-memory message capacity" },
+                    { label: "Brain Search Delay", value: report.metrics.knowledgeSearchLatencyMs != null ? `${report.metrics.knowledgeSearchLatencyMs} ms` : "—", desc: "Graph lookup latency" }
                   ].map(m => (
                     <div key={m.label} className="bg-slate-950/40 border border-white/5 p-3 rounded-xl">
                       <span className="text-[10px] text-slate-400 font-mono uppercase block">{m.label}</span>

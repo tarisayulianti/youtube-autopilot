@@ -34,12 +34,15 @@ export default function RevenueCapitalRuntimeTraceDashboard() {
       if (res.ok) {
         const payload = await res.json();
         setReport(payload);
+        return payload;
       } else {
         setMessage('Failed fetching operational trace audit logs.');
+        return null;
       }
     } catch (err) {
       console.error(err);
       setMessage('Network failure connecting to core trace audit router.');
+      return null;
     } finally {
       setLoading(false);
     }
@@ -51,8 +54,14 @@ export default function RevenueCapitalRuntimeTraceDashboard() {
     try {
       // Small simulated round-trip recalculation trigger
       await new Promise(resolve => setTimeout(resolve, 800));
-      await fetchTraceReport();
-      setMessage('Forensic runtime audit finished. 100% trace paths verified.');
+      // HONESTY (Worker 4b): toast DULU selalu "100% trace paths
+      // verified" tanpa melihat hasil. Sekarang hanya menyatakan angka
+      // yang benar-benar terukur dari laporan; tanpa laporan → "—".
+      const payload = await fetchTraceReport();
+      const measuredScore = payload?.loopClosurePercentage ?? null;
+      setMessage(measuredScore != null
+        ? `Forensic runtime audit finished. Loop closure terukur: ${measuredScore}%.`
+        : 'Forensic runtime audit finished. Belum terukur — laporan trace belum dimuat.');
     } catch (err) {
       console.error(err);
       setMessage('Audit execution interrupted by communication boundaries.');
@@ -131,13 +140,19 @@ export default function RevenueCapitalRuntimeTraceDashboard() {
               {score != null ? `${score}%` : "—"}
             </div>
             <div className="flex items-center gap-2 mt-4">
+              {/* HONESTY (butir 10): DULU "STATUS: CLOSED LOOP ACTIVE" selalu
+                  tampil. Sekarang hanya bila laporan trace benar-benar
+                  dimuat (score != null) dan verdict-nya PASS — tanpa data,
+                  tampil "STATUS: —" (belum terukur). */}
               <span className="bg-rose-950 text-rose-400 border border-rose-900 px-2.5 py-1 text-xs font-mono rounded-md font-bold uppercase tracking-wider">
-                STATUS: CLOSED LOOP ACTIVE
+                {score != null ? (verdict === 'PASS' ? 'STATUS: CLOSED LOOP ACTIVE' : `STATUS: ${verdict}`) : 'STATUS: —'}
               </span>
             </div>
           </div>
           <p className="text-[11px] text-slate-400 leading-relaxed mt-4 border-t border-slate-800 pt-3">
-            Every step of the Revenue &rarr; Proposal &rarr; Council &rarr; Doctrine &rarr; Policy &rarr; Portfolio &rarr; Memory loop is actively running.
+            {score != null
+              ? "Every step of the Revenue → Proposal → Council → Doctrine → Policy → Portfolio → Memory loop is actively running."
+              : "Belum terukur — laporan trace belum dimuat, status loop belum bisa dinyatakan."}
           </p>
         </div>
 
@@ -147,6 +162,11 @@ export default function RevenueCapitalRuntimeTraceDashboard() {
             <Cpu className="h-4 w-4 text-rose-400" />
             Audited Path Verification Matrix
           </h3>
+          {/* HONESTY (Worker 4b): keempat badge DULU hardcode "PASS"
+              + label "100% matched" dst tanpa melihat data. Sekarang
+              PASS hanya bila laporan trace dimuat DAN ada bukti terukur
+              (entri pada ledger terkait); tanpa bukti → "—". Label
+              menampilkan jumlah entri yang benar-benar ada. */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div className="bg-slate-950/40 border border-slate-850 p-3.5 rounded-lg flex flex-col justify-between">
               <div>
@@ -154,8 +174,8 @@ export default function RevenueCapitalRuntimeTraceDashboard() {
                 <span className="text-xs font-bold text-slate-300 block">Mutation Audit</span>
               </div>
               <div className="mt-3 flex items-center justify-between">
-                <span className="text-[10px] text-slate-500 font-mono">100% matched</span>
-                <span className="px-1.5 py-0.5 bg-emerald-950 text-emerald-400 text-[10px] font-bold border border-emerald-900 rounded uppercase">PASS</span>
+                <span className="text-[10px] text-slate-500 font-mono">{report != null ? `${mutations.length} entries` : "—"}</span>
+                <span className={`px-1.5 py-0.5 text-[10px] font-bold border rounded uppercase ${report != null && mutations.length > 0 ? "bg-emerald-950 text-emerald-400 border-emerald-900" : "bg-slate-900 text-slate-500 border-slate-800"}`}>{report != null && mutations.length > 0 ? "PASS" : "—"}</span>
               </div>
             </div>
 
@@ -165,8 +185,8 @@ export default function RevenueCapitalRuntimeTraceDashboard() {
                 <span className="text-xs font-bold text-slate-300 block">Execution Consequence</span>
               </div>
               <div className="mt-3 flex items-center justify-between">
-                <span className="text-[10px] text-slate-500 font-mono">Intact mapping</span>
-                <span className="px-1.5 py-0.5 bg-emerald-950 text-emerald-400 text-[10px] font-bold border border-emerald-900 rounded uppercase">PASS</span>
+                <span className="text-[10px] text-slate-500 font-mono">{report != null ? `${consequences.length} entries` : "—"}</span>
+                <span className={`px-1.5 py-0.5 text-[10px] font-bold border rounded uppercase ${report != null && consequences.length > 0 ? "bg-emerald-950 text-emerald-400 border-emerald-900" : "bg-slate-900 text-slate-500 border-slate-800"}`}>{report != null && consequences.length > 0 ? "PASS" : "—"}</span>
               </div>
             </div>
 
@@ -176,8 +196,8 @@ export default function RevenueCapitalRuntimeTraceDashboard() {
                 <span className="text-xs font-bold text-slate-300 block">Reality Feedback</span>
               </div>
               <div className="mt-3 flex items-center justify-between">
-                <span className="text-[10px] text-slate-500 font-mono">Active evaluation</span>
-                <span className="px-1.5 py-0.5 bg-emerald-950 text-emerald-400 text-[10px] font-bold border border-emerald-900 rounded uppercase">PASS</span>
+                <span className="text-[10px] text-slate-500 font-mono">{report != null ? `${feedbacks.length} entries` : "—"}</span>
+                <span className={`px-1.5 py-0.5 text-[10px] font-bold border rounded uppercase ${report != null && feedbacks.length > 0 ? "bg-emerald-950 text-emerald-400 border-emerald-900" : "bg-slate-900 text-slate-500 border-slate-800"}`}>{report != null && feedbacks.length > 0 ? "PASS" : "—"}</span>
               </div>
             </div>
 
@@ -187,15 +207,19 @@ export default function RevenueCapitalRuntimeTraceDashboard() {
                 <span className="text-xs font-bold text-slate-300 block">Memory Receipt</span>
               </div>
               <div className="mt-3 flex items-center justify-between">
-                <span className="text-[10px] text-slate-500 font-mono">Lineage chains</span>
-                <span className="px-1.5 py-0.5 bg-emerald-950 text-emerald-400 text-[10px] font-bold border border-emerald-900 rounded uppercase">PASS</span>
+                <span className="text-[10px] text-slate-500 font-mono">{report != null ? `${receipts.length} entries` : "—"}</span>
+                <span className={`px-1.5 py-0.5 text-[10px] font-bold border rounded uppercase ${report != null && receipts.length > 0 ? "bg-emerald-950 text-emerald-400 border-emerald-900" : "bg-slate-900 text-slate-500 border-slate-800"}`}>{report != null && receipts.length > 0 ? "PASS" : "—"}</span>
               </div>
             </div>
           </div>
 
           <div className="mt-4 p-3 bg-slate-950/50 border border-slate-850 rounded-lg text-xs text-slate-400 divide-y divide-slate-800">
             <div className="pb-2">
-              Verdict: <b className="text-emerald-400">APPROVED</b>. All diagnostic bounds satisfy critical security, integrity, and operational execution targets without any bypassed authority lanes.
+              {score != null && verdict === 'PASS' ? (
+                <>Verdict: <b className="text-emerald-400">APPROVED</b>. All diagnostic bounds satisfy critical security, integrity, and operational execution targets without any bypassed authority lanes.</>
+              ) : (
+                <>Verdict: — Belum terukur — verdict APPROVED hanya bila laporan trace dimuat dan verdict-nya PASS.</>
+              )}
             </div>
             <div className="pt-2 text-[10px] text-slate-500 flex items-center gap-1">
               <Fingerprint className="h-3 w-3 text-rose-400" />
@@ -320,7 +344,10 @@ export default function RevenueCapitalRuntimeTraceDashboard() {
                 </div>
                 <div className="flex justify-between items-center text-xs font-mono">
                   <span className="text-slate-400">Feedback Loop Closure:</span>
-                  <span className="text-emerald-400 font-bold">100% COMPLETE</span>
+                  {/* HONESTY (butir 10): DULU hardcode "100% COMPLETE".
+                      Sekarang memakai loopClosurePercentage terukur dari
+                      laporan (null = belum ada data → "—"). */}
+                  <span className="text-emerald-400 font-bold">{score != null ? `${score}%${score === 100 ? ' COMPLETE' : ''}` : '—'}</span>
                 </div>
               </div>
 

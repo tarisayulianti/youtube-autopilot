@@ -39,12 +39,15 @@ export default function RevenueCapitalMasterGovernanceReconciliationDashboard() 
         const payload = await res.json();
         setReport(payload);
         setScanTimestamp(new Date().toLocaleTimeString());
+        return payload;
       } else {
         setMessage('Failed fetching master governance reconciliation metrics.');
+        return null;
       }
     } catch (err) {
       console.error(err);
       setMessage('Network error connecting to core master reconciliation provider.');
+      return null;
     } finally {
       setLoading(false);
     }
@@ -56,8 +59,13 @@ export default function RevenueCapitalMasterGovernanceReconciliationDashboard() 
     try {
       // Execute a real-time fresh forensic trace trigger sweep across 21 categories (A-U)
       await new Promise(resolve => setTimeout(resolve, 1200));
-      await fetchReconciliationReport();
-      setMessage('Ecosystem Master Reconciliation verified! Zero conflict paths, safe loop dampening factors, and verified Level 5 capability verified.');
+      // HONESTY (Worker 4b): toast DULU selalu "verified! Zero conflict
+      // paths..." tanpa melihat hasil. Sekarang hanya mengklaim bila
+      // verdict laporan benar-benar CERTIFIED COMPLETE.
+      const payload = await fetchReconciliationReport();
+      setMessage(payload?.verdict === 'MODULE 29 CERTIFIED COMPLETE'
+        ? 'Ecosystem Master Reconciliation verified! Zero conflict paths, safe loop dampening factors, and verified Level 5 capability verified.'
+        : 'Master reconciliation selesai. Verdict: ' + (payload?.verdict ?? '—') + ' — belum terverifikasi penuh.');
     } catch (err) {
       console.error(err);
       setMessage('Master simulation sweep was interrupted.');
@@ -78,6 +86,42 @@ export default function RevenueCapitalMasterGovernanceReconciliationDashboard() 
   const topology = report?.topology || { watchdogSystems: [], alertsAnalyses: [] };
   const stability = report?.stability || { measuredLoops: [], recursionRisks: [] };
   const certification = report?.certification || { categoryStatuses: [], downgradePathways: [] };
+
+  // HONESTY (butir 10): dua klaim di bawah ini DULU hardcode dan selalu
+  // tampil ("100% PASSING", "DAMPED & SECURE" + gain 0.28) tanpa sumber
+  // data. Sekarang keduanya diturunkan dari laporan audit yang benar-benar
+  // dimuat — tanpa laporan, tampil "—" (belum terukur).
+  // - Ecosystem check: lolos hanya bila audit konflik TIDAK mendeteksi
+  //   konflik apa pun (severity !== 'NOT_DETECTED'). "100%" dihapus:
+  //   audit tidak mengukur persentase cabang yang lolos.
+  const detectedConflicts = conflicts.filter((c: any) => c.severity !== 'NOT_DETECTED').length;
+  const ecosystemCheckLabel = report == null
+    ? "—"
+    : detectedConflicts === 0
+      ? "PASSING"
+      : `${detectedConflicts} KONFLIK TERDETEKSI`;
+  // - Feedback loop: "DAMPED & SECURE" hanya bila SEMUA loop terukur
+  //   berstatus STABLE (definisi audit: gain <= 1.0 = damped). Gain yang
+  //   ditampilkan adalah rata-rata gain TERUKUR dari laporan, bukan 0.28.
+  //   HONESTY (Worker 4b): measuredGain kini null bila belum terukur —
+  //   loop tanpa gain terukur TIDAK boleh menyumbang "DAMPED & SECURE"
+  //   (DULU: gain null ikut dihitung 0 sehingga rata-rata jadi 0.00 dan
+  //   label tetap tampil). Tanpa satu pun gain terukur → "—".
+  const measuredLoops = stability.measuredLoops || [];
+  const measuredGains = measuredLoops
+    .map((l: any) => l.measuredGain)
+    .filter((g: any): g is number => typeof g === 'number');
+  const allLoopsStable = measuredLoops.length > 0
+    && measuredGains.length === measuredLoops.length
+    && measuredLoops.every((l: any) => l.status === 'STABLE');
+  const avgLoopGain = measuredGains.length > 0
+    ? measuredGains.reduce((acc: number, g: number) => acc + g, 0) / measuredGains.length
+    : null;
+  const loopStateLabel = report == null || measuredLoops.length === 0
+    ? "—"
+    : allLoopsStable
+      ? "DAMPED & SECURE"
+      : "—";
 
   return (
     <div id="master-reconciliation-root" className="min-h-screen bg-slate-950 text-slate-100 p-8 font-sans">
@@ -142,7 +186,12 @@ export default function RevenueCapitalMasterGovernanceReconciliationDashboard() 
             </div>
           </div>
           <p className="text-[11px] text-slate-400 leading-normal mt-4 border-t border-slate-800 pt-3">
-            All 21 nested compliance categories evaluated with zero recursive hazards or deadlock patterns detected.
+            {/* HONESTY (Worker 4b): klaim "zero recursive hazards..."
+                DULU selalu tampil. Sekarang hanya bila laporan dimuat
+                dan verdict-nya CERTIFIED COMPLETE. */}
+            {report != null && verdict === 'MODULE 29 CERTIFIED COMPLETE'
+              ? "All 21 nested compliance categories evaluated with zero recursive hazards or deadlock patterns detected."
+              : "Belum terukur — laporan audit belum dimuat atau verdict belum CERTIFIED COMPLETE."}
           </p>
         </div>
 
@@ -156,27 +205,34 @@ export default function RevenueCapitalMasterGovernanceReconciliationDashboard() 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <div className="bg-slate-950/40 border border-slate-850 p-4 rounded-lg">
                 <span className="text-[10px] font-mono text-slate-400 block uppercase mb-1">Ecosystem Check status</span>
-                <span className="text-emerald-400 font-bold block">100% PASSING</span>
-                <p className="text-[10px] text-slate-400 mt-1 leading-normal">Zero contradictory authority guidelines across branches.</p>
+                <span className="text-emerald-400 font-bold block">{ecosystemCheckLabel}</span>
+                <p className="text-[10px] text-slate-400 mt-1 leading-normal">{report == null ? "Belum terukur — laporan audit belum dimuat." : detectedConflicts === 0 ? "Zero contradictory authority guidelines across branches." : "Ada konflik otoritas terdeteksi — lihat matriks konflik di bawah."}</p>
               </div>
 
               <div className="bg-slate-950/40 border border-slate-850 p-4 rounded-lg">
                 <span className="text-[10px] font-mono text-slate-400 block uppercase mb-1">Feedback Loop State</span>
-                <span className="text-emerald-400 font-bold block">DAMPED & SECURE</span>
-                <p className="text-[10px] text-slate-400 mt-1 leading-normal">Composite loop amplification is balanced back at 0.28.</p>
+                <span className="text-emerald-400 font-bold block">{loopStateLabel}</span>
+                <p className="text-[10px] text-slate-400 mt-1 leading-normal">{avgLoopGain != null ? `Composite loop amplification (rata-rata gain terukur): ${avgLoopGain.toFixed(2)}.` : "Belum terukur — tidak ada pengukuran loop dari data."}</p>
               </div>
 
               <div className="bg-slate-950/40 border border-slate-850 p-4 rounded-lg">
                 <span className="text-[10px] font-mono text-slate-400 block uppercase mb-1">Level 5 Autonomous Verdict</span>
                 <span className="text-amber-400 font-bold block uppercase">{level5Verdict}</span>
-                <p className="text-[10px] text-slate-400 mt-1 leading-normal">Completely matches Level 5 requirements for AI CEO self-regulation.</p>
+                <p className="text-[10px] text-slate-400 mt-1 leading-normal">{level5Verdict === 'LEVEL_5_COMPLIANT' ? "Completely matches Level 5 requirements for AI CEO self-regulation." : "Belum terukur — Level 5 hanya terpenuhi bila verdict laporan LEVEL_5_COMPLIANT."}</p>
               </div>
             </div>
           </div>
 
           <div className="p-3 bg-slate-950/50 border border-slate-850 rounded-lg text-xs text-slate-400 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 leading-relaxed font-mono">
             <div>
-              <b>Audit Verified:</b> System-wide integrity has been successfully established for Phase M preparation.
+              {/* HONESTY (Worker 4b): "Audit Verified: System-wide
+                  integrity..." DULU selalu tampil. Sekarang hanya bila
+                  laporan dimuat DAN verdict-nya CERTIFIED COMPLETE. */}
+              {report != null && verdict === 'MODULE 29 CERTIFIED COMPLETE' ? (
+                <><b>Audit Verified:</b> System-wide integrity has been successfully established for Phase M preparation.</>
+              ) : (
+                <>Audit Verified: — Belum terukur — integritas system-wide belum bisa dinyatakan tanpa laporan audit yang verdict-nya CERTIFIED COMPLETE.</>
+              )}
             </div>
             <div className="text-[10px] font-mono text-slate-500 shrink-0 flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5" /> Checked: {scanTimestamp || 'Synchronized'}
@@ -198,7 +254,9 @@ export default function RevenueCapitalMasterGovernanceReconciliationDashboard() 
                 <AlertOctagon className="h-4 w-4 text-amber-500" />
                 Governance Conflict Matrix
               </span>
-              <span className="text-emerald-400">0 Overlaps</span>
+              {/* HONESTY (Worker 4b): "0 Overlaps" DULU hardcode. Sekarang
+                  jumlah konflik terdeteksi dari data; tanpa laporan → "—". */}
+              <span className="text-emerald-400">{report == null ? "—" : `${detectedConflicts} Overlaps`}</span>
             </div>
 
             <div className="space-y-3">
@@ -303,21 +361,27 @@ export default function RevenueCapitalMasterGovernanceReconciliationDashboard() 
                   <div className="flex justify-between items-center mb-1.5">
                     <span className="text-xs font-bold text-slate-200">{loop.name}</span>
                     <span className="px-1.5 py-0.5 bg-emerald-950 border border-emerald-900 text-emerald-400 text-[10px] font-mono rounded">
-                      {loop.status}
+                      {loop.status ?? "Belum terukur"}
                     </span>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="flex-1 bg-slate-900 h-2 rounded-full overflow-hidden border border-slate-800">
                       <div
                         className="bg-amber-400 h-full rounded-full"
-                        style={{ width: `${loop.measuredGain * 100}%` }}
+                        style={{ width: `${typeof loop.measuredGain === 'number' ? loop.measuredGain * 100 : 0}%` }}
                       />
                     </div>
-                    <span className="text-xs font-mono text-amber-400 font-bold">Gain: {loop.measuredGain}</span>
+                    <span className="text-xs font-mono text-amber-400 font-bold">Gain: {typeof loop.measuredGain === 'number' ? loop.measuredGain : "—"}</span>
                   </div>
-                  <p className="text-[10px] text-slate-400 mt-2">
-                    Dampening factor active. System ensures dynamic state mutation outputs are locked below runaway thresholds.
-                  </p>
+                  {loop.dampeningActive ? (
+                    <p className="text-[10px] text-slate-400 mt-2">
+                      Dampening factor active. System ensures dynamic state mutation outputs are locked below runaway thresholds.
+                    </p>
+                  ) : (
+                    <p className="text-[10px] text-slate-400 mt-2">
+                      Dampening belum terukur — tidak ada bukti dampening aktif pada loop ini.
+                    </p>
+                  )}
                 </div>
               ))}
             </div>

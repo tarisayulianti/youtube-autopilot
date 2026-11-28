@@ -395,7 +395,7 @@ export default function SecurityOperationsDashboard() {
                     <span className="font-bold text-cyan-400">{bkp.backupId}</span>
                     <span className="text-emerald-400 text-[10px] font-bold">{bkp.status}</span>
                   </div>
-                  <div className="text-slate-400 text-[11px]">Size: {bkp.sizeMb}MB • Type: {bkp.backupType}</div>
+                  <div className="text-slate-400 text-[11px]">Size: {bkp.sizeMb != null ? `${bkp.sizeMb}MB` : "—"} • Type: {bkp.backupType}</div>
                   <div className="text-slate-500 text-[10px] truncate">Checksum: {bkp.checksumSha256}</div>
                 </div>
               ))}

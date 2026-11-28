@@ -23,11 +23,13 @@ export function StrategicPolicyDashboard() {
   const [conflicts, setConflicts] = useState<any[]>([]);
   const [violations, setViolations] = useState<any[]>([]);
   const [enforcements, setEnforcements] = useState<any[]>([]);
+  // K4 follow-up — state awal null = belum ada data (dulu: 94/96/100/95
+  // karangan yang tampil sebelum fetch selesai).
   const [scores, setScores] = useState<any>({
-    overallPolicyAlignment: 94,
-    policyDriftSafety: 96,
-    resolvedPolicyConflictsRate: 100,
-    overallPolicyHealth: 95
+    overallPolicyAlignment: null,
+    policyDriftSafety: null,
+    resolvedPolicyConflictsRate: null,
+    overallPolicyHealth: null
   });
   const [loading, setLoading] = useState(false);
   const [compileOutput, setCompileOutput] = useState<string[]>([]);
@@ -197,9 +199,9 @@ export function StrategicPolicyDashboard() {
           </div>
           <div>
             <div className="text-xs font-mono text-slate-400 uppercase tracking-widest">Policy Health</div>
-            <div className="text-2xl font-bold text-slate-800 mt-0.5">{scores.overallPolicyHealth}%</div>
+            <div className="text-2xl font-bold text-slate-800 mt-0.5">{scores.overallPolicyHealth != null ? `${scores.overallPolicyHealth}%` : "—"}</div>
             <div className="text-[10px] text-emerald-600 font-medium flex items-center gap-0.5 mt-0.5">
-              <CheckCircle className="h-3 w-3" /> Fully Compliant
+              <CheckCircle className="h-3 w-3" /> {scores.overallPolicyHealth != null ? "Fully Compliant" : "Belum ada data"}
             </div>
           </div>
         </div>
@@ -211,8 +213,8 @@ export function StrategicPolicyDashboard() {
           </div>
           <div>
             <div className="text-xs font-mono text-slate-400 uppercase tracking-widest font-sans">Alignment Score</div>
-            <div className="text-2xl font-bold text-slate-800 mt-0.5">{scores.overallPolicyAlignment}%</div>
-            <div className="text-[10px] text-slate-500 mt-0.5">Weighted average alignment</div>
+            <div className="text-2xl font-bold text-slate-800 mt-0.5">{scores.overallPolicyAlignment != null ? `${scores.overallPolicyAlignment}%` : "—"}</div>
+            <div className="text-[10px] text-slate-500 mt-0.5">{scores.overallPolicyAlignment != null ? "Weighted average alignment" : "Belum ada data"}</div>
           </div>
         </div>
 
@@ -223,9 +225,9 @@ export function StrategicPolicyDashboard() {
           </div>
           <div>
             <div className="text-xs font-mono text-slate-400 uppercase tracking-widest">Drift Safety</div>
-            <div className="text-2xl font-bold text-slate-800 mt-0.5">{scores.policyDriftSafety}%</div>
+            <div className="text-2xl font-bold text-slate-800 mt-0.5">{scores.policyDriftSafety != null ? `${scores.policyDriftSafety}%` : "—"}</div>
             <div className="text-[10px] text-emerald-600 font-medium flex items-center gap-0.5 mt-0.5">
-              Stable Drift Margin
+              {scores.policyDriftSafety != null ? "Stable Drift Margin" : "Belum ada data"}
             </div>
           </div>
         </div>

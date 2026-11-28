@@ -587,15 +587,15 @@ export default function OperationsCenterDashboard() {
                   <div className="grid grid-cols-3 gap-1.5 pt-3 border-t border-slate-900 text-center">
                     <div>
                       <p className="text-[8px] uppercase tracking-wider text-slate-500">Latency</p>
-                      <p className="text-xs font-semibold text-slate-300 mt-0.5">{s.latency}ms</p>
+                      <p className="text-xs font-semibold text-slate-300 mt-0.5">{s.latency ?? "—"}{s.latency != null ? "ms" : ""}</p>
                     </div>
                     <div>
                       <p className="text-[8px] uppercase tracking-wider text-slate-500">Error Rate</p>
-                      <p className="text-xs font-semibold text-slate-300 mt-0.5">{s.errorRate}%</p>
+                      <p className="text-xs font-semibold text-slate-300 mt-0.5">{s.errorRate ?? "—"}{s.errorRate != null ? "%" : ""}</p>
                     </div>
                     <div>
                       <p className="text-[8px] uppercase tracking-wider text-slate-500">Uptime</p>
-                      <p className="text-xs font-semibold text-slate-300 mt-0.5">{s.uptime}%</p>
+                      <p className="text-xs font-semibold text-slate-300 mt-0.5">{s.uptime ?? "—"}{s.uptime != null ? "%" : ""}</p>
                     </div>
                   </div>
                 </div>
@@ -684,22 +684,22 @@ export default function OperationsCenterDashboard() {
                       <td className="py-3">{node.region}</td>
                       <td className="py-3">
                         <div className="flex items-center gap-2">
-                          <span className="w-8 font-mono">{node.cpuUsage}%</span>
+                          <span className="w-8 font-mono">{node.cpuUsage ?? "—"}{node.cpuUsage != null ? "%" : ""}</span>
                           <div className="w-20 h-1.5 bg-slate-800 rounded-full overflow-hidden">
                             <div
                               className="h-full bg-violet-500"
-                              style={{ width: `${node.cpuUsage}%` }}
+                              style={{ width: `${node.cpuUsage ?? 0}%` }}
                             />
                           </div>
                         </div>
                       </td>
                       <td className="py-3">
                         <div className="flex items-center gap-2">
-                          <span className="w-8 font-mono">{node.memoryUsage}%</span>
+                          <span className="w-8 font-mono">{node.memoryUsage ?? "—"}{node.memoryUsage != null ? "%" : ""}</span>
                           <div className="w-20 h-1.5 bg-slate-800 rounded-full overflow-hidden">
                             <div
                               className="h-full bg-violet-400"
-                              style={{ width: `${node.memoryUsage}%` }}
+                              style={{ width: `${node.memoryUsage ?? 0}%` }}
                             />
                           </div>
                         </div>
@@ -742,11 +742,11 @@ export default function OperationsCenterDashboard() {
                   <div className="mt-4 pt-3 border-t border-slate-900 flex justify-between text-xs text-slate-300">
                     <div>
                       <p className="text-[9px] uppercase text-slate-500">Gateway Latency</p>
-                      <p className="font-semibold text-slate-200 mt-0.5">{r.latencyMs}ms</p>
+                      <p className="font-semibold text-slate-200 mt-0.5">{r.latencyMs ?? "—"}{r.latencyMs != null ? "ms" : ""}</p>
                     </div>
                     <div className="text-right">
                       <p className="text-[9px] uppercase text-slate-500">Uptime Metric</p>
-                      <p className="font-semibold text-slate-200 mt-0.5">{r.availability}%</p>
+                      <p className="font-semibold text-slate-200 mt-0.5">{r.availability ?? "—"}{r.availability != null ? "%" : ""}</p>
                     </div>
                   </div>
                 </div>
@@ -1240,18 +1240,18 @@ export default function OperationsCenterDashboard() {
                   <div className="flex justify-between items-start mb-2">
                     <h4 className="font-semibold text-slate-200">{c.resource}</h4>
                     <span className="font-mono text-slate-400">
-                      {c.currentUsage} / {c.capacityLimit} {c.unit}
+                      {c.currentUsage ?? "—"} / {c.capacityLimit} {c.unit}
                     </span>
                   </div>
                   <div className="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden mt-3">
                     <div
                       className="h-full bg-violet-500 rounded-full"
-                      style={{ width: `${Math.min(100, (c.currentUsage / c.capacityLimit) * 100)}%` }}
+                      style={{ width: `${c.currentUsage != null ? Math.min(100, (c.currentUsage / c.capacityLimit) * 100) : 0}%` }}
                     />
                   </div>
                   <div className="flex justify-between items-center mt-3 text-[10px] text-slate-500">
-                    <span>Usage: {Math.round((c.currentUsage / c.capacityLimit) * 100)}%</span>
-                    <span>Exhaustion: <b className="text-amber-400">{c.forecastedExhaustionDays} days remaining</b></span>
+                    <span>{c.currentUsage != null ? `Usage: ${Math.round((c.currentUsage / c.capacityLimit) * 100)}%` : "Usage: —"}</span>
+                    <span>Exhaustion: <b className="text-amber-400">{c.forecastedExhaustionDays != null ? `${c.forecastedExhaustionDays} days remaining` : "—"}</b></span>
                   </div>
                 </div>
               ))}
@@ -1302,19 +1302,19 @@ export default function OperationsCenterDashboard() {
               <div className="space-y-4 text-xs">
                 <div className="flex justify-between items-center border-b border-slate-800 pb-3">
                   <span className="text-slate-400">Combined Global Availability</span>
-                  <span className="font-mono text-emerald-400 font-semibold">{data?.sla?.availabilityPct}% (Target 99.9%)</span>
+                  <span className="font-mono text-emerald-400 font-semibold">{data?.sla?.availabilityPct != null ? `${data.sla.availabilityPct}%` : "—"} (Target 99.9%)</span>
                 </div>
                 <div className="flex justify-between items-center border-b border-slate-800 pb-3">
                   <span className="text-slate-400">Global Average Response Latency</span>
-                  <span className="font-mono text-slate-200">{data?.sla?.averageLatencyMs}ms (Target &lt; 200ms)</span>
+                  <span className="font-mono text-slate-200">{data?.sla?.averageLatencyMs != null ? `${data.sla.averageLatencyMs}ms` : "—"} (Target &lt; 200ms)</span>
                 </div>
                 <div className="flex justify-between items-center border-b border-slate-800 pb-3">
                   <span className="text-slate-400">Telemetry Outage Error Rate</span>
-                  <span className="font-mono text-slate-200">{data?.sla?.errorRatePct}% (Target &lt; 0.1%)</span>
+                  <span className="font-mono text-slate-200">{data?.sla?.errorRatePct ?? "—"}{data?.sla?.errorRatePct != null ? "%" : ""} (Target &lt; 0.1%)</span>
                 </div>
                 <div className="flex justify-between items-center border-b border-slate-800 pb-3">
                   <span className="text-slate-400">Mean Time To Resolution (MTTR)</span>
-                  <span className="font-mono text-slate-200">{data?.sla?.mttrMinutes} mins (Target &lt; 30m)</span>
+                  <span className="font-mono text-slate-200">{data?.sla?.mttrMinutes != null ? `${data.sla.mttrMinutes} mins` : "—"} (Target &lt; 30m)</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-slate-400">Continuous Compliance Status</span>
@@ -1406,7 +1406,7 @@ export default function OperationsCenterDashboard() {
                   <div className="grid grid-cols-3 gap-6 text-center text-xs">
                     <div>
                       <p className="text-slate-500 text-[10px] uppercase">Readiness Score</p>
-                      <p className="font-bold text-slate-100 mt-1">{certReport.scores.operationsReadiness}%</p>
+                      <p className="font-bold text-slate-100 mt-1">{certReport.scores.operationsReadiness ?? "—"}{certReport.scores.operationsReadiness != null ? "%" : ""}</p>
                     </div>
                     <div>
                       <p className="text-slate-500 text-[10px] uppercase">Fleet Health</p>
@@ -1426,9 +1426,9 @@ export default function OperationsCenterDashboard() {
                       <p className="text-[10px] text-slate-500 mt-0.5">Threshold 99.9% satisfied</p>
                     </div>
                     <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                      certReport.compliance.slaCompliance ? "bg-emerald-500/10 text-emerald-400" : "bg-red-500/10 text-red-400"
+                      certReport.compliance.slaCompliance === null ? "bg-slate-500/10 text-slate-400" : certReport.compliance.slaCompliance ? "bg-emerald-500/10 text-emerald-400" : "bg-red-500/10 text-red-400"
                     }`}>
-                      {certReport.compliance.slaCompliance ? "TRUE" : "FALSE"}
+                      {certReport.compliance.slaCompliance === null ? "Belum ada data" : certReport.compliance.slaCompliance ? "TRUE" : "FALSE"}
                     </span>
                   </div>
 
