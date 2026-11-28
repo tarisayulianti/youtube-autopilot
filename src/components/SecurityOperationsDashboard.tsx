@@ -116,7 +116,7 @@ export default function SecurityOperationsDashboard() {
                 Sprint C6.3 — Security, Governance & Compliance
               </span>
               <span className="px-2.5 py-0.5 text-xs font-mono font-bold rounded-full bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
-                SCORE: {compliance?.overallScore || 100}% ENTERPRISE GRADE
+                SCORE: {compliance?.overallScore != null ? `${compliance.overallScore}%` : "—"} ENTERPRISE GRADE
               </span>
             </div>
             <h1 className="text-2xl font-black text-white mt-2 flex items-center gap-2">
@@ -157,7 +157,7 @@ export default function SecurityOperationsDashboard() {
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="text-3xl font-extrabold text-white mt-2">
-            {compliance?.overallScore || 100}%
+            {compliance?.overallScore != null ? `${compliance.overallScore}%` : "—"}
           </div>
           <div className="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-800 font-mono">
             <span>Status: {compliance?.complianceLevel || 'ENTERPRISE_GRADE'}</span>
@@ -172,7 +172,7 @@ export default function SecurityOperationsDashboard() {
             <Radio className="w-4 h-4 text-cyan-400" />
           </div>
           <div className="text-3xl font-extrabold text-cyan-400 mt-2">
-            {readiness?.overallStatus || 'READY'} ({readiness?.readinessScorePercentage || 100}%)
+            {readiness?.overallStatus ?? "—"} ({readiness?.readinessScorePercentage != null ? `${readiness.readinessScorePercentage}%` : "—"})
           </div>
           <div className="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-800 font-mono">
             <span>Infrastructure Checks: 10/10</span>
@@ -187,7 +187,7 @@ export default function SecurityOperationsDashboard() {
             <Lock className="w-4 h-4 text-indigo-400" />
           </div>
           <div className="text-3xl font-extrabold text-white mt-2">
-            {vaultSummary?.configuredSecrets || 5}/{vaultSummary?.totalSecrets || 5}
+            {vaultSummary?.configuredSecrets ?? "—"}/{vaultSummary?.totalSecrets ?? "—"}
           </div>
           <div className="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-800 font-mono">
             <span>At-Rest AES-256</span>
@@ -223,7 +223,7 @@ export default function SecurityOperationsDashboard() {
                 Production Readiness Scanner
               </span>
               <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                {readiness?.readinessScorePercentage || 100}% READY
+                {readiness?.readinessScorePercentage != null ? `${readiness.readinessScorePercentage}%` : "—"} READY
               </span>
             </h3>
 

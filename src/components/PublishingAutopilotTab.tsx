@@ -748,13 +748,13 @@ export default function PublishingAutopilotTab({ videos, onAddVideo, mockModeAct
                         </span>
                         <h5 className="text-xs font-bold text-white truncate max-w-[240px]">{activeTask.payload.title}</h5>
                       </div>
-                      <span className="text-xs font-mono font-bold text-cyan-400 shrink-0">{activeTask.progress || 5}%</span>
+                      <span className="text-xs font-mono font-bold text-cyan-400 shrink-0">{activeTask.progress ?? 0}%</span>
                     </div>
 
                     <div className="h-1.5 bg-slate-900 rounded-full overflow-hidden">
                       <div 
                         className="bg-gradient-to-r from-cyan-400 to-blue-500 h-full rounded-full transition-all duration-300" 
-                        style={{ width: `${activeTask.progress || 5}%` }}
+                        style={{ width: `${activeTask.progress ?? 0}%` }}
                       ></div>
                     </div>
 
@@ -1562,14 +1562,14 @@ export default function PublishingAutopilotTab({ videos, onAddVideo, mockModeAct
                     </span>
                     <h5 className="text-xs font-bold text-white">{workerHealth.currentTask.payload.title}</h5>
                   </div>
-                  <span className="text-xs font-mono font-bold text-cyan-400">{workerHealth.currentTask.progress || 5}%</span>
+                  <span className="text-xs font-mono font-bold text-cyan-400">{workerHealth.currentTask.progress ?? 0}%</span>
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="h-1.5 bg-slate-900 rounded-full overflow-hidden">
                     <div 
                       className="bg-gradient-to-r from-cyan-400 to-blue-500 h-full rounded-full transition-all duration-300 animate-pulse" 
-                      style={{ width: `${workerHealth.currentTask.progress || 5}%` }}
+                      style={{ width: `${workerHealth.currentTask.progress ?? 0}%` }}
                     ></div>
                   </div>
                   <div className="flex justify-between items-center text-[9.5px] font-mono text-slate-400">

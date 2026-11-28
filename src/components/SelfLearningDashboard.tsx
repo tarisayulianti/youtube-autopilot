@@ -139,7 +139,7 @@ export default function SelfLearningDashboard() {
           </div>
           <div className="mt-3 flex items-baseline justify-between">
             <span className="text-3xl font-extrabold text-white font-mono">
-              {diagnostics?.predictionAccuracy || 91.5}%
+              {diagnostics?.predictionAccuracy != null ? `${diagnostics.predictionAccuracy}%` : "—"}
             </span>
             <span className="text-xs text-emerald-400 flex items-center font-medium">
               <ArrowUpRight className="w-3.5 h-3.5" /> +1.2%
@@ -148,7 +148,7 @@ export default function SelfLearningDashboard() {
           <div className="mt-2 w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
             <div 
               className="bg-emerald-500 h-full rounded-full transition-all duration-500"
-              style={{ width: `${diagnostics?.predictionAccuracy || 91.5}%` }}
+              style={{ width: `${diagnostics?.predictionAccuracy ?? 0}%` }}
             />
           </div>
         </div>
@@ -161,7 +161,7 @@ export default function SelfLearningDashboard() {
           </div>
           <div className="mt-3 flex items-baseline justify-between">
             <span className="text-3xl font-extrabold text-white font-mono">
-              {diagnostics?.confidenceAccuracy || 90.0}%
+              {diagnostics?.confidenceAccuracy != null ? `${diagnostics.confidenceAccuracy}%` : "—"}
             </span>
             <span className="text-xs text-indigo-400 font-mono">
               Drift: {diagnostics?.confidenceDrift >= 0 ? `+${diagnostics?.confidenceDrift}` : diagnostics?.confidenceDrift || "-0.8"}
@@ -170,7 +170,7 @@ export default function SelfLearningDashboard() {
           <div className="mt-2 w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
             <div 
               className="bg-indigo-500 h-full rounded-full transition-all duration-500"
-              style={{ width: `${diagnostics?.confidenceAccuracy || 90.0}%` }}
+              style={{ width: `${diagnostics?.confidenceAccuracy ?? 0}%` }}
             />
           </div>
         </div>
@@ -183,7 +183,7 @@ export default function SelfLearningDashboard() {
           </div>
           <div className="mt-3 flex items-baseline justify-between">
             <span className="text-3xl font-extrabold text-white font-mono">
-              {health?.knowledgeBaseSize || knowledge.length || 12}
+              {health?.knowledgeBaseSize ?? knowledge.length}
             </span>
             <span className="text-xs text-purple-400 font-medium">
               Verified Items
@@ -202,7 +202,7 @@ export default function SelfLearningDashboard() {
           </div>
           <div className="mt-3 flex items-baseline justify-between">
             <span className="text-3xl font-extrabold text-white font-mono">
-              {health?.optimizationCount || 8}
+              {health?.optimizationCount ?? "—"}
             </span>
             <span className="text-xs text-amber-400 font-medium">
               Weight Adjustments
@@ -266,28 +266,28 @@ export default function SelfLearningDashboard() {
             <div className="bg-slate-950 p-3.5 rounded-lg border border-slate-800">
               <div className="text-xs text-slate-400">CTR Accuracy</div>
               <div className="text-xl font-bold font-mono text-emerald-400 mt-1">
-                {diagnostics?.ctrAccuracy || 92.4}%
+                {diagnostics?.ctrAccuracy != null ? `${diagnostics.ctrAccuracy}%` : "—"}
               </div>
             </div>
 
             <div className="bg-slate-950 p-3.5 rounded-lg border border-slate-800">
               <div className="text-xs text-slate-400">Retention Accuracy</div>
               <div className="text-xl font-bold font-mono text-indigo-400 mt-1">
-                {diagnostics?.retentionAccuracy || 89.8}%
+                {diagnostics?.retentionAccuracy != null ? `${diagnostics.retentionAccuracy}%` : "—"}
               </div>
             </div>
 
             <div className="bg-slate-950 p-3.5 rounded-lg border border-slate-800">
               <div className="text-xs text-slate-400">Revenue Accuracy</div>
               <div className="text-xl font-bold font-mono text-purple-400 mt-1">
-                {diagnostics?.revenueAccuracy || 88.5}%
+                {diagnostics?.revenueAccuracy != null ? `${diagnostics.revenueAccuracy}%` : "—"}
               </div>
             </div>
 
             <div className="bg-slate-950 p-3.5 rounded-lg border border-slate-800">
               <div className="text-xs text-slate-400">RPM Accuracy</div>
               <div className="text-xl font-bold font-mono text-amber-400 mt-1">
-                {diagnostics?.rpmAccuracy || 94.2}%
+                {diagnostics?.rpmAccuracy != null ? `${diagnostics.rpmAccuracy}%` : "—"}
               </div>
             </div>
           </div>
@@ -295,7 +295,7 @@ export default function SelfLearningDashboard() {
           <div className="bg-slate-950 p-4 rounded-lg border border-slate-800 space-y-2">
             <div className="flex justify-between items-center text-xs">
               <span className="text-slate-300 font-medium">Model Stability Index</span>
-              <span className="text-emerald-400 font-mono font-bold">{diagnostics?.modelStability || 93.5}%</span>
+              <span className="text-emerald-400 font-mono font-bold">{diagnostics?.modelStability != null ? `${diagnostics.modelStability}%` : "—"}</span>
             </div>
             <div className="flex justify-between items-center text-xs">
               <span className="text-slate-300 font-medium">Prediction Drift</span>

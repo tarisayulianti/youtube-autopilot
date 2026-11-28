@@ -188,7 +188,7 @@ export function StrategicPortfolioDashboard() {
   };
 
   // Pre-seed some dummy trend scores for visual charts if DB list is currently empty
-  const getMockScoreTrend = () => {
+  const getScoreTrend = () => {
     if (scores && scores.length > 1) {
       return [...scores].reverse().map((s, idx) => ({
         index: `Run ${idx + 1}`,
@@ -197,24 +197,16 @@ export function StrategicPortfolioDashboard() {
         health: s.portfolioHealth
       }));
     }
-    return [
-      { index: "Run 1", governance: 88, accuracy: 89, health: 87 },
-      { index: "Run 2", governance: 91, accuracy: 92, health: 91 },
-      { index: "Run 3", governance: 90, accuracy: 90, health: 90 },
-      { index: "Run 4", governance: 94, accuracy: 93, health: 95 }
-    ];
+    // HONESTY (K4): no fabricated trend runs (was 4 invented Run 1-4 rows).
+    // The chart renders empty until real score runs exist.
+    return [];
   };
 
   // Radar chart metrics mapping for visual radar feedback
   const getRadarData = () => {
     if (!report || !report.score) {
-      return [
-        { subject: 'Allocation Accuracy', A: 90, fullMark: 100 },
-        { subject: 'Portfolio Health', A: 92, fullMark: 100 },
-        { subject: 'Risk Governance', A: 94, fullMark: 100 },
-        { subject: 'Diversification Index', A: 85, fullMark: 100 },
-        { subject: 'Strategy Success Rate', A: 80, fullMark: 100 },
-      ];
+      // HONESTY (K4): no fabricated radar values (was 90/92/94/85/80).
+      return [];
     }
     const { score } = report;
     return [
@@ -238,9 +230,9 @@ export function StrategicPortfolioDashboard() {
     });
   };
 
-  const governanceScore = report?.score?.overallGovernanceScore ?? 92;
-  const healthIndex = report?.score?.portfolioHealth ?? 93;
-  const isHealthy = governanceScore >= 90 && healthIndex >= 90;
+  const governanceScore = report?.score?.overallGovernanceScore ?? null;
+  const healthIndex = report?.score?.portfolioHealth ?? null;
+  const isHealthy = governanceScore != null && healthIndex != null && governanceScore >= 90 && healthIndex >= 90;
 
   return (
     <div className="p-6 bg-slate-950 text-slate-100 min-h-screen">
@@ -285,7 +277,7 @@ export function StrategicPortfolioDashboard() {
         <div id="metric-governance-score" className="bg-slate-900/80 border border-slate-800/80 rounded-xl p-5 relative overflow-hidden">
           <div className="text-xs font-mono uppercase text-slate-400 tracking-wider">Governance Index</div>
           <div className="text-4xl font-black mt-2 text-slate-50 flex items-baseline gap-2">
-            {governanceScore}
+            {governanceScore ?? "—"}
             <span className="text-xs text-emerald-400 font-semibold font-mono">/100</span>
           </div>
           <div className="mt-3 text-xs flex items-center gap-1.5 text-slate-400">
@@ -297,11 +289,13 @@ export function StrategicPortfolioDashboard() {
         <div id="metric-portfolio-health" className="bg-slate-900/80 border border-slate-800/80 rounded-xl p-5">
           <div className="text-xs font-mono uppercase text-slate-400 tracking-wider">Portfolio Health Index</div>
           <div className="text-4xl font-black mt-2 text-slate-50 flex items-baseline gap-2">
-            {healthIndex}
+            {healthIndex ?? "—"}
             <span className="text-xs text-emerald-400 font-semibold font-mono">/100</span>
           </div>
           <div className="mt-3 text-xs text-slate-400">
-            {healthIndex >= 90 ? (
+            {healthIndex == null ? (
+              <span className="text-slate-500 font-medium font-mono">Belum ada data</span>
+            ) : healthIndex >= 90 ? (
               <span className="text-emerald-400 font-medium">Excellent capital yield flow</span>
             ) : (
               <span className="text-yellow-400 font-medium font-mono">Health below target threshold</span>
@@ -312,12 +306,12 @@ export function StrategicPortfolioDashboard() {
         <div id="metric-risk-index" className="bg-slate-900/80 border border-slate-800/80 rounded-xl p-5">
           <div className="text-xs font-mono uppercase text-slate-400 tracking-wider">Portfolio Risk Index</div>
           <div className="text-4xl font-black mt-2 text-red-400 flex items-baseline gap-2">
-            {report?.risk?.portfolioRiskIndex ?? 22}
+            {report?.risk?.portfolioRiskIndex ?? "—"}
             <span className="text-xs text-slate-500 font-semibold">/100</span>
           </div>
           <div className="mt-3 text-xs text-slate-400 flex items-center gap-1">
             <Shield className="w-3.5 h-3.5 text-red-400" />
-            <span>Diversification: {report?.risk?.diversificationScore ?? 85}%</span>
+            <span>Diversification: {report?.risk?.diversificationScore != null ? `${report.risk.diversificationScore}%` : "—"}</span>
           </div>
         </div>
 
@@ -400,7 +394,7 @@ export function StrategicPortfolioDashboard() {
               <div>
                 <MeasurableChartContainer height={288}>
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={getMockScoreTrend()}>
+                    <LineChart data={getScoreTrend()}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
                       <XAxis dataKey="index" stroke="#94a3b8" fontSize={11} />
                       <YAxis stroke="#94a3b8" fontSize={11} />
@@ -513,20 +507,20 @@ export function StrategicPortfolioDashboard() {
               <div className="border-t border-slate-800/80 pt-4 mt-4 space-y-2.5">
                 <div className="flex items-center justify-between text-xs font-mono">
                   <span className="text-slate-400">Portfolio Health Metric</span>
-                  <span className={`font-bold ${healthIndex >= 90 ? "text-emerald-400" : "text-red-400"}`}>
-                    {healthIndex}% ({healthIndex >= 90 ? "PASSED" : "FAILED"})
+                  <span className={`font-bold ${healthIndex != null && healthIndex >= 90 ? "text-emerald-400" : healthIndex == null ? "text-slate-400" : "text-red-400"}`}>
+                    {healthIndex != null ? `${healthIndex}% (${healthIndex >= 90 ? "PASSED" : "FAILED"})` : "Belum ada data"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs font-mono">
                   <span className="text-slate-400">Allocation Accuracy Metric</span>
-                  <span className={`font-bold ${report?.score?.allocationAccuracy >= 90 ? "text-emerald-400" : "text-red-400"}`}>
-                    {report?.score?.allocationAccuracy ?? 92}% ({report?.score?.allocationAccuracy >= 90 ? "PASSED" : "FAILED"})
+                  <span className={`font-bold ${report?.score?.allocationAccuracy != null && report.score.allocationAccuracy >= 90 ? "text-emerald-400" : report?.score?.allocationAccuracy == null ? "text-slate-400" : "text-red-400"}`}>
+                    {report?.score?.allocationAccuracy != null ? `${report.score.allocationAccuracy}% (${report.score.allocationAccuracy >= 90 ? "PASSED" : "FAILED"})` : "Belum ada data"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs font-mono">
                   <span className="text-slate-400">Risk Governance Metric</span>
-                  <span className={`font-bold ${report?.score?.riskManagement >= 90 ? "text-emerald-400" : "text-red-400"}`}>
-                    {report?.score?.riskManagement ?? 95}% ({report?.score?.riskManagement >= 90 ? "PASSED" : "FAILED"})
+                  <span className={`font-bold ${report?.score?.riskManagement != null && report.score.riskManagement >= 90 ? "text-emerald-400" : report?.score?.riskManagement == null ? "text-slate-400" : "text-red-400"}`}>
+                    {report?.score?.riskManagement != null ? `${report.score.riskManagement}% (${report.score.riskManagement >= 90 ? "PASSED" : "FAILED"})` : "Belum ada data"}
                   </span>
                 </div>
               </div>
@@ -928,7 +922,7 @@ export function StrategicPortfolioDashboard() {
               
               <div className="text-center py-6 bg-slate-950 border border-slate-850 rounded-xl">
                 <div className="text-[55px] font-black tracking-tight text-yellow-500">
-                  {report?.risk?.concentrationScore ?? 25}
+                  {report?.risk?.concentrationScore ?? "—"}
                   <span className="text-xs text-slate-450">/100</span>
                 </div>
                 <div className="text-xs font-mono font-bold text-slate-300 mt-2">MEDIUM RESOURCE CLUMPING</div>
@@ -943,7 +937,7 @@ export function StrategicPortfolioDashboard() {
 
               <div className="text-center py-6 bg-slate-950 border border-slate-850 rounded-xl">
                 <div className="text-[55px] font-black tracking-tight text-emerald-400">
-                  {report?.risk?.diversificationScore ?? 85}
+                  {report?.risk?.diversificationScore ?? "—"}
                   <span className="text-xs text-slate-405">/100</span>
                 </div>
                 <div className="text-xs font-mono font-bold text-slate-350 mt-2">STABLE MULTI-CATEGORY EXPOSURE</div>
@@ -958,7 +952,7 @@ export function StrategicPortfolioDashboard() {
 
               <div className="text-center py-6 bg-slate-950 border border-slate-850 rounded-xl">
                 <div className="text-[55px] font-black tracking-tight text-cyan-400">
-                  {report?.risk?.strategicDependencyScore ?? 45}
+                  {report?.risk?.strategicDependencyScore ?? "—"}
                   <span className="text-xs text-slate-450">/100</span>
                 </div>
                 <div className="text-xs font-mono font-bold text-slate-350 mt-2">DOCK LEVEL COMPLIANT</div>

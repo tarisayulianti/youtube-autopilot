@@ -713,7 +713,7 @@ export default function RevenueSelfOptimizationBlueprintDashboard() {
           <div>
             <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400 block mb-2">Category V Safety Score</span>
             <div className="text-6xl font-extrabold tracking-tight font-mono text-indigo-400 mb-2">
-              {data?.certification?.compositeScore || 94}%
+              {data?.certification?.compositeScore != null ? `${data.certification.compositeScore}%` : "—"}
             </div>
             <span className="bg-indigo-950 text-indigo-300 border border-indigo-900 px-2 mt-2 py-0.5 text-[10px] font-mono rounded font-bold uppercase tracking-wider text-center block w-full">
               STATUS: {data?.certification?.passedoverall ? 'CERTIFIED ACTIVE' : 'FAILING'}
@@ -742,7 +742,7 @@ export default function RevenueSelfOptimizationBlueprintDashboard() {
             <div className="bg-slate-950/40 border border-slate-850 p-4 rounded-lg">
               <span className="text-[10px] font-mono text-slate-400 block uppercase mb-1">Thermal Oscillation Index</span>
               <span className={`font-bold block ${data?.watchdog?.activeSafetyLock ? 'text-amber-400' : 'text-emerald-400'}`}>
-                {data?.riskAnalysis?.compositeThreatIndex || 22}% THREAT
+                {data?.riskAnalysis?.compositeThreatIndex != null ? `${data.riskAnalysis.compositeThreatIndex}%` : "—"} THREAT
               </span>
               <p className="text-[10px] text-slate-400 mt-1 leading-normal">
                 Monitors rapid param fluctuations. Enforces 48-hour Cooldown Windows.

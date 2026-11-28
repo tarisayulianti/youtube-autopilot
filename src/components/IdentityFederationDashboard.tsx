@@ -340,7 +340,7 @@ export default function IdentityFederationDashboard() {
       });
       const regJson = await regRes.json();
       if (regJson.success) {
-        setActionMessage(`FIDO2 Security Key "${newKeyName}" successfully enrolled.`);
+        setActionMessage(`FIDO2 Security Key "${newKeyName}" enrolled (simulasi — kredensial dibuat lokal, bukan kunci WebAuthn asli).`);
         setNewKeyName("");
         fetchFidoCredentials();
         fetchOverview();
@@ -429,7 +429,7 @@ export default function IdentityFederationDashboard() {
           <div className="flex items-center space-x-3">
             <div className="flex items-center space-x-2 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700/50 text-xs text-slate-300">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Active Sessions: {sessions?.filter((s: any) => s.active).length || 1}</span>
+              <span>Active Sessions: {sessions?.filter((s: any) => s.active).length ?? "—"}</span>
             </div>
 
             <button
@@ -944,7 +944,7 @@ export default function IdentityFederationDashboard() {
                 className="w-full py-2.5 mt-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-semibold rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5"
               >
                 <Plus className="w-4 h-4" />
-                <span>Enroll Security Key</span>
+                <span>Enroll Security Key (Simulasi)</span>
               </button>
             </div>
           </div>
@@ -965,7 +965,7 @@ export default function IdentityFederationDashboard() {
                     <div className="space-y-1 text-xs">
                       <div className="font-bold text-slate-200 flex items-center gap-1.5">
                         <Fingerprint className="w-3.5 h-3.5 text-cyan-400" />
-                        <span>FIDO2 Security Token</span>
+                        <span>{typeof c.publicKey === "string" && (c.publicKey.startsWith("fido2-pub-key-") || c.publicKey === "mock-fido2-pubkey") ? "FIDO2 Security Token (simulasi)" : "FIDO2 Security Token"}</span>
                       </div>
                       <div className="text-slate-400 font-mono text-[10px]">Credential ID: {c.credentialId}</div>
                       <div className="text-slate-500 font-mono text-[10px] truncate max-w-[300px]">Public Key: {c.publicKey}</div>

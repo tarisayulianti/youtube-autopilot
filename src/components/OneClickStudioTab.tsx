@@ -210,7 +210,7 @@ export default function OneClickStudioTab({
                 scriptOutline: rawSections,
                 thumbnailPrompt: thumbRes.thumbnailPrompt || "High contrast cinematic modern studio view, 3D render style.",
                 audioVoice: mockModeActive ? "Mock Local Synth Voice (Tanpa Biaya)" : "Gemini 3.8 Flash Lite TTS / ElevenLabs Ready",
-                estimatedCTR: `${ideaRes.predictedCtr || 8.9}% (Estimasi AI)`,
+                estimatedCTR: ideaRes.predictedCtr != null ? `${ideaRes.predictedCtr}% (Estimasi AI)` : "—",
                 scheduleTime: frequency === "2_per_day" ? "Hari Ini 18:30 & Besok 09:00 WIB" : "Besok, Pukul 18:30 WIB (Prime Time)"
               });
               setIsGenerating(false);

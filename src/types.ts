@@ -72,10 +72,12 @@ export interface AiRecommendation {
   title: string;
   reason: string;
   targetDuration: string;
-  predictedCtr: number;
-  predictedViews: number;
-  predictedEngagement: number;
-  score: number;
+  // K4/T4 — null = belum ada data (tidak ada model penilaian skor dan
+  // tidak ada riwayat cukup untuk estimasi). JANGAN isi angka karangan.
+  predictedCtr: number | null;
+  predictedViews: number | null;
+  predictedEngagement: number | null;
+  score: number | null;
   category: string;
   scriptGenerated?: boolean;
 }

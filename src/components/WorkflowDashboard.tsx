@@ -169,7 +169,7 @@ export default function WorkflowDashboard() {
                 Sprint C7.4 — Enterprise Workflow Automation Platform
               </span>
               <span className="px-2.5 py-0.5 text-xs font-mono font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                HEALTH: {monitorData?.health?.overallScore ?? 100}% {monitorData?.health?.status ?? "HEALTHY"}
+                HEALTH: {monitorData?.health?.overallScore != null ? `${monitorData.health.overallScore}%` : "—"} {monitorData?.health?.status ?? "—"}
               </span>
             </div>
             <h1 className="text-2xl font-black text-white mt-2 flex items-center gap-2">

@@ -70,9 +70,9 @@ export default function RevenueCapitalMasterGovernanceReconciliationDashboard() 
     fetchReconciliationReport();
   }, []);
 
-  const overallScore = report?.overallScore || 94;
-  const verdict = report?.verdict || 'MODULE 29 CERTIFIED COMPLETE';
-  const level5Verdict = report?.level5Verdict || 'LEVEL_5_COMPLIANT';
+  const overallScore = report?.overallScore ?? null;
+  const verdict = report?.verdict ?? "—";
+  const level5Verdict = report?.level5Verdict ?? "—";
   const conflicts = report?.conflicts || [];
   const hierarchy = report?.hierarchy || { authorityOrder: [], overridePrecedences: [], lockoutPolicies: [] };
   const topology = report?.topology || { watchdogSystems: [], alertsAnalyses: [] };
@@ -133,7 +133,7 @@ export default function RevenueCapitalMasterGovernanceReconciliationDashboard() 
           <div>
             <span className="text-xs font-mono uppercase tracking-widest text-slate-400 block mb-2">Master Audit Reconciliation Score</span>
             <div className="text-6xl font-extrabold tracking-tight font-mono text-amber-400 mb-2">
-              {overallScore}%
+              {overallScore != null ? `${overallScore}%` : "—"}
             </div>
             <div className="flex flex-col gap-2 mt-4">
               <span className="bg-amber-950 text-amber-400 border border-amber-950 px-2.5 py-1 text-xs font-mono rounded-md font-bold uppercase tracking-wider text-center">

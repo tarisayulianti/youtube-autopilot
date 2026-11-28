@@ -234,7 +234,7 @@ export default function RevenueDecisionIntegrationDashboard() {
           <div className="h-2 bg-white/5 rounded-full overflow-hidden">
             <div 
               className={`h-full ${portfolio.portfolioAdoptionScore > 0 ? 'bg-emerald-500' : 'bg-rose-500'}`} 
-              style={{ width: `${portfolio.portfolioAdoptionScore || 15}%` }} 
+              style={{ width: `${portfolio.portfolioAdoptionScore ?? 0}%` }} 
             />
           </div>
         </div>
@@ -351,7 +351,7 @@ export default function RevenueDecisionIntegrationDashboard() {
                       </strong>
                     </div>
                     <div className="h-1 bg-white/5 rounded-full overflow-hidden">
-                      <div className={`h-full ${scores.portfolioInfluence > 0 ? 'bg-emerald-500' : 'bg-rose-500'}`} style={{ width: `${scores.portfolioInfluence || 15}%` }} />
+                      <div className={`h-full ${scores.portfolioInfluence > 0 ? 'bg-emerald-500' : 'bg-rose-500'}`} style={{ width: `${scores.portfolioInfluence ?? 0}%` }} />
                     </div>
                   </div>
                 </div>

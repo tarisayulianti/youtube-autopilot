@@ -29,25 +29,26 @@ interface SimulatedScenario {
 }
 
 interface SimulationPrediction {
-  ctr: number;
-  retention: number;
-  watchTime: number;
-  subscriberGain: number;
-  engagementRate: number;
+  // null = tidak ada data riwayat untuk mensimulasikan metrik ini.
+  ctr: number | null;
+  retention: number | null;
+  watchTime: number | null;
+  subscriberGain: number | null;
+  engagementRate: number | null;
   acceptanceProbability: number;
-  overallScore: number;
+  overallScore: number | null;
 }
 
 interface RiskMatrixItem {
   riskFactor: string;
   severity: 'LOW' | 'MEDIUM' | 'HIGH';
   likelihood: string;
-  impactScore: number;
+  impactScore: number | null;
 }
 
 interface SimulationScoreReport {
-  accuracyEstimate: number;
-  opportunityGapEstimate: number;
+  accuracyEstimate: number | null;
+  opportunityGapEstimate: number | null;
   learningImpactEstimate: string;
   riskMatrix: RiskMatrixItem[];
 }
@@ -59,7 +60,7 @@ interface TwinCounterfactualSimulation {
   alternativeScenarios: SimulatedScenario[];
   predictions: { [scenarioId: string]: SimulationPrediction };
   bestScenarioId: string;
-  opportunityGapPercent: number;
+  opportunityGapPercent: number | null;
   runAt: string;
 }
 
@@ -68,7 +69,7 @@ interface TwinStrategyTest {
   name: string;
   scenarioCount: number;
   bestSelection: string;
-  averageCtrBonus: number;
+  averageCtrBonus: number | null;
   testedAt: string;
   riskTierImpact: string;
 }
@@ -92,7 +93,7 @@ export default function TwinSimulationDashboard() {
     alternativeScenarios: SimulatedScenario[];
     predictions: { [scenarioId: string]: SimulationPrediction };
     bestScenarioId: string;
-    opportunityGapPercent: number;
+    opportunityGapPercent: number | null;
     scoreReport: SimulationScoreReport;
     runAt: string;
   } | null>(null);
@@ -139,7 +140,9 @@ export default function TwinSimulationDashboard() {
       });
 
       if (!res.ok) {
-        throw new Error('Simulation calculation aborted by routing supervisor.');
+        // 503 INSUFFICIENT_DATA: tampilkan pesan jujur dari server ("Belum ada data ...").
+        const errBody = await res.json().catch(() => null);
+        throw new Error(errBody?.message || 'Simulation calculation aborted by routing supervisor.');
       }
 
       const data = await res.json();
@@ -337,11 +340,11 @@ export default function TwinSimulationDashboard() {
                     
                     <div className="grid grid-cols-2 gap-2 text-center pt-2">
                       <div className="bg-slate-900 border border-white/5 py-1.5 rounded">
-                        <div className="text-base font-mono font-bold text-slate-300">{simulationResult.originalPrediction.ctr}%</div>
+                        <div className="text-base font-mono font-bold text-slate-300">{simulationResult.originalPrediction.ctr != null ? `${simulationResult.originalPrediction.ctr}%` : "—"}</div>
                         <div className="text-[8px] font-mono text-slate-500 uppercase">CTR</div>
                       </div>
                       <div className="bg-slate-900 border border-white/5 py-1.5 rounded">
-                        <div className="text-base font-mono font-bold text-slate-300">{simulationResult.originalPrediction.retention}%</div>
+                        <div className="text-base font-mono font-bold text-slate-300">{simulationResult.originalPrediction.retention != null ? `${simulationResult.originalPrediction.retention}%` : "—"}</div>
                         <div className="text-[8px] font-mono text-slate-500 uppercase">Retention</div>
                       </div>
                     </div>
@@ -357,11 +360,11 @@ export default function TwinSimulationDashboard() {
                     
                     <div className="grid grid-cols-2 gap-2 text-center pt-2">
                       <div className="bg-emerald-500/10 border border-emerald-500/20 py-1.5 rounded">
-                        <div className="text-base font-mono font-bold text-emerald-400">{bestPrediction?.ctr}%</div>
+                        <div className="text-base font-mono font-bold text-emerald-400">{bestPrediction?.ctr != null ? `${bestPrediction.ctr}%` : "—"}</div>
                         <div className="text-[8px] font-mono text-emerald-400 uppercase">Optimal CTR</div>
                       </div>
                       <div className="bg-emerald-500/10 border border-emerald-500/20 py-1.5 rounded">
-                        <div className="text-base font-mono font-bold text-emerald-400">{bestPrediction?.retention}%</div>
+                        <div className="text-base font-mono font-bold text-emerald-400">{bestPrediction?.retention != null ? `${bestPrediction.retention}%` : "—"}</div>
                         <div className="text-[8px] font-mono text-emerald-400 uppercase">Optimal Retention</div>
                       </div>
                     </div>
@@ -378,7 +381,7 @@ export default function TwinSimulationDashboard() {
 
                   <div className="text-right shrink-0">
                     <div className="text-4xl font-mono font-bold text-indigo-400">
-                      +{simulationResult.opportunityGapPercent}%
+                      {simulationResult.opportunityGapPercent != null ? `+${simulationResult.opportunityGapPercent}%` : "—"}
                     </div>
                     <span className="text-[9px] font-mono text-indigo-400 font-bold uppercase bg-indigo-500/10 px-1.5 py-0.5 rounded border border-indigo-500/20">CTR Opportunity Gap</span>
                   </div>
@@ -388,15 +391,15 @@ export default function TwinSimulationDashboard() {
                 <div className="grid grid-cols-3 gap-3 text-center">
                   <div className="p-2 bg-slate-950 rounded-lg border border-white/5">
                     <div className="text-xs font-mono font-bold text-slate-400 uppercase">Watch Time Focus</div>
-                    <div className="text-sm font-mono text-slate-200 mt-1">{bestPrediction?.watchTime} min</div>
+                    <div className="text-sm font-mono text-slate-200 mt-1">{bestPrediction?.watchTime != null ? `${bestPrediction.watchTime} min` : "—"}</div>
                   </div>
                   <div className="p-2 bg-slate-950 rounded-lg border border-white/5">
                     <div className="text-xs font-mono font-bold text-slate-400 uppercase">Subscriber Gain</div>
-                    <div className="text-sm font-mono text-emerald-400 mt-1">+{bestPrediction?.subscriberGain || 0} subs</div>
+                    <div className="text-sm font-mono text-emerald-400 mt-1">{bestPrediction?.subscriberGain != null ? `+${bestPrediction.subscriberGain} subs` : "—"}</div>
                   </div>
                   <div className="p-2 bg-slate-950 rounded-lg border border-white/5">
                     <div className="text-xs font-mono font-bold text-slate-400 uppercase">Fidelity Accuracy</div>
-                    <div className="text-sm font-mono text-indigo-400 mt-1">{simulationResult.scoreReport.accuracyEstimate}%</div>
+                    <div className="text-sm font-mono text-indigo-400 mt-1">{simulationResult.scoreReport.accuracyEstimate != null ? `${simulationResult.scoreReport.accuracyEstimate}%` : "—"}</div>
                   </div>
                 </div>
 
@@ -456,8 +459,8 @@ export default function TwinSimulationDashboard() {
                     </div>
 
                     <div className="text-right shrink-0">
-                      <div className="text-xs font-mono font-bold text-emerald-400">{pred.ctr}% CTR</div>
-                      <div className="text-[9px] font-mono text-slate-400 mt-0.5">Ret: {pred.retention}% • Score: {pred.overallScore}</div>
+                      <div className="text-xs font-mono font-bold text-emerald-400">{pred.ctr != null ? `${pred.ctr}% CTR` : "—"}</div>
+                      <div className="text-[9px] font-mono text-slate-400 mt-0.5">Ret: {pred.retention != null ? `${pred.retention}%` : "—"} • Score: {pred.overallScore != null ? pred.overallScore : "—"}</div>
                     </div>
                   </div>
                 );
@@ -498,7 +501,7 @@ export default function TwinSimulationDashboard() {
                         </span>
                       </td>
                       <td className="py-3">{r.likelihood}</td>
-                      <td className="py-3 text-right font-bold text-slate-200">{r.impactScore} pt</td>
+                      <td className="py-3 text-right font-bold text-slate-200">{r.impactScore != null ? `${r.impactScore} pt` : "—"}</td>
                     </tr>
                   ))}
                 </tbody>

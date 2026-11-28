@@ -124,7 +124,7 @@ export default function SelfOptimizationScannerDashboard() {
           <div className="flex justify-between items-end">
             <div>
               <span className="text-3xl font-extrabold text-white tracking-tight">
-                {data?.report?.opportunities?.length || 4} Active
+                {data?.report?.opportunities?.length ?? "—"} Active
               </span>
               <p className="text-[11px] text-slate-450 mt-1">Suggested passive calibration opportunities detected.</p>
             </div>

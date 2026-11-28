@@ -174,7 +174,7 @@ export default function WorkspaceDashboard() {
                 Sprint C7.1 — Enterprise Multi-Workspace Architecture
               </span>
               <span className="px-2.5 py-0.5 text-xs font-mono font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                HEALTH: {health?.overallScore ?? 100}% {health?.status ?? "HEALTHY"}
+                HEALTH: {health?.overallScore != null ? `${health.overallScore}%` : "—"} {health?.status ?? "—"}
               </span>
             </div>
             <h1 className="text-2xl font-black text-white mt-2 flex items-center gap-2">
@@ -263,7 +263,7 @@ export default function WorkspaceDashboard() {
             <HardDrive className="w-4 h-4 text-indigo-400" />
           </div>
           <div className="text-3xl font-extrabold text-white mt-2">
-            {storage?.utilizationPercentage ?? 14.8}%
+            {storage?.utilizationPercentage != null ? `${storage.utilizationPercentage}%` : "—"}
           </div>
           <div className="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-800 font-mono">
             <span>Used / Limit</span>
@@ -281,7 +281,7 @@ export default function WorkspaceDashboard() {
           { id: "CHANNELS", label: `CHANNELS (${channels.length})`, icon: Tv },
           { id: "STORAGE", label: "STORAGE & ASSETS", icon: HardDrive },
           { id: "QUOTAS", label: "QUOTAS & FORECAST", icon: BarChart3 },
-          { id: "HEALTH", label: `HEALTH (${health?.overallScore ?? 100}%)`, icon: Activity },
+          { id: "HEALTH", label: `HEALTH (${health?.overallScore != null ? `${health.overallScore}%` : "—"})`, icon: Activity },
           { id: "SETTINGS", label: "CONFIG & POLICIES", icon: Settings }
         ].map(t => {
           const Icon = t.icon;

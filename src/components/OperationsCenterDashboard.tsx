@@ -324,8 +324,8 @@ export default function OperationsCenterDashboard() {
     );
   }
 
-  const overallUptimePct = slosData?.uptime?.[0]?.uptimePct || 99.99;
-  const compliantSla = data?.sla?.isCompliant ? "COMPLIANT" : "RISK";
+  const overallUptimePct = slosData?.uptime?.[0]?.uptimePct ?? null;
+  const compliantSla = data?.sla?.isCompliant == null ? "—" : data.sla.isCompliant ? "COMPLIANT" : "RISK";
 
   return (
     <div className="space-y-6">
@@ -379,7 +379,7 @@ export default function OperationsCenterDashboard() {
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
           <p className="text-[10px] text-slate-400 uppercase font-semibold">Global Platform Uptime</p>
-          <p className="text-xl font-bold text-slate-100 mt-1">{overallUptimePct}%</p>
+          <p className="text-xl font-bold text-slate-100 mt-1">{overallUptimePct != null ? `${overallUptimePct}%` : "—"}</p>
           <div className="flex items-center gap-1 mt-1 text-[10px] text-emerald-400">
             <CheckCircle2 className="w-3 h-3" />
             <span>Target Exceeded</span>

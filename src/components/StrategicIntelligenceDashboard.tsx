@@ -38,7 +38,7 @@ export default function StrategicIntelligenceDashboard() {
       if (json.success) {
         setData(json.data);
       } else {
-        setError(json.error || 'Failed to load strategic intelligence data');
+        setError(json.message || json.error || 'Failed to load strategic intelligence data');
       }
     } catch (err: any) {
       setError(err.message || 'Error connecting to strategy endpoint');
@@ -58,6 +58,8 @@ export default function StrategicIntelligenceDashboard() {
       const json = await res.json();
       if (json.success) {
         setData(json.data);
+      } else {
+        setError(json.message || json.error || 'Failed to run strategic analysis');
       }
     } catch (err: any) {
       setError(err.message);
@@ -147,16 +149,16 @@ export default function StrategicIntelligenceDashboard() {
           </div>
           <span className="text-xs text-slate-400 font-medium">Channel Strategic Score</span>
           <div className="flex items-baseline space-x-2 mt-1">
-            <span className="text-3xl font-extrabold text-indigo-300">{score?.overallScore || 91}</span>
+            <span className="text-3xl font-extrabold text-indigo-300">{score?.overallScore ?? '—'}</span>
             <span className="text-xs font-mono text-slate-500">/ 100</span>
           </div>
           <div className="w-full bg-slate-800 rounded-full h-1.5 mt-3 overflow-hidden">
             <div 
               className="bg-gradient-to-r from-indigo-500 to-purple-500 h-1.5 rounded-full"
-              style={{ width: `${score?.overallScore || 91}%` }}
+              style={{ width: `${score?.overallScore ?? 0}%` }}
             />
           </div>
-          <span className="text-[10px] text-indigo-400 mt-1 block">Peak Strategic Readiness</span>
+          <span className="text-[10px] text-indigo-400 mt-1 block">{score?.overallScore == null ? 'Belum ada data' : 'Peak Strategic Readiness'}</span>
         </div>
 
         {/* Monthly Revenue & Growth */}
@@ -164,14 +166,16 @@ export default function StrategicIntelligenceDashboard() {
           <span className="text-xs text-slate-400 font-medium">Monthly Revenue (ARR Pace)</span>
           <div className="flex items-baseline space-x-2 mt-1">
             <span className="text-2xl font-extrabold text-emerald-400">
-              ${channel?.revenue?.toLocaleString() || '6,062.50'}
+              {channel?.revenue == null ? '—' : `$${channel.revenue.toLocaleString()}`}
             </span>
-            <span className="text-xs font-semibold text-emerald-500 flex items-center">
-              <ArrowUpRight className="w-3 h-3 mr-0.5" /> +14.2%
-            </span>
+            {channel?.growthVelocity != null && (
+              <span className="text-xs font-semibold text-emerald-500 flex items-center">
+                <ArrowUpRight className="w-3 h-3 mr-0.5" /> +{channel.growthVelocity}%
+              </span>
+            )}
           </div>
           <span className="text-[10px] text-slate-500 mt-2 block">
-            Avg RPM: <strong className="text-slate-300">${channel?.rpm || '4.85'}</strong>
+            Avg RPM: <strong className="text-slate-300">{channel?.rpm == null ? '—' : `$${channel.rpm}`}</strong>
           </span>
         </div>
 
@@ -180,12 +184,11 @@ export default function StrategicIntelligenceDashboard() {
           <span className="text-xs text-slate-400 font-medium">Audience Velocity (Subs/Mo)</span>
           <div className="flex items-baseline space-x-2 mt-1">
             <span className="text-2xl font-extrabold text-purple-300">
-              +{channel?.subscribersGained?.toLocaleString() || '14,500'}
+              {channel?.subscribersGained == null ? '—' : `+${channel.subscribersGained.toLocaleString()}`}
             </span>
-            <span className="text-xs font-semibold text-purple-400">+19.8%</span>
           </div>
           <span className="text-[10px] text-slate-500 mt-2 block">
-            Views: <strong className="text-slate-300">{channel?.views?.toLocaleString() || '1,250,000'}</strong>
+            Views: <strong className="text-slate-300">{channel?.views == null ? '—' : channel.views.toLocaleString()}</strong>
           </span>
         </div>
 
@@ -194,11 +197,11 @@ export default function StrategicIntelligenceDashboard() {
           <span className="text-xs text-slate-400 font-medium">Portfolio Risk & Diversification</span>
           <div className="flex items-baseline space-x-2 mt-1">
             <span className="text-xl font-bold text-amber-300">
-              {portfolio?.portfolioHealth || 'EXCELLENT'}
+              {portfolio?.portfolioHealth ?? 'Belum ada data'}
             </span>
           </div>
           <span className="text-[10px] text-slate-500 mt-2 block">
-            Risk: <strong className="text-slate-300">{portfolio?.overallRiskScore || 32}/100</strong> | Div: <strong className="text-slate-300">{portfolio?.diversificationScore || 88}/100</strong>
+            Risk: <strong className="text-slate-300">{portfolio?.overallRiskScore ?? '—'}/100</strong> | Div: <strong className="text-slate-300">{portfolio?.diversificationScore ?? '—'}/100</strong>
           </span>
         </div>
       </div>
@@ -247,7 +250,7 @@ export default function StrategicIntelligenceDashboard() {
                   <span className="text-[10px] uppercase tracking-wider text-slate-400 font-mono block">
                     {key}
                   </span>
-                  <span className="text-base font-bold text-slate-200 mt-1 block">{val} / 100</span>
+                  <span className="text-base font-bold text-slate-200 mt-1 block">{val ?? '—'} / 100</span>
                 </div>
               ))}
             </div>
@@ -259,6 +262,9 @@ export default function StrategicIntelligenceDashboard() {
               <TrendingUp className="w-4 h-4 text-emerald-400" />
               <span>Autonomous Long-Term Growth Forecasts</span>
             </h3>
+            {!longTerm ? (
+              <p className="text-xs text-slate-400">Belum ada data</p>
+            ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* 3 Months */}
               <div className="bg-slate-900 p-4 rounded-xl border border-slate-800 relative">
@@ -278,8 +284,8 @@ export default function StrategicIntelligenceDashboard() {
                   </div>
                 </div>
                 <div className="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-                  <span>Confidence: {longTerm?.period3Months?.confidenceLevel}%</span>
-                  <span>Health: {longTerm?.period3Months?.channelHealthScore}/100</span>
+                  <span>Confidence: {longTerm?.period3Months?.confidenceLevel ?? '—'}%</span>
+                  <span>Health: {longTerm?.period3Months?.channelHealthScore ?? '—'}/100</span>
                 </div>
               </div>
 
@@ -301,8 +307,8 @@ export default function StrategicIntelligenceDashboard() {
                   </div>
                 </div>
                 <div className="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-                  <span>Confidence: {longTerm?.period6Months?.confidenceLevel}%</span>
-                  <span>Health: {longTerm?.period6Months?.channelHealthScore}/100</span>
+                  <span>Confidence: {longTerm?.period6Months?.confidenceLevel ?? '—'}%</span>
+                  <span>Health: {longTerm?.period6Months?.channelHealthScore ?? '—'}/100</span>
                 </div>
               </div>
 
@@ -324,11 +330,11 @@ export default function StrategicIntelligenceDashboard() {
                   </div>
                 </div>
                 <div className="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-                  <span>Confidence: {longTerm?.period12Months?.confidenceLevel}%</span>
-                  <span>Health: {longTerm?.period12Months?.channelHealthScore}/100</span>
+                  <span>Confidence: {longTerm?.period12Months?.confidenceLevel ?? '—'}%</span>
+                  <span>Health: {longTerm?.period12Months?.channelHealthScore ?? '—'}/100</span>
                 </div>
               </div>
-            </div>
+            </div>)}
           </div>
         </div>
       )}
@@ -341,7 +347,9 @@ export default function StrategicIntelligenceDashboard() {
             <span>Niche Matrix & Strategic Recommendation</span>
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {niches.map((n: any, i: number) => (
+            {niches.length === 0 ? (
+              <p className="text-xs text-slate-400">Belum ada data</p>
+            ) : niches.map((n: any, i: number) => (
               <div key={i} className="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-sm text-slate-200">{n.nicheName}</span>
@@ -355,8 +363,8 @@ export default function StrategicIntelligenceDashboard() {
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-xs pt-1 text-slate-400 font-mono">
                   <div>Avg Views: <span className="text-slate-200">{n.avgViews?.toLocaleString()}</span></div>
-                  <div>Avg RPM: <span className="text-emerald-400">${n.avgRPM}</span></div>
-                  <div>Growth: <span className="text-purple-300">{n.growthRate}%</span></div>
+                  <div>Avg RPM: <span className="text-emerald-400">{n.avgRPM == null ? '—' : `$${n.avgRPM}`}</span></div>
+                  <div>Growth: <span className="text-purple-300">{n.growthRate == null ? '—' : `${n.growthRate}%`}</span></div>
                 </div>
               </div>
             ))}
@@ -372,7 +380,9 @@ export default function StrategicIntelligenceDashboard() {
             <span>ROI per Topic & Format Breakdown</span>
           </h3>
           <div className="space-y-3">
-            {roiList.map((r: any, i: number) => (
+            {roiList.length === 0 ? (
+              <p className="text-xs text-slate-400">Belum ada data</p>
+            ) : roiList.map((r: any, i: number) => (
               <div key={i} className="bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center space-x-2">
@@ -411,7 +421,9 @@ export default function StrategicIntelligenceDashboard() {
               <span>Investment Portfolio Allocation</span>
             </h3>
             <div className="space-y-2">
-              {portfolio?.categories?.map((cat: any, i: number) => (
+              {portfolio == null ? (
+                <p className="text-xs text-slate-400">Belum ada data</p>
+              ) : portfolio.categories.map((cat: any, i: number) => (
                 <div key={i} className="bg-slate-950 p-3 rounded-lg border border-slate-800/80 flex items-center justify-between text-xs">
                   <div>
                     <span className="font-semibold text-slate-200">{cat.name}</span>
@@ -419,7 +431,7 @@ export default function StrategicIntelligenceDashboard() {
                   </div>
                   <div className="text-right font-mono">
                     <span className="text-indigo-300 font-bold">{cat.percentage}%</span>
-                    <span className="text-emerald-400 block text-[10px]">${cat.expectedReturnUSD?.toLocaleString()} EST.</span>
+                    <span className="text-emerald-400 block text-[10px]">{cat.expectedReturnUSD == null ? '—' : `$${cat.expectedReturnUSD.toLocaleString()} EST.`}</span>
                   </div>
                 </div>
               ))}
@@ -435,17 +447,17 @@ export default function StrategicIntelligenceDashboard() {
             <div className="bg-slate-950 p-3.5 rounded-lg border border-slate-800/80 space-y-2 text-xs">
               <div className="flex justify-between border-b border-slate-800 pb-2">
                 <span className="text-slate-400">Total Monthly Budget:</span>
-                <span className="font-bold text-emerald-400 font-mono">${budget?.totalBudgetUSD}</span>
+                <span className="font-bold text-emerald-400 font-mono">{budget == null ? '—' : `$${budget.totalBudgetUSD}`}</span>
               </div>
               <div className="grid grid-cols-2 gap-2 font-mono text-[11px] text-slate-300 pt-1">
-                <div>GPU Rendering: ${budget?.renderingBudgetUSD}</div>
-                <div>AI Generation: ${budget?.aiGenerationBudgetUSD}</div>
-                <div>Thumbnails: ${budget?.thumbnailBudgetUSD}</div>
-                <div>Voice Synth: ${budget?.voiceBudgetUSD}</div>
+                <div>GPU Rendering: ${budget?.renderingBudgetUSD ?? '—'}</div>
+                <div>AI Generation: ${budget?.aiGenerationBudgetUSD ?? '—'}</div>
+                <div>Thumbnails: ${budget?.thumbnailBudgetUSD ?? '—'}</div>
+                <div>Voice Synth: ${budget?.voiceBudgetUSD ?? '—'}</div>
               </div>
             </div>
             <p className="text-xs text-slate-400 italic font-mono bg-slate-950/60 p-2.5 rounded border border-slate-800">
-              {budget?.notes}
+              {budget?.notes ?? 'Belum ada data'}
             </p>
           </div>
         </div>
@@ -459,7 +471,9 @@ export default function StrategicIntelligenceDashboard() {
             <span>Autonomous CEO Executive Decisions</span>
           </h3>
           <div className="space-y-3">
-            {decisions.map((dec: any, i: number) => (
+            {decisions.length === 0 ? (
+              <p className="text-xs text-slate-400">Belum ada data</p>
+            ) : decisions.map((dec: any, i: number) => (
               <div key={i} className="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
@@ -472,7 +486,7 @@ export default function StrategicIntelligenceDashboard() {
                     </span>
                     <span className="font-bold text-sm text-slate-100">{dec.title}</span>
                   </div>
-                  <span className="text-xs font-mono text-indigo-300">Confidence: {dec.confidence}%</span>
+                  <span className="text-xs font-mono text-indigo-300">Confidence: {dec.confidence ?? '—'}%</span>
                 </div>
                 <p className="text-xs text-slate-300 font-mono bg-slate-950 p-2 rounded border border-slate-800">
                   <strong>Action:</strong> {dec.action}
@@ -493,16 +507,16 @@ export default function StrategicIntelligenceDashboard() {
           <div className="flex items-center justify-between border-b border-slate-800 pb-3">
             <div>
               <h3 className="text-base font-bold text-slate-100">Executive CEO Strategic Report</h3>
-              <p className="text-xs text-slate-400">Type: {report?.reportType} | Version: v{report?.version}</p>
+              <p className="text-xs text-slate-400">{report == null ? 'Belum ada data' : `Type: ${report.reportType} | Version: v${report.version}`}</p>
             </div>
             <span className="px-3 py-1 rounded-full text-xs font-mono bg-indigo-950 text-indigo-300 border border-indigo-800">
-              Score: {report?.strategicScore?.overallScore}/100
+              Score: {report?.strategicScore?.overallScore ?? '—'}/100
             </span>
           </div>
 
           <div className="bg-slate-950 p-4 rounded-lg border border-slate-800 text-xs text-slate-300 leading-relaxed">
             <h4 className="font-semibold text-indigo-200 mb-1">Executive Summary</h4>
-            <p>{report?.executiveSummary}</p>
+            <p>{report?.executiveSummary ?? 'Belum ada data'}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">

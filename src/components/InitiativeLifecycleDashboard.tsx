@@ -503,7 +503,7 @@ export default function InitiativeLifecycleDashboard() {
               <div>
                 <span className="text-slate-450 uppercase block text-[9px] font-bold">Health & Confidence Indicators</span>
                 <span className="text-emerald-400 font-extrabold text-sm block mt-0.5">
-                  Score: {activeHealth?.healthScore || 90}%
+                  Score: {activeHealth?.healthScore != null ? `${activeHealth.healthScore}%` : "—"}
                 </span>
                 <span className="text-[10px] text-slate-400 block mt-1">Confidence: {activeHealth?.completionConfidence || 'HIGH'}</span>
               </div>

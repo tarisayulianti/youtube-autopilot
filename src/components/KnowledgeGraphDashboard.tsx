@@ -433,7 +433,7 @@ export default function KnowledgeGraphDashboard() {
             </p>
           </div>
           <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden mt-4">
-            <div className="bg-emerald-500 h-full" style={{ width: `${metrics?.knowledgeScore || 94}%` }}></div>
+            <div className="bg-emerald-500 h-full" style={{ width: `${metrics?.knowledgeScore ?? 0}%` }}></div>
           </div>
         </div>
 
@@ -449,7 +449,7 @@ export default function KnowledgeGraphDashboard() {
             </p>
           </div>
           <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden mt-4">
-            <div className="bg-amber-500 h-full" style={{ width: `${metrics?.knowledgeFreshness || 98}%` }}></div>
+            <div className="bg-amber-500 h-full" style={{ width: `${metrics?.knowledgeFreshness ?? 0}%` }}></div>
           </div>
         </div>
 

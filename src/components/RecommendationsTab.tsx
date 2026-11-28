@@ -89,7 +89,7 @@ export default function RecommendationsTab({
                   </span>
                   <div className="flex items-center gap-1">
                     <span className="text-[10px] uppercase font-mono tracking-wider text-slate-500">Rec-Score:</span>
-                    <span className="text-xs font-mono font-bold text-cyan-400 bg-cyan-500/10 px-1.5 py-0.2 rounded border border-white/5">{rec.score}</span>
+                    <span className="text-xs font-mono font-bold text-cyan-400 bg-cyan-500/10 px-1.5 py-0.2 rounded border border-white/5">{rec.score ?? "—"}</span>
                   </div>
                 </div>
 
@@ -99,15 +99,15 @@ export default function RecommendationsTab({
                 <div className="grid grid-cols-3 gap-1.5 text-[10px] font-mono mt-3.5 pt-2 border-t border-white/10 text-slate-400">
                   <div className="text-center bg-white/5 p-1 rounded border border-white/5">
                     <span className="text-slate-500 block text-[8px] uppercase">Pred-CTR</span>
-                    <strong className="text-cyan-400">{rec.predictedCtr}%</strong>
+                    <strong className="text-cyan-400">{rec.predictedCtr != null ? `${rec.predictedCtr}%` : "—"}</strong>
                   </div>
                   <div className="text-center bg-white/5 p-1 rounded border border-white/5">
                     <span className="text-slate-500 block text-[8px] uppercase">Est-Views</span>
-                    <strong className="text-slate-200">{(rec.predictedViews >= 1000 ? (rec.predictedViews / 1000).toFixed(0) + "k" : rec.predictedViews)}</strong>
+                    <strong className="text-slate-200">{rec.predictedViews == null ? "—" : (rec.predictedViews >= 1000 ? (rec.predictedViews / 1000).toFixed(0) + "k" : rec.predictedViews)}</strong>
                   </div>
                   <div className="text-center bg-white/5 p-1 rounded border border-white/5">
                     <span className="text-slate-500 block text-[8px] uppercase">Engagement</span>
-                    <strong className="text-emerald-400">{rec.predictedEngagement}</strong>
+                    <strong className="text-emerald-400">{rec.predictedEngagement ?? "—"}</strong>
                   </div>
                 </div>
 

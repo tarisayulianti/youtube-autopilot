@@ -22,13 +22,13 @@ import {
 
 interface MetricGaugeProps {
   label: string;
-  value: number;
+  value: number | null;
   target: number;
   description: string;
 }
 
 function MetricGauge({ label, value, target, description }: MetricGaugeProps) {
-  const isPassed = value >= target;
+  const isPassed = value !== null && value >= target;
   return (
     <div className="p-5 bg-slate-900 border border-slate-850 rounded-2xl flex flex-col justify-between shadow-xl relative overflow-hidden">
       <div className="absolute right-0 top-0 h-16 w-16 bg-gradient-to-bl from-indigo-500/5 to-transparent rounded-bl-full" />
@@ -46,7 +46,7 @@ function MetricGauge({ label, value, target, description }: MetricGaugeProps) {
       </div>
       
       <div className="mt-4 flex items-baseline gap-2.5 z-10">
-        <span className="text-4xl font-black text-white tracking-tight leading-none">{value}%</span>
+        <span className="text-4xl font-black text-white tracking-tight leading-none">{value != null ? `${value}%` : "—"}</span>
         <span className="text-xs font-mono text-slate-500">Target &gt;={target}%</span>
       </div>
 
@@ -58,7 +58,7 @@ function MetricGauge({ label, value, target, description }: MetricGaugeProps) {
       <div className="w-full bg-slate-950 h-1.5 rounded-full mt-4 overflow-hidden">
         <div 
           className={`h-full rounded-full transition-all duration-500 ${isPassed ? 'bg-gradient-to-r from-indigo-500 to-emerald-450' : 'bg-rose-500'}`} 
-          style={{ width: `${Math.min(100, value)}%` }} 
+          style={{ width: `${Math.min(100, value ?? 0)}%` }} 
         />
       </div>
     </div>
@@ -96,17 +96,11 @@ export default function MetaLearningDashboard() {
     fetchMetaLearningReport();
   }, []);
 
-  const cert = data?.certification || {
-    patternAccuracy: 92,
-    learningStability: 95,
-    confidenceCalibration: 98,
-    rankingReliability: 91,
-    governanceSafety: 99,
-    overallVerdict: 'CERTIFIED'
-  };
+  // HONESTY (K4): no fabricated certification fallback (was 92/95/98/91/99 + 'CERTIFIED').
+  const cert = data?.certification ?? null;
 
-  const isCertified = cert.overallVerdict === 'CERTIFIED';
-  const overallScore = data?.overallScore || 95;
+  const isCertified = cert?.overallVerdict === 'CERTIFIED';
+  const overallScore = data?.overallScore ?? null;
 
   return (
     <div id="meta-learning-30f-root" className="space-y-8 bg-slate-950 text-slate-100 font-sans">
@@ -180,7 +174,7 @@ export default function MetaLearningDashboard() {
         <div className="flex flex-col sm:flex-row items-center gap-4 shrink-0">
           <div className="p-4 bg-slate-950/80 border border-slate-850 rounded-xl text-center min-w-[140px] shadow-inner">
             <span className="text-[9px] font-mono font-semibold tracking-wider text-slate-550 block">META ACCURACY INDEX</span>
-            <span className="text-indigo-400 font-extrabold text-lg block font-mono mt-0.5">{overallScore}%</span>
+            <span className="text-indigo-400 font-extrabold text-lg block font-mono mt-0.5">{overallScore != null ? `${overallScore}%` : "—"}</span>
           </div>
 
           <div className={`p-4 border rounded-xl text-center min-w-[150px] font-mono ${
@@ -200,31 +194,31 @@ export default function MetaLearningDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
         <MetricGauge 
           label="Pattern Accuracy" 
-          value={cert.patternAccuracy} 
+          value={cert?.patternAccuracy ?? null} 
           target={90} 
           description="Average confidence scores of identified patterns across multi-fold training support sets."
         />
         <MetricGauge 
           label="Learning Stability" 
-          value={cert.learningStability} 
+          value={cert?.learningStability ?? null} 
           target={90} 
           description="Measures model predictive accuracy retention, tracking the absolute decrease of parameter error rates."
         />
         <MetricGauge 
           label="Confidence Calibration" 
-          value={cert.confidenceCalibration} 
+          value={cert?.confidenceCalibration ?? null} 
           target={90} 
           description="Assesses alignment of raw forecast models compared to calibrated validation trials over sequential epochs."
         />
         <MetricGauge 
           label="Ranking Reliability" 
-          value={cert.rankingReliability} 
+          value={cert?.rankingReliability ?? null} 
           target={90} 
           description="Guarantees ranking modifications fall strictly within safe divergence bands."
         />
         <MetricGauge 
           label="Governance Safety" 
-          value={cert.governanceSafety} 
+          value={cert?.governanceSafety ?? null} 
           target={90} 
           description="Assesses active overfitting safeguards and verifies that zero memory mutations are performed."
         />
@@ -542,7 +536,7 @@ export default function MetaLearningDashboard() {
                   <div className="p-3 bg-slate-920 border border-slate-905 rounded-xl space-y-1">
                     <span className="text-[9px] text-slate-550 block">INTEGRATED ERROR VECTOR</span>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-xl font-black text-white">{(data?.effectiveness?.predictionErrorRatePct || 4.8).toFixed(1)}%</span>
+                      <span className="text-xl font-black text-white">{data?.effectiveness?.predictionErrorRatePct != null ? `${data.effectiveness.predictionErrorRatePct.toFixed(1)}%` : "—"}</span>
                       <span className="text-[9px] text-emerald-450">&lt; target 10%</span>
                     </div>
                   </div>
@@ -550,7 +544,7 @@ export default function MetaLearningDashboard() {
                   <div className="p-3 bg-slate-920 border border-slate-905 rounded-xl space-y-1">
                     <span className="text-[9px] text-slate-550 block">MODEL CONVERGENCE SPEED</span>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-xl font-black text-white">{data?.effectiveness?.modelConvergenceSpeedSeconds || 1.25}s</span>
+                      <span className="text-xl font-black text-white">{data?.effectiveness?.modelConvergenceSpeedSeconds != null ? `${data.effectiveness.modelConvergenceSpeedSeconds}s` : "—"}</span>
                       <span className="text-[9px] text-slate-500">In-memory</span>
                     </div>
                   </div>
@@ -558,7 +552,7 @@ export default function MetaLearningDashboard() {
                   <div className="p-3 bg-slate-920 border border-slate-905 rounded-xl space-y-1">
                     <span className="text-[9px] text-slate-550 block">LEARNING RETENTION RATE</span>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-xl font-black text-white">{data?.effectiveness?.knowledgeRetentionIndex || 96}%</span>
+                      <span className="text-xl font-black text-white">{data?.effectiveness?.knowledgeRetentionIndex != null ? `${data.effectiveness.knowledgeRetentionIndex}%` : "—"}</span>
                       <span className="text-[9px] text-emerald-450">Optimal preservation</span>
                     </div>
                   </div>
@@ -566,7 +560,7 @@ export default function MetaLearningDashboard() {
                   <div className="p-3 bg-slate-920 border border-slate-905 rounded-xl space-y-1">
                     <span className="text-[9px] text-slate-550 block">SUSTENANCE INDEX</span>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-xl font-black text-white">{data?.effectiveness?.learningSustenanceIndex || 95}%</span>
+                      <span className="text-xl font-black text-white">{data?.effectiveness?.learningSustenanceIndex != null ? `${data.effectiveness.learningSustenanceIndex}%` : "—"}</span>
                       <span className="text-[9px] text-emerald-450">Intact lineages</span>
                     </div>
                   </div>

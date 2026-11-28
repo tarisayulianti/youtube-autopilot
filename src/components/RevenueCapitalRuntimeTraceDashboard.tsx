@@ -70,8 +70,8 @@ export default function RevenueCapitalRuntimeTraceDashboard() {
   const feedbacks = report?.realityFeedbacks || [];
   const receipts = report?.memoryReceipts || [];
   const illusions = report?.illusionV2Issues || [];
-  const score = report?.loopClosurePercentage || 100;
-  const verdict = report?.verdict || 'PASS';
+  const score = report?.loopClosurePercentage ?? null;
+  const verdict = report?.verdict ?? "—";
 
   return (
     <div id="runtime-trace-audit-root" className="min-h-screen bg-slate-950 text-slate-100 p-8 font-sans">
@@ -128,7 +128,7 @@ export default function RevenueCapitalRuntimeTraceDashboard() {
           <div>
             <span className="text-xs font-mono uppercase tracking-widest text-slate-400 block mb-2">Loop Closure rate</span>
             <div className="text-6xl font-extrabold tracking-tight font-mono text-rose-400 mb-2">
-              {score}%
+              {score != null ? `${score}%` : "—"}
             </div>
             <div className="flex items-center gap-2 mt-4">
               <span className="bg-rose-950 text-rose-400 border border-rose-900 px-2.5 py-1 text-xs font-mono rounded-md font-bold uppercase tracking-wider">

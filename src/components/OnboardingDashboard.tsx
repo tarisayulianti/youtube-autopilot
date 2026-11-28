@@ -213,7 +213,7 @@ export default function OnboardingDashboard() {
           <div className="flex items-center space-x-3">
             <div className="flex items-center space-x-2 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700/50 text-xs text-slate-300">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Active Tenants: {tenants?.length || 1}</span>
+              <span>Active Tenants: {tenants?.length ?? "—"}</span>
             </div>
 
             <button

@@ -30,29 +30,30 @@ interface OptimizationRecommendation {
   metricImpacted: string;
   problemDetected: string;
   proposedSolution: string;
-  expectedGainPercent: number;
-  expectedLatencyReductionMs: number;
+  // HONESTY (K4): null = unknown until measured (backend no longer invents gains/confidence).
+  expectedGainPercent: number | null;
+  expectedLatencyReductionMs: number | null;
   expectedRiskScore: number;
-  confidenceScore: number;
+  confidenceScore: number | null;
   status: "PENDING" | "APPROVED" | "APPLIED" | "REJECTED";
   createdAt: string;
 }
 
 interface PerformanceProfile {
-  cpuUtilizationPercent: number;
-  ramUtilizationMb: number;
-  diskIoKbPs: number;
-  databaseLatencyMs: number;
-  apiLatencyMs: number;
-  geminiLatencyMs: number;
-  imagenLatencyMs: number;
-  elevenLabsLatencyMs: number;
-  ffmpegRenderingSpeedFps: number;
-  workflowThroughputTps: number;
-  queueCongestionRatio: number;
-  agentUtilizationPercent: number;
-  planningEfficiencyScore: number;
-  executionEfficiencyScore: number;
+  cpuUtilizationPercent: number | null;
+  ramUtilizationMb: number | null;
+  diskIoKbPs: number | null;
+  databaseLatencyMs: number | null;
+  apiLatencyMs: number | null;
+  geminiLatencyMs: number | null;
+  imagenLatencyMs: number | null;
+  elevenLabsLatencyMs: number | null;
+  ffmpegRenderingSpeedFps: number | null;
+  workflowThroughputTps: number | null;
+  queueCongestionRatio: number | null;
+  agentUtilizationPercent: number | null;
+  planningEfficiencyScore: number | null;
+  executionEfficiencyScore: number | null;
   timestamp: string;
 }
 
@@ -60,21 +61,21 @@ interface OptimizationHistoryRecord {
   id: string;
   recommendationId: string;
   solutionApplied: string;
-  actualGainPercent: number;
-  actualLatencyReductionMs: number;
+  actualGainPercent: number | null;
+  actualLatencyReductionMs: number | null;
   appliedAt: string;
 }
 
 interface OptimizationMetrics {
-  efficiencyScore: number;
-  latencyScore: number;
-  resourceScore: number;
-  executionScore: number;
-  throughputScore: number;
-  stabilityScore: number;
-  recoveryScore: number;
-  optimizationScore: number;
-  globalPlatformScore: number;
+  efficiencyScore: number | null;
+  latencyScore: number | null;
+  resourceScore: number | null;
+  executionScore: number | null;
+  throughputScore: number | null;
+  stabilityScore: number | null;
+  recoveryScore: number | null;
+  optimizationScore: number | null;
+  globalPlatformScore: number | null;
 }
 
 interface OptimizationEvent {
@@ -86,12 +87,12 @@ interface OptimizationEvent {
 
 interface SimulationResult {
   recommendationId: string;
-  expectedGainPercent: number;
-  expectedRiskScore: number;
-  expectedCostUsd: number;
-  expectedLatencyReductionMs: number;
-  expectedThroughputIncreasePercent: number;
-  confidenceScore: number;
+  expectedGainPercent: number | null;
+  expectedRiskScore: number | null;
+  expectedCostUsd: number | null;
+  expectedLatencyReductionMs: number | null;
+  expectedThroughputIncreasePercent: number | null;
+  confidenceScore: number | null;
   approved: boolean;
 }
 
@@ -277,11 +278,11 @@ export default function OptimizationDashboard() {
           <div className="mt-4 pt-4 border-t border-slate-100">
             <div className="flex justify-between text-xs text-slate-500 mb-1">
               <span>Optimization Grade:</span>
-              <span className="font-semibold text-slate-700">{metrics?.optimizationScore || 90}%</span>
+              <span className="font-semibold text-slate-700">{metrics?.optimizationScore != null ? `${metrics.optimizationScore}%` : "—"}</span>
             </div>
             <div className="flex justify-between text-xs text-slate-500">
               <span>System Stability:</span>
-              <span className="font-semibold text-slate-700">{metrics?.stabilityScore || 95}%</span>
+              <span className="font-semibold text-slate-700">{metrics?.stabilityScore != null ? `${metrics.stabilityScore}%` : "—"}</span>
             </div>
           </div>
         </div>
@@ -294,33 +295,33 @@ export default function OptimizationDashboard() {
             
             <div className="p-4 bg-slate-50 rounded border border-slate-100">
               <span className="block text-[11px] font-semibold text-slate-400 uppercase">Efficiency Score</span>
-              <span className="text-xl font-bold text-slate-800">{metrics?.efficiencyScore || 88}%</span>
+              <span className="text-xl font-bold text-slate-800">{metrics?.efficiencyScore != null ? `${metrics.efficiencyScore}%` : "—"}</span>
               <div className="w-full bg-slate-200 h-1.5 rounded-full mt-2 overflow-hidden">
-                <div className="bg-indigo-600 h-full" style={{ width: `${metrics?.efficiencyScore || 88}%` }}></div>
+                <div className="bg-indigo-600 h-full" style={{ width: `${metrics?.efficiencyScore ?? 0}%` }}></div>
               </div>
             </div>
 
             <div className="p-4 bg-slate-50 rounded border border-slate-100">
               <span className="block text-[11px] font-semibold text-slate-400 uppercase">Latency Score</span>
-              <span className="text-xl font-bold text-slate-800">{metrics?.latencyScore || 91}%</span>
+              <span className="text-xl font-bold text-slate-800">{metrics?.latencyScore != null ? `${metrics.latencyScore}%` : "—"}</span>
               <div className="w-full bg-slate-200 h-1.5 rounded-full mt-2 overflow-hidden">
-                <div className="bg-emerald-600 h-full" style={{ width: `${metrics?.latencyScore || 91}%` }}></div>
+                <div className="bg-emerald-600 h-full" style={{ width: `${metrics?.latencyScore ?? 0}%` }}></div>
               </div>
             </div>
 
             <div className="p-4 bg-slate-50 rounded border border-slate-100">
               <span className="block text-[11px] font-semibold text-slate-400 uppercase">Resource Balance</span>
-              <span className="text-xl font-bold text-slate-800">{metrics?.resourceScore || 84}%</span>
+              <span className="text-xl font-bold text-slate-800">{metrics?.resourceScore != null ? `${metrics.resourceScore}%` : "—"}</span>
               <div className="w-full bg-slate-200 h-1.5 rounded-full mt-2 overflow-hidden">
-                <div className="bg-sky-600 h-full" style={{ width: `${metrics?.resourceScore || 84}%` }}></div>
+                <div className="bg-sky-600 h-full" style={{ width: `${metrics?.resourceScore ?? 0}%` }}></div>
               </div>
             </div>
 
             <div className="p-4 bg-slate-50 rounded border border-slate-100">
               <span className="block text-[11px] font-semibold text-slate-400 uppercase">Throughput Score</span>
-              <span className="text-xl font-bold text-slate-800">{metrics?.throughputScore || 89}%</span>
+              <span className="text-xl font-bold text-slate-800">{metrics?.throughputScore != null ? `${metrics.throughputScore}%` : "—"}</span>
               <div className="w-full bg-slate-200 h-1.5 rounded-full mt-2 overflow-hidden">
-                <div className="bg-amber-600 h-full" style={{ width: `${metrics?.throughputScore || 89}%` }}></div>
+                <div className="bg-amber-600 h-full" style={{ width: `${metrics?.throughputScore ?? 0}%` }}></div>
               </div>
             </div>
 
@@ -343,40 +344,40 @@ export default function OptimizationDashboard() {
             <div>
               <div className="flex justify-between text-xs text-slate-600 mb-1">
                 <span>Gemini API Model Ingress</span>
-                <span className="font-semibold text-slate-800">{latestProfile?.geminiLatencyMs || 1850} ms</span>
+                <span className="font-semibold text-slate-800">{latestProfile?.geminiLatencyMs ?? "—"} ms</span>
               </div>
               <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                <div className="bg-indigo-500 h-full" style={{ width: `${Math.min(100, ((latestProfile?.geminiLatencyMs || 1800) / 2500) * 100)}%` }}></div>
+                <div className="bg-indigo-500 h-full" style={{ width: `${Math.min(100, ((latestProfile?.geminiLatencyMs ?? 0) / 2500) * 100)}%` }}></div>
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-xs text-slate-600 mb-1">
                 <span>Imagen Render Engine</span>
-                <span className="font-semibold text-slate-800">{latestProfile?.imagenLatencyMs || 4200} ms</span>
+                <span className="font-semibold text-slate-800">{latestProfile?.imagenLatencyMs ?? "—"} ms</span>
               </div>
               <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                <div className="bg-purple-500 h-full" style={{ width: `${Math.min(100, ((latestProfile?.imagenLatencyMs || 4200) / 6000) * 100)}%` }}></div>
+                <div className="bg-purple-500 h-full" style={{ width: `${Math.min(100, ((latestProfile?.imagenLatencyMs ?? 0) / 6000) * 100)}%` }}></div>
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-xs text-slate-600 mb-1">
                 <span>ElevenLabs TTS Generation</span>
-                <span className="font-semibold text-slate-800">{latestProfile?.elevenLabsLatencyMs || 950} ms</span>
+                <span className="font-semibold text-slate-800">{latestProfile?.elevenLabsLatencyMs ?? "—"} ms</span>
               </div>
               <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                <div className="bg-sky-500 h-full" style={{ width: `${Math.min(100, ((latestProfile?.elevenLabsLatencyMs || 950) / 2000) * 100)}%` }}></div>
+                <div className="bg-sky-500 h-full" style={{ width: `${Math.min(100, ((latestProfile?.elevenLabsLatencyMs ?? 0) / 2000) * 100)}%` }}></div>
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-xs text-slate-600 mb-1">
                 <span>Operational Core Database Latency</span>
-                <span className="font-semibold text-slate-800">{latestProfile?.databaseLatencyMs || 4.5} ms</span>
+                <span className="font-semibold text-slate-800">{latestProfile?.databaseLatencyMs ?? "—"} ms</span>
               </div>
               <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                <div className="bg-emerald-500 h-full" style={{ width: `${Math.min(100, ((latestProfile?.databaseLatencyMs || 4.5) / 10) * 100)}%` }}></div>
+                <div className="bg-emerald-500 h-full" style={{ width: `${Math.min(100, ((latestProfile?.databaseLatencyMs ?? 0) / 10) * 100)}%` }}></div>
               </div>
             </div>
           </div>
@@ -404,13 +405,13 @@ export default function OptimizationDashboard() {
             <div>
               <div className="flex justify-between text-xs text-slate-500 mb-0.5">
                 <span>FFmpeg Frame Rendering</span>
-                <span className="font-semibold text-slate-700">{latestProfile?.ffmpegRenderingSpeedFps || 29} FPS</span>
+                <span className="font-semibold text-slate-700">{latestProfile?.ffmpegRenderingSpeedFps ?? "—"} FPS</span>
               </div>
             </div>
             <div>
               <div className="flex justify-between text-xs text-slate-500 mb-0.5">
                 <span>Workflow Queue Throughput</span>
-                <span className="font-semibold text-slate-700">{latestProfile?.workflowThroughputTps || 8.9} t/s</span>
+                <span className="font-semibold text-slate-700">{latestProfile?.workflowThroughputTps ?? "—"} t/s</span>
               </div>
             </div>
           </div>
@@ -508,13 +509,13 @@ export default function OptimizationDashboard() {
 
                   <div className="flex items-center gap-4 mt-3 pt-3 border-t border-slate-100 text-xs">
                     <span className="text-slate-500">
-                      Expected Gain: <strong className="text-slate-700">+{rec.expectedGainPercent}%</strong>
+                      Expected Gain: <strong className="text-slate-700">{rec.expectedGainPercent != null ? `+${rec.expectedGainPercent}%` : "—"}</strong>
                     </span>
                     <span className="text-slate-500">
-                      Latency Reduction: <strong className="text-slate-700">{rec.expectedLatencyReductionMs} ms</strong>
+                      Latency Reduction: <strong className="text-slate-700">{rec.expectedLatencyReductionMs != null ? `${rec.expectedLatencyReductionMs} ms` : "—"}</strong>
                     </span>
                     <span className="text-slate-500">
-                      Simulation Confidence: <strong className="text-slate-700">{rec.confidenceScore}%</strong>
+                      Simulation Confidence: <strong className="text-slate-700">{rec.confidenceScore != null ? `${rec.confidenceScore}%` : "—"}</strong>
                     </span>
                   </div>
 
@@ -564,29 +565,35 @@ export default function OptimizationDashboard() {
                 <div className="space-y-2">
                   <div className="flex justify-between">
                     <span className="text-slate-500">Simulated Gain:</span>
-                    <span className="font-bold text-slate-800">+{activeSimulation.expectedGainPercent}%</span>
+                    <span className="font-bold text-slate-800">{activeSimulation.expectedGainPercent != null ? `+${activeSimulation.expectedGainPercent}%` : "—"}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">Latency Reduction:</span>
-                    <span className="font-bold text-slate-800">{activeSimulation.expectedLatencyReductionMs} ms</span>
+                    <span className="font-bold text-slate-800">{activeSimulation.expectedLatencyReductionMs != null ? `${activeSimulation.expectedLatencyReductionMs} ms` : "—"}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">Simulation Cost:</span>
-                    <span className="font-bold text-slate-800">${activeSimulation.expectedCostUsd}</span>
+                    <span className="font-bold text-slate-800">{activeSimulation.expectedCostUsd != null ? `$${activeSimulation.expectedCostUsd}` : "—"}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">Risk Coefficient:</span>
-                    <span className="font-bold text-slate-800">{activeSimulation.expectedRiskScore} / 100</span>
+                    <span className="font-bold text-slate-800">{activeSimulation.expectedRiskScore != null ? `${activeSimulation.expectedRiskScore} / 100` : "—"}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">Overall Confidence:</span>
-                    <span className="font-bold text-slate-800">{activeSimulation.confidenceScore}%</span>
+                    <span className="font-bold text-slate-800">{activeSimulation.confidenceScore != null ? `${activeSimulation.confidenceScore}%` : "—"}</span>
                   </div>
                 </div>
 
-                <div className="p-2.5 bg-emerald-50 text-emerald-800 border border-emerald-100 rounded text-center font-bold">
-                  PASSES CONFIDENCE THRESHOLD (80%)
-                </div>
+                {activeSimulation.approved ? (
+                  <div className="p-2.5 bg-emerald-50 text-emerald-800 border border-emerald-100 rounded text-center font-bold">
+                    PASSES CONFIDENCE THRESHOLD (80%)
+                  </div>
+                ) : (
+                  <div className="p-2.5 bg-amber-50 text-amber-800 border border-amber-100 rounded text-center font-bold">
+                    BELUM LOLOS — TIDAK ADA MODEL SIMULASI TERVALIDASI
+                  </div>
+                )}
 
                 <button
                   onClick={() => handleApplyRecommendation(activeSimulation.recommendationId)}
@@ -618,8 +625,8 @@ export default function OptimizationDashboard() {
                   <div key={record.id} className="p-3 bg-slate-50 border rounded border-slate-100 text-xs">
                     <div className="font-bold text-slate-700 truncate">{record.solutionApplied}</div>
                     <div className="flex justify-between text-[11px] text-slate-500 mt-1.5">
-                      <span>Actual Gain: <strong className="text-emerald-600">+{record.actualGainPercent}%</strong></span>
-                      <span>Reduced: <strong>{record.actualLatencyReductionMs} ms</strong></span>
+                      <span>Actual Gain: <strong className="text-emerald-600">{record.actualGainPercent != null ? `+${record.actualGainPercent}%` : "—"}</strong></span>
+                      <span>Reduced: <strong>{record.actualLatencyReductionMs != null ? `${record.actualLatencyReductionMs} ms` : "—"}</strong></span>
                     </div>
                   </div>
                 ))}

@@ -438,11 +438,11 @@ export default function RevenueIntelligenceDashboard() {
                 <div className="space-y-3">
                   <div className="flex justify-between pb-2 border-b border-white/5">
                     <span className="text-slate-500">Current Channel RPM:</span>
-                    <strong className="text-white">${rpmData?.currentChannelRpm || "8.85"}</strong>
+                    <strong className="text-white">{rpmData?.currentChannelRpm != null ? `$${rpmData.currentChannelRpm}` : "—"}</strong>
                   </div>
                   <div className="flex justify-between pb-2 border-b border-white/5">
                     <span className="text-slate-500">Projected RPM Mitigated:</span>
-                    <strong className="text-cyan-400">${rpmData?.projectedRpmMitigated || "11.20"}</strong>
+                    <strong className="text-cyan-400">{rpmData?.projectedRpmMitigated != null ? `$${rpmData.projectedRpmMitigated}` : "—"}</strong>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">Yield Index Status:</span>
@@ -482,11 +482,11 @@ export default function RevenueIntelligenceDashboard() {
             <div className="bg-white/2 border border-white/5 p-4 rounded-xl font-mono text-xs grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <div>
                 <span className="text-slate-500 uppercase font-bold text-[10px] block">Sum Payout Yield</span>
-                <strong className="text-white text-lg font-black">${affiliateData?.metrics?.totalAffiliateRevenue || 6110}</strong>
+                <strong className="text-white text-lg font-black">{affiliateData?.metrics?.totalAffiliateRevenue != null ? `$${affiliateData.metrics.totalAffiliateRevenue}` : "—"}</strong>
               </div>
               <div>
                 <span className="text-slate-500 uppercase font-bold text-[10px] block font-sans">Avg Conversion Rate</span>
-                <strong className="text-emerald-400 text-lg font-black">{affiliateData?.metrics?.averageConversionRate || 4.27}%</strong>
+                <strong className="text-emerald-400 text-lg font-black">{affiliateData?.metrics?.averageConversionRate != null ? `${affiliateData.metrics.averageConversionRate}%` : "—"}</strong>
               </div>
               <div>
                 <span className="text-slate-500 uppercase font-semibold text-[10px] block">Core Partner</span>
@@ -529,11 +529,11 @@ export default function RevenueIntelligenceDashboard() {
             <div className="bg-white/2 border border-white/5 p-4 rounded-xl font-mono text-xs grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <span className="text-slate-500 block text-[10px] font-bold uppercase mb-1">Total Active Contracts Value</span>
-                <strong className="text-white text-xl font-black">${sponsorshipData?.metrics?.totalSponsorshipContractValue || 35500}</strong>
+                <strong className="text-white text-xl font-black">{sponsorshipData?.metrics?.totalSponsorshipContractValue != null ? `$${sponsorshipData.metrics.totalSponsorshipContractValue}` : "—"}</strong>
               </div>
               <div>
                 <span className="text-slate-500 block text-[10px] font-bold uppercase mb-1">Average Deliverable Completion</span>
-                <strong className="text-indigo-400 text-xl font-black">{sponsorshipData?.metrics?.averageDeliverableCompletionPercent || 75}%</strong>
+                <strong className="text-indigo-400 text-xl font-black">{sponsorshipData?.metrics?.averageDeliverableCompletionPercent != null ? `${sponsorshipData.metrics.averageDeliverableCompletionPercent}%` : "—"}</strong>
               </div>
             </div>
 
@@ -575,15 +575,15 @@ export default function RevenueIntelligenceDashboard() {
             <div className="bg-white/2 border border-white/5 p-4 rounded-xl font-mono text-xs grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 text-center">
               <div>
                 <span className="text-slate-505 text-slate-500 block text-[10px] uppercase">Campaign Peak ROI</span>
-                <strong className="text-white text-lg font-black">+{roiData?.campaignRoiPercent || 2344}%</strong>
+                <strong className="text-white text-lg font-black">{roiData?.campaignRoiPercent != null ? `+${roiData.campaignRoiPercent}%` : "—"}</strong>
               </div>
               <div>
                 <span className="text-slate-505 text-slate-500 block text-[10px] uppercase">Strategy Spread ROI</span>
-                <strong className="text-cyan-400 text-lg font-black">+{roiData?.strategyRoiPercent || 2125}%</strong>
+                <strong className="text-cyan-400 text-lg font-black">{roiData?.strategyRoiPercent != null ? `+${roiData.strategyRoiPercent}%` : "—"}</strong>
               </div>
               <div>
                 <span className="text-slate-505 text-slate-500 block text-[10px] uppercase">Portfolio Yield Index</span>
-                <strong className="text-indigo-400 text-lg font-black">+{roiData?.portfolioRoiPercent || 2331}%</strong>
+                <strong className="text-indigo-400 text-lg font-black">{roiData?.portfolioRoiPercent != null ? `+${roiData.portfolioRoiPercent}%` : "—"}</strong>
               </div>
             </div>
 
@@ -622,7 +622,7 @@ export default function RevenueIntelligenceDashboard() {
 
             <div className="bg-white/2 border border-white/5 p-4 rounded-xl font-mono text-xs flex justify-between items-center mb-4">
               <span>Overall Forecast Model Confidence Metric:</span>
-              <strong className="text-white text-lg font-extrabold">{forecastData?.weightedConfidencePercent || 93}%</strong>
+              <strong className="text-white text-lg font-extrabold">{forecastData?.weightedConfidencePercent != null ? `${forecastData.weightedConfidencePercent}%` : "—"}</strong>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -664,7 +664,7 @@ export default function RevenueIntelligenceDashboard() {
             <div className="bg-white/2 border border-white/5 p-4 rounded-xl font-mono text-xs flex justify-between items-center mb-4">
               <span>Risk Shield Safety Index:</span>
               <strong className={`text-lg font-black ${risksData?.riskGovernanceScore >= 90 ? "text-emerald-400" : "text-rose-400"}`}>
-                {risksData?.riskGovernanceScore || 95}%
+                {risksData?.riskGovernanceScore != null ? `${risksData.riskGovernanceScore}%` : "—"}
               </strong>
             </div>
 

@@ -94,8 +94,8 @@ export default function OperationsDashboard() {
     }
   };
 
-  const globalScore = data?.health?.globalScore ?? 100;
-  const overallStatus = data?.health?.overallStatus ?? "HEALTHY";
+  const globalScore = data?.health?.globalScore ?? null;
+  const overallStatus = data?.health?.overallStatus ?? "—";
   const subsystems = data?.health?.subsystems ?? [];
   const incidents = data?.incidents ?? [];
   const repairs = data?.repairs ?? [];
@@ -116,7 +116,7 @@ export default function OperationsDashboard() {
                 Sprint C6.4 — Autonomous Operations Platform
               </span>
               <span className="px-2.5 py-0.5 text-xs font-mono font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                SCORE: {globalScore}% {overallStatus}
+                SCORE: {globalScore != null ? `${globalScore}%` : "—"} {overallStatus}
               </span>
             </div>
             <h1 className="text-2xl font-black text-white mt-2 flex items-center gap-2">
@@ -157,7 +157,7 @@ export default function OperationsDashboard() {
             <Activity className="w-4 h-4 text-cyan-400" />
           </div>
           <div className="text-3xl font-extrabold text-white mt-2">
-            {globalScore}%
+            {globalScore != null ? `${globalScore}%` : "—"}
           </div>
           <div className="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-3 border-t border-slate-800 font-mono">
             <span>Subsystems: {subsystems.length} Monitored</span>
@@ -313,7 +313,7 @@ export default function OperationsDashboard() {
 
                 <div className="pt-2 border-t border-slate-900 text-[10px] text-slate-500 flex justify-between">
                   <span>Owner: {inc.owner}</span>
-                  <span>Duration: {inc.durationMinutes || 1.6}m</span>
+                  <span>Duration: {inc.durationMinutes != null ? `${inc.durationMinutes}m` : "—"}</span>
                 </div>
               </div>
             ))}

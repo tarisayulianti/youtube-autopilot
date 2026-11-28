@@ -300,7 +300,7 @@ export default function PlanningReasoningDashboard() {
         <div className="flex items-center space-x-3">
           <div className="bg-indigo-50/70 border border-indigo-100 rounded-xl px-4 py-1.5 text-right">
             <span className="text-[10px] uppercase font-bold text-indigo-600 block tracking-wider">Brain Integrity Score</span>
-            <span className="text-lg font-extrabold text-indigo-900">{metrics.overallScore || 94}%</span>
+            <span className="text-lg font-extrabold text-indigo-900">{metrics.overallScore != null ? `${metrics.overallScore}%` : "—"}</span>
           </div>
 
           <button 
@@ -324,7 +324,7 @@ export default function PlanningReasoningDashboard() {
             </div>
             <div>
               <span className="text-xs text-slate-500 block font-medium">Total Goals Created</span>
-              <span className="text-xl font-bold text-slate-900">{metrics.totalGoalsCreated || 4}</span>
+              <span className="text-xl font-bold text-slate-900">{metrics.totalGoalsCreated ?? "—"}</span>
             </div>
           </div>
 
@@ -354,7 +354,7 @@ export default function PlanningReasoningDashboard() {
             </div>
             <div>
               <span className="text-xs text-slate-500 block font-medium">Reasoning Chains</span>
-              <span className="text-xl font-bold text-slate-900">{metrics.reasoningChainsCount || 1}</span>
+              <span className="text-xl font-bold text-slate-900">{metrics.reasoningChainsCount ?? "—"}</span>
             </div>
           </div>
 

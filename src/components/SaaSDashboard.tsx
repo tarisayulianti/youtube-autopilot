@@ -153,7 +153,7 @@ export default function SaaSDashboard() {
                     <Building2 className="w-4 h-4 text-indigo-400" />
                   </div>
                   <div className="mt-2 text-3xl font-extrabold text-white">
-                    {data?.counts?.organizations || 1}
+                    {data?.counts?.organizations ?? "—"}
                   </div>
                   <p className="mt-1 text-xs text-slate-400">Unlimited Org Hierarchy</p>
                 </div>
@@ -164,7 +164,7 @@ export default function SaaSDashboard() {
                     <Server className="w-4 h-4 text-emerald-400" />
                   </div>
                   <div className="mt-2 text-3xl font-extrabold text-white">
-                    {data?.counts?.tenants || 1}
+                    {data?.counts?.tenants ?? "—"}
                   </div>
                   <p className="mt-1 text-xs text-slate-400">Enterprise Isolation Active</p>
                 </div>
@@ -175,7 +175,7 @@ export default function SaaSDashboard() {
                     <Boxes className="w-4 h-4 text-amber-400" />
                   </div>
                   <div className="mt-2 text-3xl font-extrabold text-white">
-                    {data?.counts?.workspaces || 2}
+                    {data?.counts?.workspaces ?? "—"}
                   </div>
                   <p className="mt-1 text-xs text-slate-400">Multi-Workspace Cockpits</p>
                 </div>

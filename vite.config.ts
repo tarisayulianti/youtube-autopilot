@@ -34,6 +34,8 @@ export default defineConfig(() => {
     // Biarkan Vite/Rollup mengatur chunking secara default.
     build: {},
     server: {
+      // Migrasi AI Studio (28 Nov 2026): host/port/allowedHosts dibutuhkan
+      // runtime Cloud Run/preview — JANGAN hapus saat sinkronisasi ulang.
       host: '0.0.0.0',
       port: 3000,
       allowedHosts: true as const,

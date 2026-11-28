@@ -29,13 +29,14 @@ interface PredictionValidation {
   predictionId: string;
   timestamp: string;
   sourceModule: string;
-  ctrError: number;
-  retentionError: number;
-  watchTimeError: number;
-  subscriberError: number;
-  viewsError: number;
-  validationAccuracy: number;
-  predictionReliability: number;
+  // null = pasangan prediksi vs aktual tidak tersedia untuk metrik ini.
+  ctrError: number | null;
+  retentionError: number | null;
+  watchTimeError: number | null;
+  subscriberError: number | null;
+  viewsError: number | null;
+  validationAccuracy: number | null;
+  predictionReliability: number | null;
   penaltyApplied: boolean;
   rewardApplied: boolean;
 }
@@ -64,12 +65,13 @@ interface DriftEvent {
 interface RealityReport {
   auditId: string;
   timestamp: string;
-  realityAccuracyScore: number;
-  realityConfidenceScore: number;
-  realityFreshnessScore: number;
-  realityDriftScore: number;
-  realityReliabilityScore: number;
-  overallRealityIndex: number;
+  // null = belum ada validasi/data untuk menghitung skor ini.
+  realityAccuracyScore: number | null;
+  realityConfidenceScore: number | null;
+  realityFreshnessScore: number | null;
+  realityDriftScore: number | null;
+  realityReliabilityScore: number | null;
+  overallRealityIndex: number | null;
 }
 
 export default function RealityValidationDashboard() {
@@ -177,9 +179,12 @@ export default function RealityValidationDashboard() {
     fetchRealityData();
   }, []);
 
-  // Compute worst error rates on the grid
-  const getAverageError = (v: PredictionValidation) => {
-    return parseFloat(((v.ctrError + v.retentionError + v.watchTimeError + v.subscriberError + v.viewsError) / 5).toFixed(1));
+  // Compute worst error rates on the grid — hanya dari error yang terukur; null bila tak ada.
+  const getAverageError = (v: PredictionValidation): number | null => {
+    const measured = [v.ctrError, v.retentionError, v.watchTimeError, v.subscriberError, v.viewsError]
+      .filter((e): e is number => e !== null);
+    if (measured.length === 0) return null;
+    return parseFloat((measured.reduce((a, b) => a + b, 0) / measured.length).toFixed(1));
   };
 
   return (
@@ -238,14 +243,14 @@ export default function RealityValidationDashboard() {
               <div className="absolute right-2 top-2 text-indigo-500/10 font-mono text-4xl select-none font-black text-right">R_IDX</div>
               <div className="space-y-1">
                 <span className="text-[9px] uppercase font-bold text-slate-500 font-mono tracking-wider block">Unified Reality Index</span>
-                <span className={`text-3xl font-black font-mono tracking-tight block ${report.overallRealityIndex >= 90 ? 'text-indigo-400' : 'text-amber-400'}`}>
-                  {report.overallRealityIndex}<span className="text-xs text-slate-500 font-normal">/100</span>
+                <span className={`text-3xl font-black font-mono tracking-tight block ${report.overallRealityIndex !== null && report.overallRealityIndex >= 90 ? 'text-indigo-400' : 'text-amber-400'}`}>
+                  {report.overallRealityIndex != null ? report.overallRealityIndex : "—"}<span className="text-xs text-slate-500 font-normal">/100</span>
                 </span>
               </div>
               <div className="w-full bg-slate-950 h-1 rounded-full mt-3 overflow-hidden">
-                <div 
-                  className={`h-full ${report.overallRealityIndex >= 90 ? 'bg-indigo-400' : 'bg-amber-400'}`}
-                  style={{ width: `${report.overallRealityIndex}%` }}
+                <div
+                  className={`h-full ${report.overallRealityIndex !== null && report.overallRealityIndex >= 90 ? 'bg-indigo-400' : 'bg-amber-400'}`}
+                  style={{ width: `${report.overallRealityIndex ?? 0}%` }}
                 />
               </div>
             </div>
@@ -256,13 +261,13 @@ export default function RealityValidationDashboard() {
               <div className="space-y-1">
                 <span className="text-[9px] uppercase font-bold text-slate-500 font-mono tracking-wider block">Prediction Accuracy</span>
                 <span className="text-3xl font-black font-mono text-emerald-400 tracking-tight block">
-                  {report.realityAccuracyScore}<span className="text-xs text-slate-500 font-normal">%</span>
+                  {report.realityAccuracyScore != null ? report.realityAccuracyScore : "—"}<span className="text-xs text-slate-500 font-normal">%</span>
                 </span>
               </div>
               <div className="w-full bg-slate-950 h-1 rounded-full mt-3 overflow-hidden">
-                <div 
+                <div
                   className="h-full bg-emerald-500"
-                  style={{ width: `${report.realityAccuracyScore}%` }}
+                  style={{ width: `${report.realityAccuracyScore ?? 0}%` }}
                 />
               </div>
             </div>
@@ -273,13 +278,13 @@ export default function RealityValidationDashboard() {
               <div className="space-y-1">
                 <span className="text-[9px] uppercase font-bold text-slate-500 font-mono tracking-wider block">Telemetry Freshness</span>
                 <span className="text-3xl font-black font-mono text-amber-400 tracking-tight block">
-                  {report.realityFreshnessScore}<span className="text-xs text-slate-500 font-normal">%</span>
+                  {report.realityFreshnessScore != null ? report.realityFreshnessScore : "—"}<span className="text-xs text-slate-500 font-normal">%</span>
                 </span>
               </div>
               <div className="w-full bg-slate-950 h-1 rounded-full mt-3 overflow-hidden">
-                <div 
+                <div
                   className="h-full bg-amber-400"
-                  style={{ width: `${report.realityFreshnessScore}%` }}
+                  style={{ width: `${report.realityFreshnessScore ?? 0}%` }}
                 />
               </div>
             </div>
@@ -290,18 +295,24 @@ export default function RealityValidationDashboard() {
               <div className="space-y-1">
                 <span className="text-[9px] uppercase font-bold text-slate-500 font-mono tracking-wider block">Model Drift Score</span>
                 <span className="text-3xl font-black font-mono text-slate-100 tracking-tight block">
-                  {report.realityDriftScore}<span className="text-xs text-slate-500 font-normal">/100</span>
+                  {report.realityDriftScore != null ? report.realityDriftScore : "—"}<span className="text-xs text-slate-500 font-normal">/100</span>
                 </span>
               </div>
               <div className="w-full bg-slate-950 h-1 rounded-full mt-3 overflow-hidden">
-                <div 
+                <div
                   className="h-full bg-indigo-500"
-                  style={{ width: `${report.realityDriftScore}%` }}
+                  style={{ width: `${report.realityDriftScore ?? 0}%` }}
                 />
               </div>
             </div>
 
           </div>
+
+          {validations.length === 0 && (
+            <div className="bg-slate-900 border border-white/10 p-4 rounded-xl text-center text-slate-400 text-xs font-mono">
+              Belum ada data — belum ada prediksi yang tervalidasi terhadap outcome nyata. Daftarkan prediksi atau jalankan audit setelah channel tersinkron.
+            </div>
+          )}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             
@@ -353,38 +364,38 @@ export default function RealityValidationDashboard() {
                               <span className="text-slate-500 block text-[9.5px] mt-1">ID: {v.predictionId}</span>
                             </div>
                             <div className="text-right">
-                              <span className={`text-xs font-bold block ${v.validationAccuracy >= 90 ? 'text-emerald-400' : 'text-amber-450'}`}>
-                                Accuracy: {v.validationAccuracy}%
+                              <span className={`text-xs font-bold block ${v.validationAccuracy !== null && v.validationAccuracy >= 90 ? 'text-emerald-400' : 'text-amber-450'}`}>
+                                Accuracy: {v.validationAccuracy != null ? `${v.validationAccuracy}%` : "—"}
                               </span>
-                              <span className="text-[10px] text-slate-500">Avg Error: {avgErr}%</span>
+                              <span className="text-[10px] text-slate-500">Avg Error: {avgErr != null ? `${avgErr}%` : "—"}</span>
                             </div>
                           </div>
 
                           <div className="grid grid-cols-5 gap-2 bg-slate-900/60 p-2 rounded border border-white/5 text-center text-[10px]">
                             <div>
                               <span className="text-slate-500 block">CTR</span>
-                              <strong className="text-slate-300">{v.ctrError}%</strong>
+                              <strong className="text-slate-300">{v.ctrError != null ? `${v.ctrError}%` : "—"}</strong>
                             </div>
                             <div>
                               <span className="text-slate-500 block">RET</span>
-                              <strong className="text-slate-300">{v.retentionError}%</strong>
+                              <strong className="text-slate-300">{v.retentionError != null ? `${v.retentionError}%` : "—"}</strong>
                             </div>
                             <div>
                               <span className="text-slate-500 block">W_TIME</span>
-                              <strong className="text-slate-300">{v.watchTimeError}%</strong>
+                              <strong className="text-slate-300">{v.watchTimeError != null ? `${v.watchTimeError}%` : "—"}</strong>
                             </div>
                             <div>
                               <span className="text-slate-500 block">SUBS</span>
-                              <strong className="text-slate-300">{v.subscriberError}%</strong>
+                              <strong className="text-slate-300">{v.subscriberError != null ? `${v.subscriberError}%` : "—"}</strong>
                             </div>
                             <div>
                               <span className="text-slate-500 block">VIEWS</span>
-                              <strong className="text-slate-300">{v.viewsError}%</strong>
+                              <strong className="text-slate-300">{v.viewsError != null ? `${v.viewsError}%` : "—"}</strong>
                             </div>
                           </div>
 
                           <div className="flex justify-between items-center text-[10px] text-slate-500 border-t border-white/5 pt-2">
-                            <span>Reliability Index: <strong className="text-indigo-400">{v.predictionReliability}%</strong></span>
+                            <span>Reliability Index: <strong className="text-indigo-400">{v.predictionReliability != null ? `${v.predictionReliability}%` : "—"}</strong></span>
                             <div className="flex gap-2">
                               {v.rewardApplied && <span className="bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded text-[8px] font-black uppercase">✓ REWARDED PATTERN</span>}
                               {v.penaltyApplied && <span className="bg-red-500/15 text-red-400 border border-red-500/20 px-1.5 py-0.5 rounded text-[8px] font-black uppercase">✗ PENALIZED</span>}

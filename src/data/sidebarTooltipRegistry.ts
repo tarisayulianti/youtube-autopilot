@@ -31,7 +31,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "Executive Cockpit",
     badge: "L5 Executive",
     description: "Dashboard eksekutif utama yang merangkum performa menyeluruh kanal, tren pertumbuhan 30 hari, estimasi pendapatan AdSense/RPM, serta log keputusan otonom terbaru.",
-    keyMetrics: ["Total Views & Subs Growth", "Effective RPM / CPM ($)", "Executive Confidence Index (98%)", "Active Decision Log Count"],
+    keyMetrics: ["Total Views & Subs Growth", "Effective RPM / CPM ($)", "Executive Confidence Index", "Active Decision Log Count"],
     endpoint: "/api/channel, /api/videos, /api/trends",
     autonomyLevel: "Full Executive Overview"
   },
@@ -40,7 +40,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "Executive Cockpit",
     badge: "Live Telemetry",
     description: "Pusat komando real-time loop kognitif otonom CEO AI (Sense -> Plan -> Act -> Reflect) dengan live telemetry ticker dan tombol intervensi darurat bagi eksekutif manusia.",
-    keyMetrics: ["Cognitive Cycle Time (ms)", "Autonomy Level (L1-L5)", "Intervention Frequency (0/cycle)", "Live Telemetry Stream"],
+    keyMetrics: ["Cognitive Cycle Time (ms)", "Autonomy Level (L1-L5)", "Intervention Frequency", "Live Telemetry Stream"],
     endpoint: "/api/autonomous-ceo, /api/telemetry",
     autonomyLevel: "Autonomous Sense-Plan-Act"
   },
@@ -58,7 +58,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "Executive Cockpit",
     badge: "Model Validation",
     description: "Audit presisi proyeksi keputusan bisnis AI terhadap realitas pasar, deteksi model drift, serta evaluasi rasio keberhasilan rekomendasi strategis.",
-    keyMetrics: ["Prediction Accuracy (96.4%)", "Mean Absolute Error (MAE)", "Model Drift Coefficient (<0.02)", "False Positive Ratio"],
+    keyMetrics: ["Prediction Accuracy", "Mean Absolute Error (MAE)", "Model Drift Coefficient (<0.02)", "False Positive Ratio"],
     endpoint: "/api/intelligence, /api/logs",
     autonomyLevel: "Audited Guidance"
   },
@@ -67,7 +67,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "Executive Cockpit",
     badge: "Safety Gates",
     description: "Gatekeeper audit kepatuhan dan kesiapan keamanan sistem sebelum menaikkan level otonomi dari supervisi manusia ke otonomi mandiri penuh (Tier L1-L5).",
-    keyMetrics: ["Readiness Score (100%)", "Safety Guardrail Pass Rate", "Fail-Safe Response Time (<50ms)", "Compliance Gate Clearance"],
+    keyMetrics: ["Readiness Score", "Safety Guardrail Pass Rate", "Fail-Safe Response Time (<50ms)", "Compliance Gate Clearance"],
     endpoint: "/api/ceo-readiness",
     autonomyLevel: "Gatekeeper Verification"
   },
@@ -75,8 +75,8 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     id: "ceo-certification",
     category: "Executive Cockpit",
     badge: "Cryptographic Cert",
-    description: "Penerbitan dan verifikasi sertifikat digital wewenang otonom yang berstempel kriptografis SHA-256 dan terikat pada komitmen SLA enterprise 99.99%.",
-    keyMetrics: ["Certificate Hash Integrity", "Enterprise SLA (99.99%)", "Board Signature Verification", "License Validity Period"],
+    description: "Penerbitan dan verifikasi sertifikat digital wewenang otonom yang berstempel kriptografis SHA-256 dan terikat pada komitmen SLA enterprise.",
+    keyMetrics: ["Certificate Hash Integrity", "Enterprise SLA", "Board Signature Verification", "License Validity Period"],
     endpoint: "/api/certification",
     autonomyLevel: "Immutable Certified"
   },
@@ -96,7 +96,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "SaaS Infrastructure",
     badge: "Multi-Tenant",
     description: "Manajemen multi-tenancy enterprise, kuota komputasi CPU/Storage terisolasi per organisasi, serta monitoring pemisahan skema database independen.",
-    keyMetrics: ["Active Tenants Count", "Resource Saturation Index", "Tenant Isolation Integrity (100%)", "Quota Headroom"],
+    keyMetrics: ["Active Tenants Count", "Resource Saturation Index", "Tenant Isolation Integrity", "Quota Headroom"],
     endpoint: "/api/saas, /api/tenants, /api/quota",
     autonomyLevel: "Automated Provisioning"
   },
@@ -105,7 +105,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "SaaS Infrastructure",
     badge: "Financial Engine",
     description: "Pengelolaan siklus penagihan, sinkronisasi tagihan Stripe, pelacakan Recurring Revenue (MRR/ARR), serta penegakan limit kuota berbasis paket tier.",
-    keyMetrics: ["Monthly Recurring Revenue ($)", "Payment Success Rate (99.8%)", "Seat & Quota Allocation", "Invoice Dunning Status"],
+    keyMetrics: ["Monthly Recurring Revenue ($)", "Payment Success Rate", "Seat & Quota Allocation", "Invoice Dunning Status"],
     endpoint: "/api/billing, /api/subscriptions",
     autonomyLevel: "Automated Invoicing"
   },
@@ -114,7 +114,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "SaaS Infrastructure",
     badge: "Self-Service",
     description: "Portal self-service pelanggan enterprise untuk manajemen akun organisasi, pengajuan tiket dukungan teknis, dan pemantauan skor kepuasan SLA.",
-    keyMetrics: ["Customer Health Score (95/100)", "Ticket Mean Resolution Time", "Support SLA Adherence (%)", "Verified Domains Count"],
+    keyMetrics: ["Customer Health Score", "Ticket Mean Resolution Time", "Support SLA Adherence (%)", "Verified Domains Count"],
     endpoint: "/api/customer/profile, /api/customer/health",
     autonomyLevel: "Customer Self-Service"
   },
@@ -123,7 +123,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "SaaS Infrastructure",
     badge: "Super-Admin",
     description: "Konsol super-administrator untuk konfigurasi global, manajemen jadwal pemeliharaan platform, dan audit pengawasan privilege escalation staf internal.",
-    keyMetrics: ["Active Admin Sessions", "Privilege Escalation Events (0)", "Platform Lock Status", "System Patch Compliance"],
+    keyMetrics: ["Active Admin Sessions", "Privilege Escalation Events", "Platform Lock Status", "System Patch Compliance"],
     endpoint: "/api/admin/platform, /api/admin/health",
     autonomyLevel: "Human Governance"
   },
@@ -141,7 +141,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "SaaS Infrastructure",
     badge: "Zero-Touch Setup",
     description: "Pipeline wizard otomatisasi onboarding organisasi baru: inisialisasi skema basis data, konfigurasi federasi SSO, dan binding akun kanal YouTube.",
-    keyMetrics: ["Onboarding Completion Time (<3m)", "Provisioning Success Rate (100%)", "Domain SSL Handshake", "Default Blueprint Binding"],
+    keyMetrics: ["Onboarding Completion Time (<3m)", "Provisioning Success Rate", "Domain SSL Handshake", "Default Blueprint Binding"],
     endpoint: "/api/onboarding, /api/tenant",
     autonomyLevel: "Fully Automated"
   },
@@ -150,7 +150,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "SaaS Infrastructure",
     badge: "Zero-Trust SSO",
     description: "Konfigurasi autentikasi identitas SAML 2.0 / OIDC (Okta, Azure AD, Google Workspace), sinkronisasi direktori SCIM 2.0, dan penegakan MFA/FIDO2 hardware.",
-    keyMetrics: ["Active SAML/OIDC Connections", "MFA Enforcement (100%)", "SCIM Sync Latency (ms)", "Failed Auth Interceptions"],
+    keyMetrics: ["Active SAML/OIDC Connections", "MFA Enforcement", "SCIM Sync Latency (ms)", "Failed Auth Interceptions"],
     endpoint: "/api/identity",
     autonomyLevel: "Zero-Trust Protocol"
   },
@@ -159,7 +159,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "SaaS Infrastructure",
     badge: "OpenAPI 3.0",
     description: "Portal pengembang enterprise lengkap dengan dokumentasi interaktif Swagger/OpenAPI, manajemen API keys, webhook subscribers, dan rate limit analytics.",
-    keyMetrics: ["Daily API Calls Volume", "Endpoint Latency P99 (<80ms)", "Webhook Delivery Rate (99.9%)", "Error Rate 4xx/5xx (<0.01%)"],
+    keyMetrics: ["Daily API Calls Volume", "Endpoint Latency P99 (<80ms)", "Webhook Delivery Rate", "Error Rate 4xx/5xx (<0.01%)"],
     endpoint: "/api/platform",
     autonomyLevel: "Developer Gateway"
   },
@@ -179,7 +179,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "Workspaces & Teams",
     badge: "Workspace Switcher",
     description: "Manajemen dan isolasi beberapa ruang kerja independen dalam satu tenant dengan kontrol akses granular, batasan kuota komputasi, dan partisi aset.",
-    keyMetrics: ["Active Workspaces Count", "Data Leakage Rate (0%)", "Workspace Storage Consumption", "Member Permission Matrices"],
+    keyMetrics: ["Active Workspaces Count", "Data Leakage Rate", "Workspace Storage Consumption", "Member Permission Matrices"],
     endpoint: "/api/workspaces",
     autonomyLevel: "Context Isolated"
   },
@@ -188,7 +188,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "Workspaces & Teams",
     badge: "Multi-Channel",
     description: "Pusat switching dan agregasi performa multi-channel YouTube, pemantauan status token OAuth per kanal, serta komparasi pertumbuhan lintas saluran.",
-    keyMetrics: ["Connected Channels Count", "Token Health Status (Valid)", "Aggregate Monthly Views", "Cross-Channel Synergy Score"],
+    keyMetrics: ["Connected Channels Count", "Token Health Status", "Aggregate Monthly Views", "Cross-Channel Synergy Score"],
     endpoint: "/api/channels",
     autonomyLevel: "Multi-Entity Sync"
   },
@@ -215,16 +215,16 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "Workspaces & Teams",
     badge: "Auto-Healing",
     description: "Pusat pengendali daemon auto-healing sistem yang secara otomatis me-restart worker gagal, mengatasi memory leak, dan mengisolasi deadlock antrian.",
-    keyMetrics: ["Auto-Healing Incidents Resolved", "Mean Time to Recover (<3s)", "Unresolved System Alarms (0)", "Worker Fleet Health"],
+    keyMetrics: ["Auto-Healing Incidents Resolved", "Mean Time to Recover (<3s)", "Unresolved System Alarms", "Worker Fleet Health"],
     endpoint: "/api/operations",
     autonomyLevel: "Self-Healing Daemon"
   },
   "operations-center": {
     id: "operations-center",
     category: "Workspaces & Teams",
-    badge: "SRE SLA 99.99%",
+    badge: "SRE SLA",
     description: "Site Reliability Engineering (SRE) center untuk pemantauan ketersediaan platform global, visualisasi fault-tree, dan penanganan insiden P1-P4.",
-    keyMetrics: ["Platform Availability (99.99%)", "Active P1/P2 Incidents (0)", "Error Budget Consumption", "MTTD & MTTR Latency"],
+    keyMetrics: ["Platform Availability", "Active P1/P2 Incidents", "Error Budget Consumption", "MTTD & MTTR Latency"],
     endpoint: "/api/operations-center",
     autonomyLevel: "SRE Reliability"
   },
@@ -233,7 +233,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "Workspaces & Teams",
     badge: "Zero-Trust RBAC",
     description: "Pengawasan keamanan siber platform: audit penegakan RBAC matrix, pencegahan token hijacking, pemantauan log CORS, dan status enkripsi AES-256.",
-    keyMetrics: ["Security Health Score (100%)", "Unauthorized Access Blocked", "TLS 1.3 & AES-256 Verified", "Audit Trail Integrity"],
+    keyMetrics: ["Security Health Score", "Unauthorized Access Blocked", "TLS 1.3 & AES-256 Verified", "Audit Trail Integrity"],
     endpoint: "/api/security",
     autonomyLevel: "Automated Defense"
   },
@@ -251,7 +251,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "Workspaces & Teams",
     badge: "Canary Rollout",
     description: "Gatekeeper pelepasan rilis produksi bertahap (Canary/Blue-Green) dengan indikator otomatis GO/NO-GO dan tombol instant rollback tanpa downtime.",
-    keyMetrics: ["Canary Traffic Allocation (%)", "Post-Deploy Error Rate (0%)", "Instant Rollback Readiness", "Release Gate Approval"],
+    keyMetrics: ["Canary Traffic Allocation (%)", "Post-Deploy Error Rate", "Instant Rollback Readiness", "Release Gate Approval"],
     endpoint: "/api/release/overview, /api/release/validate",
     autonomyLevel: "Automated Deployment"
   },
@@ -298,7 +298,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "Cognitive AI",
     badge: "Deep Search",
     description: "Agen investigasi otonom yang menelusuri tren baru, mensintesis jurnal dan artikel terpercaya, serta memvalidasi fakta secara mendalam sebelum skrip ditulis.",
-    keyMetrics: ["Completed Research Dossiers", "Source Factuality Score (100%)", "Cross-Reference Validation", "Deep Search Breadth"],
+    keyMetrics: ["Completed Research Dossiers", "Source Factuality Score", "Cross-Reference Validation", "Deep Search Breadth"],
     endpoint: "/api/research",
     autonomyLevel: "Autonomous Researcher"
   },
@@ -307,7 +307,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "Cognitive AI",
     badge: "Persona Twin",
     description: "Pemodelan klon digital persona kreator (Tone of Voice, kosakata khas, ritme humor, struktur narasi) guna menjamin keaslian gaya konten yang diproduksi AI.",
-    keyMetrics: ["Persona Fidelity Match (>95%)", "Tone Consistency Index", "Creator Style Drift Delta", "Voice & Cadence Alignment"],
+    keyMetrics: ["Persona Fidelity Match", "Tone Consistency Index", "Creator Style Drift Delta", "Voice & Cadence Alignment"],
     endpoint: "/api/channel-twin",
     autonomyLevel: "Persona Synthesis"
   },
@@ -325,7 +325,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "Cognitive AI",
     badge: "Multivariate A/B",
     description: "Orkestrasi eksperimen multivariat otomatis pada judul video, thumbnail, intro hook, dan alokasi traffic penonton untuk mencari varian dengan konversi tertinggi.",
-    keyMetrics: ["Active A/B Experiments Count", "Statistical Confidence (95%+)", "CTR & Retention Uplift (%)", "Automated Traffic Routing"],
+    keyMetrics: ["Active A/B Experiments Count", "Statistical Confidence", "CTR & Retention Uplift (%)", "Automated Traffic Routing"],
     endpoint: "/api/experiments",
     autonomyLevel: "Stochastic Experimenter"
   },
@@ -343,7 +343,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "Cognitive AI",
     badge: "Guardrail Circuit",
     description: "Circuit breaker perlindungan reputasi kanal yang secara otomatis menghentikan eksperimen berisiko (clickbait ekstrem atau anomali sentimen negatif penonton).",
-    keyMetrics: ["Brand Safety Violations (0)", "Circuit Breaker Triggers", "Sentiment Deviation Ceiling", "Policy Compliance Status"],
+    keyMetrics: ["Brand Safety Violations", "Circuit Breaker Triggers", "Sentiment Deviation Ceiling", "Policy Compliance Status"],
     endpoint: "/api/experiments",
     autonomyLevel: "Safety Circuit Breaker"
   },
@@ -354,7 +354,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "Decision & Governance",
     badge: "DAG Engine",
     description: "Mesin orkestrasi workflow visual berbasis Directed Acyclic Graph (DAG) yang mengelola dependency tahapan produksi dari riset hingga publikasi otomatis.",
-    keyMetrics: ["Active Pipeline DAGs", "Workflow Success Rate (99.8%)", "Mean Pipeline Cycle Duration", "Automated Step Retries"],
+    keyMetrics: ["Active Pipeline DAGs", "Workflow Success Rate", "Mean Pipeline Cycle Duration", "Automated Step Retries"],
     endpoint: "/api/workflows",
     autonomyLevel: "Deterministic Pipeline"
   },
@@ -390,7 +390,7 @@ export const SIDEBAR_TOOLTIP_REGISTRY: Record<string, MenuItemTooltipInfo> = {
     category: "Decision & Governance",
     badge: "Compute Scheduler",
     description: "Manajemen alokasi daya komputasi dan pemantauan throughput antrian eksekusi tugas agar tidak terjadi bottleneck atau starvation prioritas.",
-    keyMetrics: ["Execution Latency P99 (ms)", "Compute Cost per Output ($)", "Queue Starvation Index (0)", "Dispatcher Throughput"],
+    keyMetrics: ["Execution Latency P99 (ms)", "Compute Cost per Output ($)", "Queue Starvation Index", "Dispatcher Throughput"],
     endpoint: "/api/execution",
     autonomyLevel: "Optimized Dispatching"
   },

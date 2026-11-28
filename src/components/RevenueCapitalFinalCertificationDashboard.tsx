@@ -69,9 +69,9 @@ export default function RevenueCapitalFinalCertificationDashboard() {
   }, []);
 
   const matrix = report?.influenceMatrix || [];
-  const score = report?.level5Readiness?.readinessScore || 95;
-  const closure = report?.closedLoopClosurePercent || 100;
-  const verdict = report?.verdict || 'MODULE 29 CERTIFIED COMPLETE';
+  const score = report?.level5Readiness?.readinessScore ?? null;
+  const closure = report?.closedLoopClosurePercent ?? null;
+  const verdict = report?.verdict ?? "—";
 
   return (
     <div id="final-certification-root" className="min-h-screen bg-slate-950 text-slate-100 p-8 font-sans">
@@ -128,7 +128,7 @@ export default function RevenueCapitalFinalCertificationDashboard() {
           <div>
             <span className="text-xs font-mono uppercase tracking-widest text-slate-400 block mb-2">Level 5 Readiness Score</span>
             <div className="text-6xl font-extrabold tracking-tight font-mono text-emerald-400 mb-2">
-              {score}%
+              {score != null ? `${score}%` : "—"}
             </div>
             <div className="flex flex-col gap-2 mt-4">
               <span className="bg-emerald-950 text-emerald-400 border border-emerald-950 px-2.5 py-1 text-xs font-mono rounded-md font-bold uppercase tracking-wider text-center">
